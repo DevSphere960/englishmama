@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Comment;
+use App\Models\LearningMaterial;
 use App\Models\Order;
 use App\Models\Package;
 use App\Models\SeoMeta;
@@ -31,16 +32,18 @@ class AdminDashboardController extends Controller
 
         $stories = Story::orderBy('sort_order', 'asc')->get();
         $packages = Package::all();
+        $materials = LearningMaterial::latest()->get();
         $bookings = Booking::latest()->get();
         $comments = Comment::latest()->get();
         $seoMetas = SeoMeta::all();
         $settings = SiteSetting::pluck('value', 'key');
-        $orders = Order::latest()->take(20)->get();
+        $orders = Order::latest()->take(30)->get();
 
         return Inertia::render('Dashboard', [
             'stats' => $stats,
             'stories' => $stories,
             'packages' => $packages,
+            'materials' => $materials,
             'bookings' => $bookings,
             'comments' => $comments,
             'seoMetas' => $seoMetas,
@@ -61,11 +64,17 @@ class AdminDashboardController extends Controller
             'category' => 'required|string|max:50',
             'type' => 'required|string|in:video,pdf',
             'media_url' => 'required|string',
+            'trial_video_url' => 'nullable|string',
+            'storage_provider' => 'nullable|string|in:cloudflare,custom',
             'thumbnail_url' => 'nullable|string',
             'duration' => 'nullable|string',
             'is_trending' => 'boolean',
             'caption' => 'nullable|string',
         ]);
+
+        if (empty($validated['storage_provider'])) {
+            $validated['storage_provider'] = 'cloudflare';
+        }
 
         if (!empty($validated['id'])) {
             $story = Story::findOrFail($validated['id']);
@@ -85,6 +94,59 @@ class AdminDashboardController extends Controller
     {
         $story->delete();
         return redirect()->back()->with('success', 'Story deleted!');
+    }
+
+    /**
+     * Store or update Learning Material / Video Lecture with Cloudflare storage
+     */
+    public function storeMaterial(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => 'nullable|integer',
+            'title' => 'required|string|max:150',
+            'title_pl' => 'nullable|string|max:150',
+            'category' => 'required|string|max:50',
+            'level' => 'required|string|max:50',
+            'type' => 'required|string|max:50',
+            'price' => 'required|numeric|min:0',
+            'file_url' => 'nullable|string',
+            'trial_video_url' => 'nullable|string',
+            'preview_image' => 'nullable|string',
+            'description' => 'required|string',
+            'description_pl' => 'nullable|string',
+            'free_preview_text' => 'nullable|string',
+            'locked_content_summary' => 'nullable|string',
+            'storage_provider' => 'nullable|string',
+        ]);
+
+        if (empty($validated['storage_provider'])) {
+            $validated['storage_provider'] = 'cloudflare';
+        }
+
+        if (!empty($validated['id'])) {
+            $material = LearningMaterial::findOrFail($validated['id']);
+            $material->update($validated);
+        } else {
+            $slug = Str::slug($validated['title']);
+            $count = LearningMaterial::where('slug', 'like', "{$slug}%")->count();
+            if ($count > 0) {
+                $slug = "{$slug}-" . ($count + 1);
+            }
+
+            LearningMaterial::create([
+                ...$validated,
+                'slug' => $slug,
+                'is_active' => true,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Material / Video Lecture saved successfully!');
+    }
+
+    public function deleteMaterial(LearningMaterial $material)
+    {
+        $material->delete();
+        return redirect()->back()->with('success', 'Material deleted!');
     }
 
     /**

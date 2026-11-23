@@ -181,3 +181,18 @@ test('dashboard is accessible by authenticated users with management data', func
         ->has('seoMetas')
     );
 });
+
+test('material detail page renders with freemium preview, stories, and comments', function () {
+    $mat = \App\Models\LearningMaterial::first();
+
+    $response = $this->get('/material/' . $mat->slug);
+
+    $response->assertStatus(200);
+    $response->assertInertia(fn ($page) => $page
+        ->component('Detail')
+        ->where('itemType', 'material')
+        ->has('item')
+        ->has('stories')
+        ->has('comments')
+    );
+});

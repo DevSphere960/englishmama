@@ -15,6 +15,8 @@ class Story extends Model
         'category',
         'type', // 'video' or 'pdf'
         'media_url',
+        'trial_video_url',
+        'storage_provider',
         'thumbnail_url',
         'duration',
         'is_trending',

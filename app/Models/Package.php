@@ -20,13 +20,16 @@ class Package extends Model
         'unit',
         'description',
         'description_pl',
+        'free_preview_text',
         'features',
         'features_pl',
         'icon',
         'image_url',
         'video_url',
+        'trial_video_url',
         'pdf_url',
         'featured',
+        'storage_provider',
         'is_active',
     ];
 

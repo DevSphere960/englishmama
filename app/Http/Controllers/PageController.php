@@ -143,4 +143,81 @@ class PageController extends Controller
             'settings' => $settings,
         ]);
     }
+
+    public function materialDetail($slug)
+    {
+        $material = LearningMaterial::where('slug', $slug)->firstOrFail();
+
+        // Round stories for this category
+        $stories = Story::where('is_active', true)
+            ->where(function ($query) use ($material) {
+                $query->where('category', $material->category)
+                      ->orWhere('category', 'all');
+            })
+            ->orderBy('is_trending', 'desc')
+            ->get();
+
+        $comments = Comment::where('commentable_type', 'material')
+            ->where('commentable_id', $material->id)
+            ->where('is_approved', true)
+            ->latest()
+            ->get();
+
+        $seo = SeoMeta::where('page_key', 'material-' . $slug)->first() ?? (object) [
+            'meta_title' => $material->title . ' | English Mama Worksheets',
+            'meta_title_pl' => ($material->title_pl ?: $material->title) . ' | English Mama',
+            'meta_description' => $material->description,
+            'meta_description_pl' => $material->description_pl ?: $material->description,
+            'keywords' => 'english worksheet, ' . $material->category . ', pdf workbook uk',
+            'og_image' => $material->preview_image,
+        ];
+
+        $relatedMaterials = LearningMaterial::where('id', '!=', $material->id)->take(3)->get();
+        $settings = SiteSetting::pluck('value', 'key');
+
+        $item = [
+            'id' => $material->id,
+            'slug' => $material->slug,
+            'name' => $material->title,
+            'name_pl' => $material->title_pl,
+            'category' => $material->category,
+            'level' => $material->level,
+            'price' => (float) $material->price,
+            'currency' => 'GBP',
+            'unit' => $material->type,
+            'description' => $material->description,
+            'description_pl' => $material->description_pl,
+            'features' => [
+                'Instant high-speed Cloudflare delivery',
+                'Full printable PDF worksheet',
+                'Audio transcriptions & phonetic keys',
+                'Lifetime access in Customer Dashboard',
+            ],
+            'features_pl' => [
+                'Błyskawiczne pobieranie z chmury Cloudflare',
+                'Kompletny plik PDF gotowy do druku',
+                'Transkrypcje audio i zapis fonetyczny',
+                'Dostęp bez limitu w Panelu Klienta',
+            ],
+            'icon' => '📄',
+            'image_url' => $material->preview_image,
+            'video_url' => $material->trial_video_url,
+            'trial_video_url' => $material->trial_video_url,
+            'file_url' => $material->file_url,
+            'free_preview_text' => $material->free_preview_text,
+            'locked_content_summary' => $material->locked_content_summary,
+            'storage_provider' => $material->storage_provider,
+            'downloads_count' => $material->downloads_count,
+        ];
+
+        return Inertia::render('Detail', [
+            'item' => $item,
+            'itemType' => 'material',
+            'stories' => $stories,
+            'comments' => $comments,
+            'seo' => $seo,
+            'related' => $relatedMaterials,
+            'settings' => $settings,
+        ]);
+    }
 }

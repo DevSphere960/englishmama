@@ -18,10 +18,14 @@ class LearningMaterial extends Model
         'type',
         'price',
         'file_url',
+        'trial_video_url',
         'preview_image',
         'description',
         'description_pl',
+        'free_preview_text',
+        'locked_content_summary',
         'downloads_count',
+        'storage_provider',
         'is_active',
     ];
 

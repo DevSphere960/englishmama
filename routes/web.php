@@ -19,6 +19,7 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 // Category & Detail Pages (with Instagram Stories Bar & Comments)
 Route::get('/category/{slug}', [PageController::class, 'category'])->name('category');
 Route::get('/package/{slug}', [PageController::class, 'packageDetail'])->name('package.detail');
+Route::get('/material/{slug}', [PageController::class, 'materialDetail'])->name('material.detail');
 
 // Google OAuth Authentication
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
@@ -36,12 +37,14 @@ Route::post('/api/checkout/paypal/capture', [CheckoutController::class, 'paypalC
 Route::post('/api/checkout/stripe', [CheckoutController::class, 'stripeCheckout'])->name('api.checkout.stripe');
 
 // Authenticated Admin Dashboard & Management Routes
-Route::middleware(['web'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Admin Content Management
     Route::post('/admin/stories', [AdminDashboardController::class, 'storeStory'])->name('admin.stories.store');
     Route::delete('/admin/stories/{story}', [AdminDashboardController::class, 'deleteStory'])->name('admin.stories.delete');
+    Route::post('/admin/materials', [AdminDashboardController::class, 'storeMaterial'])->name('admin.materials.store');
+    Route::delete('/admin/materials/{material}', [AdminDashboardController::class, 'deleteMaterial'])->name('admin.materials.delete');
     Route::put('/admin/packages/{package}', [AdminDashboardController::class, 'updatePackage'])->name('admin.packages.update');
     Route::put('/admin/bookings/{booking}', [AdminDashboardController::class, 'updateBookingStatus'])->name('admin.bookings.update');
     Route::put('/admin/comments/{comment}', [AdminDashboardController::class, 'updateComment'])->name('admin.comments.update');
