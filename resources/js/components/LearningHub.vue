@@ -1,34 +1,102 @@
 <script setup>
-import { computed, ref } from 'vue'
-import SectionTitle from './SectionTitle.vue'
+import { computed, ref } from 'vue';
+import { useTranslations } from '../composables/useTranslations';
+import { useCart } from '../composables/useCart';
 
-const props = defineProps({ tabs: { type: Array, default: () => [] } })
-const activeTab = ref('listening')
-const selectedTab = computed(() => props.tabs.find(tab => tab.id === activeTab.value) || props.tabs[0])
+const props = defineProps({
+  tabs: {
+    type: Array,
+    default: () => [],
+  },
+});
+
+const { t, locale } = useTranslations();
+const { addToCart } = useCart();
+const activeTab = ref('listening');
+const selectedTab = computed(() => props.tabs.find(tab => tab.id === activeTab.value) || props.tabs[0]);
+
+const handleMaterialAction = (material) => {
+  if (material.price === 'Free' || material.price == 0) {
+    window.open(material.file_url || material.href || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', '_blank');
+  } else {
+    addToCart({
+      id: 'mat-' + material.id,
+      name: locale.value === 'pl' && material.title_pl ? material.title_pl : material.title,
+      price: Number(material.price.toString().replace(/[^0-9.]/g, '')),
+      type: 'PDF',
+      category: material.category || activeTab.value,
+      icon: '📄',
+    });
+  }
+};
 </script>
 
 <template>
   <section id="learning" class="learning-section section-wrap">
     <div class="learning-intro">
-      <span class="eyebrow">Learn a little every day</span>
-      <h2>Your English<br><span>Learning Hub</span></h2>
-      <p>Explore practical resources made to help you listen, learn new words and speak with confidence.</p>
-      <div class="learning-doodle">🎧 <span>Learn at<br>your pace!</span></div>
+      <span class="eyebrow">{{ t('hub.eyebrow') }}</span>
+      <h2>
+        English Mama's<br>
+        <span>Learning Hub 📚</span>
+      </h2>
+      <p>{{ t('hub.desc') }}</p>
+      <div class="learning-doodle">
+        🎧 <span>Zero Stress<br>Learning!</span>
+      </div>
     </div>
+
     <div class="learning-content">
       <div class="learning-tabs" role="tablist" aria-label="Learning material categories">
-        <button v-for="tab in tabs" :key="tab.id" type="button" role="tab" :aria-selected="activeTab === tab.id" :class="{ active: activeTab === tab.id }" @click="activeTab = tab.id">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === tab.id"
+          :class="{ active: activeTab === tab.id }"
+          @click="activeTab = tab.id"
+        >
           <span>{{ tab.icon }}</span>{{ tab.label }}
         </button>
       </div>
+
       <div v-if="selectedTab" class="material-grid">
-        <article v-for="material in selectedTab.materials" :key="material.id" class="material-card">
-          <div class="pdf-icon">PDF</div>
-          <div class="material-info"><h3>{{ material.title }}</h3><p>{{ material.level }} · {{ material.type }}</p></div>
-          <div class="material-bottom"><strong>{{ material.price }}</strong><a :href="material.href" class="button button-primary button-tiny">{{ material.price === 'Free' ? 'Get PDF' : 'View in shop' }} →</a></div>
+        <article
+          v-for="material in selectedTab.materials"
+          :key="material.id"
+          class="material-card"
+        >
+          <div class="pdf-icon">
+            {{ material.type === 'PDF' || !material.type ? 'PDF' : material.type }}
+          </div>
+          <div class="material-info">
+            <h3>{{ locale === 'pl' && material.title_pl ? material.title_pl : material.title }}</h3>
+            <p>{{ material.level }} · {{ material.type || 'PDF' }}</p>
+          </div>
+          <div class="material-bottom">
+            <strong>
+              {{ material.price === 'Free' || material.price == 0 ? 'Free' : (typeof material.price === 'number' ? `£${material.price.toFixed(2)}` : material.price) }}
+            </strong>
+            <button
+              class="button button-primary button-tiny"
+              type="button"
+              @click="handleMaterialAction(material)"
+            >
+              {{ (material.price === 'Free' || material.price == 0) ? 'Get PDF 📥' : 'Add to Cart 🛒' }}
+            </button>
+          </div>
         </article>
       </div>
-      <p class="demo-note">Demo resources only — connect these cards to your real downloadable files and shop products.</p>
     </div>
   </section>
 </template>
+
+<style scoped>
+.learning-section {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 45px;
+  align-items: center;
+  padding-bottom: 90px;
+}
+</style>
