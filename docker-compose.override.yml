@@ -1,0 +1,7 @@
+services:
+
+  app:
+    volumes:
+      - .:/var/www
+      - /var/www/vendor
+      - ./docker/php/opcache-dev.ini:/usr/local/etc/php/conf.d/opcache-dev.ini

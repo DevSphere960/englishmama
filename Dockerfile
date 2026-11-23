@@ -1,88 +1,95 @@
-FROM php:8.3-cli-alpine AS node-builder
+# ------------------------
+# Stage 1: Node / Vite
+# ------------------------
+FROM node:24-alpine AS node-builder
 
 WORKDIR /app
 
-RUN apk add --no-cache nodejs npm git unzip
-COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+# Install dependencies
+COPY package.json package-lock.json ./
+RUN npm install --legacy-peer-deps
 
-# PHP dependencies first (wayfinder needs artisan + vendor)
-COPY composer.json composer.lock ./
-RUN composer install --no-interaction --no-scripts --no-autoloader --ignore-platform-reqs
-
-# JS dependencies
-COPY package*.json ./
-RUN npm ci --legacy-peer-deps
-
-# Full source, then finish composer
+# Copy full source 
 COPY . .
-RUN composer dump-autoload --no-interaction --ignore-platform-reqs
 
-# Dummy env so artisan can boot during the build
-ENV APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-ENV APP_ENV=production
 
-# Build both client bundle and SSR bundle
-RUN npm run build:ssr
+# ------------------------
+# Stage 2: PHP / Laravel
+# ------------------------
+FROM php:8.4-fpm
 
-# ------------------------------------------------------------------------------
-# Stage 2: Production PHP 8.3 FPM Application Container
-# ------------------------------------------------------------------------------
-FROM php:8.3-fpm-alpine
 
-# Set working directory
-WORKDIR /var/www/html
+RUN apt-get update && apt-get install -y \
+    zip unzip git curl \
+    librdkafka-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libwebp-dev \
+    libfreetype6-dev \
+    libonig-dev \
+    libxml2-dev \
+    libmagickwand-dev \
+    libicu-dev \
+    libzip-dev \
+    zlib1g-dev \
+    libpq-dev \
+    && docker-php-ext-configure gd \
+        --with-freetype \
+        --with-jpeg \
+        --with-webp \
+    && docker-php-ext-configure zip --with-zip \
+    && docker-php-ext-install \
+        zip \
+        pdo \
+        pdo_mysql \
+        pdo_pgsql \
+        pgsql \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        gd \
+        intl \
+    && pecl install imagick \
+    && docker-php-ext-enable imagick \
+    && apt-get clean \
+    && pecl install rdkafka-6.0.5 \
+    && docker-php-ext-enable rdkafka \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install system dependencies, PostgreSQL client, Node.js for SSR, Supervisor, and tools
-RUN apk add --no-cache \
-    bash \
-    curl \
-    git \
-    supervisor \
-    postgresql-client \
-    nodejs \
-    npm \
-    icu-data-full
+RUN apt-get update && apt-get install -y libssl-dev \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install PHP Extension Installer helper
-ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+# Install Node 24 inside PHP container
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
+    && apt-get install -y nodejs
 
-# Install required PHP extensions for Laravel + PostgreSQL + Inertia
-RUN install-php-extensions \
-    pdo_pgsql \
-    pgsql \
-    intl \
-    bcmath \
-    zip \
-    opcache \
-    gd \
-    exif \
-    pcntl
 
-# Install Composer
-COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Copy application source code
-COPY . /var/www/html
+WORKDIR /var/www
 
-# Copy built frontend assets from Stage 1
-COPY --from=node-builder /app/public/build /var/www/html/public/build
-COPY --from=node-builder /app/bootstrap/ssr /var/www/html/bootstrap/ssr
+# Install PHP dependencies
+COPY composer.json composer.lock ./
+RUN composer install --optimize-autoloader --no-scripts
 
-# Install Composer production dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+# Copy full application (owned by www-data right away, avoids a slow second chown pass)
+COPY --chown=www-data:www-data . .
 
-# Copy Docker configurations
-COPY docker/php/local.ini /usr/local/etc/php/conf.d/local.ini
-COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+# Node modules + built assets from node stage
+COPY --from=node-builder /app/node_modules /var/www/node_modules
 
-# Set ownership and permissions for Laravel storage & cache
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Expose PHP-FPM (9000) and Inertia SSR (13714)
-EXPOSE 9000 13714
+RUN mkdir -p storage/framework/{cache,sessions,views} \
+    storage/logs \
+    bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# Run entrypoint script
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+# PHP memory limit
+RUN echo "memory_limit=512M" > /usr/local/etc/php/conf.d/memory.ini
+
+CMD ["php-fpm"]
