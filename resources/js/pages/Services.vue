@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import SiteHeader from '../components/SiteHeader.vue';
 import SiteFooter from '../components/SiteFooter.vue';
 import ServicesPackages from '../components/ServicesPackages.vue';
@@ -69,32 +70,39 @@ const downloadOrBuyMaterial = (mat) => {
             :key="mat.id"
             class="material-shop-card"
           >
-            <div class="material-img-wrap">
+            <Link :href="`/material/${mat.slug}`" class="material-img-wrap block">
               <img :src="mat.preview_image || 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=400&q=80'" :alt="mat.title" />
               <span class="type-tag">{{ mat.type || 'PDF' }}</span>
-            </div>
+            </Link>
             <div class="p-4 flex flex-col flex-1">
               <div class="flex justify-between items-center text-xs text-gray-500 mb-1">
                 <span>{{ mat.category?.toUpperCase() }}</span>
                 <span class="font-bold text-pink-600">{{ mat.level }}</span>
               </div>
-              <h3 class="text-sm font-black mb-2 text-ink">
-                {{ locale === 'pl' && mat.title_pl ? mat.title_pl : mat.title }}
-              </h3>
-              <p class="text-xs text-gray-600 mb-4 flex-1">
+              <Link :href="`/material/${mat.slug}`">
+                <h3 class="text-sm font-black mb-2 text-ink hover:text-pink-600 transition-colors">
+                  {{ locale === 'pl' && mat.title_pl ? mat.title_pl : mat.title }}
+                </h3>
+              </Link>
+              <p class="text-xs text-gray-600 mb-4 flex-1 line-clamp-2">
                 {{ locale === 'pl' && mat.description_pl ? mat.description_pl : mat.description }}
               </p>
-              <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+              <div class="flex items-center justify-between pt-3 border-t border-gray-100 gap-2">
                 <span class="text-base font-black text-ink">
                   {{ Number(mat.price) === 0 ? 'FREE' : `£${Number(mat.price).toFixed(2)}` }}
                 </span>
-                <button
-                  class="button button-primary button-tiny"
-                  type="button"
-                  @click="downloadOrBuyMaterial(mat)"
-                >
-                  {{ Number(mat.price) === 0 ? 'Download PDF 📥' : 'Add to Cart 🛒' }}
-                </button>
+                <div class="flex gap-1">
+                  <Link :href="`/material/${mat.slug}`" class="button button-outline button-tiny text-xs">
+                    Preview 👁️
+                  </Link>
+                  <button
+                    class="button button-primary button-tiny"
+                    type="button"
+                    @click="downloadOrBuyMaterial(mat)"
+                  >
+                    {{ Number(mat.price) === 0 ? 'Get 📥' : 'Cart 🛒' }}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

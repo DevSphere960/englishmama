@@ -104,7 +104,14 @@ class PageController extends Controller
 
     public function packageDetail($slug)
     {
-        $package = Package::where('slug', $slug)->firstOrFail();
+        $package = Package::where('slug', $slug)->first();
+        if (!$package) {
+            $material = LearningMaterial::where('slug', $slug)->first();
+            if ($material) {
+                return $this->materialDetail($slug);
+            }
+            abort(404);
+        }
         
         // Stories for this package category (round instagram stories on detail page)
         $stories = Story::where('is_active', true)

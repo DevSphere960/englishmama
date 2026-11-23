@@ -20,6 +20,9 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/category/{slug}', [PageController::class, 'category'])->name('category');
 Route::get('/package/{slug}', [PageController::class, 'packageDetail'])->name('package.detail');
 Route::get('/material/{slug}', [PageController::class, 'materialDetail'])->name('material.detail');
+Route::get('/materials/{slug}', [PageController::class, 'materialDetail']);
+Route::get('/pdf/{slug}', [PageController::class, 'materialDetail']);
+Route::get('/worksheet/{slug}', [PageController::class, 'materialDetail']);
 
 // Google OAuth Authentication
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');

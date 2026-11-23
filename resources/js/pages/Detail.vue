@@ -29,11 +29,14 @@ const { t, locale } = useTranslations();
 const { addToCart, openCart } = useCart();
 const addedToCart = ref(false);
 
+// Mode switcher for materials: 'document' (worksheet cover) or 'video' (short trial clip)
+const mediaViewMode = ref(props.itemType === 'material' ? 'document' : 'video');
+
 const handleAddToCart = () => {
   addToCart({
     id: (props.itemType === 'material' ? 'mat-' : '') + props.item.id,
     slug: props.item.slug,
-    name: locale.value === 'pl' && props.item.name_pl ? props.item.name_pl : props.item.name,
+    name: locale.value === 'pl' && props.item.name_pl ? props.item.name_pl : (props.item.name || props.item.title),
     price: Number(props.item.price),
     currency: props.item.currency || 'GBP',
     unit: props.item.unit,
@@ -49,33 +52,93 @@ const handleInstantBuy = () => {
   handleAddToCart();
   openCart();
 };
+
+const handleFreeDownload = () => {
+  if (typeof window !== 'undefined') {
+    window.open(props.item.file_url || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', '_blank');
+  }
+};
 </script>
 
 <template>
   <SeoHead
     :seo="seo"
-    :default-title="`${locale === 'pl' && item.name_pl ? item.name_pl : item.name} | English Mama`"
+    :default-title="`${locale === 'pl' && item.name_pl ? item.name_pl : (item.name || item.title)} | English Mama`"
   />
 
   <div class="english-coach-page">
     <SiteHeader />
 
-    <main class="py-8">
-      <!-- Top Instagram Stories Carousel (User Requirement: on every detail page) -->
-      <section class="section-wrap">
+    <main class="py-6">
+      <!-- Top Instagram Stories Carousel (On every detail page) -->
+      <section class="section-wrap mb-4">
         <InstagramStoriesBar
           :stories="stories || []"
           :current-category="item.category"
-          :title="`📷 Related Instagram Stories & Tips for ${locale === 'pl' && item.name_pl ? item.name_pl : item.name}`"
+          :title="`📷 Related Instagram Stories & Tips for ${locale === 'pl' && item.name_pl ? item.name_pl : (item.name || item.title)}`"
         />
       </section>
 
+      <!-- Breadcrumbs navigation -->
+      <nav class="section-wrap mb-4 text-xs text-gray-500 flex items-center gap-2">
+        <Link href="/" class="hover:underline text-gray-700">Home</Link>
+        <span>/</span>
+        <Link v-if="itemType === 'material'" href="/services" class="hover:underline text-gray-700">Worksheets & Guides</Link>
+        <Link v-else href="/services" class="hover:underline text-gray-700">Coaching Packages</Link>
+        <span>/</span>
+        <Link :href="`/category/${item.category}`" class="hover:underline text-pink-600 font-bold uppercase">{{ item.category }}</Link>
+        <span>/</span>
+        <span class="text-ink font-bold truncate max-w-xs">{{ locale === 'pl' && item.name_pl ? item.name_pl : (item.name || item.title) }}</span>
+      </nav>
+
       <!-- Main Item Detail Layout -->
       <section class="section-wrap detail-hero-grid">
-        <!-- Left: Media Preview (Short Video Trial Player & Image) -->
+        <!-- Left Column: Media Presentation -->
         <div class="detail-media-wrap">
-          <!-- Short Video Trial Player (Cloudflare Stream) -->
-          <div v-if="item.trial_video_url || item.video_url" class="video-container">
+          <!-- Toggle switcher if item is material and has both PDF and video teaser -->
+          <div v-if="itemType === 'material' && (item.trial_video_url || item.video_url)" class="media-toggle-tabs mb-3">
+            <button
+              type="button"
+              class="media-tab-btn"
+              :class="{ active: mediaViewMode === 'document' }"
+              @click="mediaViewMode = 'document'"
+            >
+              📄 Worksheet Cover & Info
+            </button>
+            <button
+              type="button"
+              class="media-tab-btn"
+              :class="{ active: mediaViewMode === 'video' }"
+              @click="mediaViewMode = 'video'"
+            >
+              ▶ Watch 30s Video Teaser
+            </button>
+          </div>
+
+          <!-- Document Cover Mockup (For PDF Materials) -->
+          <div v-if="itemType === 'material' && mediaViewMode === 'document'" class="doc-cover-mockup">
+            <div class="doc-cover-inner">
+              <img
+                :src="item.image_url || 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80'"
+                :alt="item.name || item.title"
+                class="doc-cover-img"
+              />
+              <div class="doc-badge-ribbon">
+                📄 PRINTABLE 15-PAGE PDF + MP3 AUDIO
+              </div>
+              <div class="doc-cover-overlay">
+                <span class="doc-level-pill">{{ item.level }}</span>
+                <span class="doc-pages-pill">15 Pages · A4 Printable</span>
+              </div>
+            </div>
+            <div class="doc-cover-footer p-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs">
+              <span class="font-bold text-gray-700">🇬🇧 British English Mama Worksheet</span>
+              <a href="#freemium-section" class="text-pink-600 font-bold underline">Read Free Sample Excerpt ↓</a>
+            </div>
+          </div>
+
+          <!-- Video Player (When in video mode or for live packages) -->
+          <div v-else-if="item.trial_video_url || item.video_url" class="video-container">
             <video
               :src="item.trial_video_url || item.video_url"
               controls
@@ -89,10 +152,12 @@ const handleInstantBuy = () => {
               🇬🇧 Sample audio & pronunciation lesson with Mama Asia
             </div>
           </div>
+
+          <!-- Fallback Image -->
           <img
             v-else
             :src="item.image_url || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80'"
-            :alt="item.name"
+            :alt="item.name || item.title"
             class="detail-image"
           />
 
@@ -100,7 +165,7 @@ const handleInstantBuy = () => {
           <div class="ask-mama-box mt-4">
             <span class="text-2xl">💬</span>
             <div class="flex-1">
-              <strong class="text-sm">Have questions before booking or purchasing?</strong>
+              <strong class="text-sm">Have questions before booking or downloading?</strong>
               <p class="text-xs text-gray-600">Chat with Mama Asia directly on WhatsApp in Polish or English.</p>
             </div>
             <a
@@ -112,39 +177,42 @@ const handleInstantBuy = () => {
             </a>
           </div>
 
-          <div class="mt-3 p-3 bg-pink-50/50 rounded-xl border border-pink-100 flex items-center gap-2 text-xs text-gray-600">
+          <div class="mt-3 p-3 bg-pink-50/60 rounded-xl border border-pink-100 flex items-center gap-2 text-xs text-gray-600">
             <span class="text-pink-600 font-bold">✓ Direct Delivery:</span>
             <span>Purchased PDFs are sent instantly to your email & saved in Customer Billing History.</span>
           </div>
         </div>
 
-        <!-- Right: Information, Pricing, & Add to Cart -->
+        <!-- Right Column: Information, Pricing, & Add to Cart -->
         <div class="detail-info-wrap">
           <div class="flex items-center gap-2 mb-2 flex-wrap">
-            <span class="detail-cat-pill">{{ item.category ? item.category.toUpperCase() : 'COACHING' }}</span>
+            <span class="detail-cat-pill">{{ item.category ? item.category.toUpperCase() : 'WORKSHEET' }}</span>
             <span class="detail-level-pill">{{ item.level }}</span>
+            <span v-if="itemType === 'material'" class="detail-format-pill">📄 PDF + AUDIO</span>
             <span v-if="item.featured" class="detail-fav-pill">★ POPULAR</span>
-            <span class="text-xs text-gray-500 font-bold">⚡ Cloudflare High-Speed</span>
+            <span class="text-xs text-gray-500 font-bold">⚡ Cloudflare CDN</span>
           </div>
 
           <h1 class="text-3xl md:text-4xl font-black text-ink">
-            {{ locale === 'pl' && item.name_pl ? item.name_pl : item.name }}
+            {{ locale === 'pl' && item.name_pl ? item.name_pl : (item.name || item.title) }}
           </h1>
 
           <div class="detail-price-box">
             <span class="currency-symbol">£</span>
             <span class="price-val">{{ Number(item.price).toFixed(2) }}</span>
-            <span class="price-unit">GBP {{ item.unit }}</span>
-            <span v-if="Number(item.price) === 0" class="free-tag-badge">100% FREE</span>
+            <span class="price-unit">GBP {{ item.unit || 'Download' }}</span>
+            <span v-if="Number(item.price) === 0" class="free-tag-badge">100% FREE DIGITAL DOWNLOAD 🎁</span>
           </div>
 
           <p class="detail-lead">
             {{ locale === 'pl' && item.description_pl ? item.description_pl : item.description }}
           </p>
 
-          <!-- Key Learning Outcomes / Features -->
+          <!-- What's Included / Outcomes -->
           <div class="detail-features-box">
-            <h4>What You Will Gain / Co Otrzymujesz:</h4>
+            <h4>
+              {{ itemType === 'material' ? "What's Included in this PDF Pack / Zawartość:" : "What You Will Gain / Co Otrzymujesz:" }}
+            </h4>
             <ul>
               <li
                 v-for="(feat, idx) in (locale === 'pl' && item.features_pl ? item.features_pl : item.features)"
@@ -155,23 +223,37 @@ const handleInstantBuy = () => {
             </ul>
           </div>
 
-          <!-- Add to Cart & Buy Buttons -->
+          <!-- Action Buttons -->
           <div class="detail-actions-row">
+            <!-- If Free PDF -->
             <button
+              v-if="Number(item.price) === 0"
               class="button button-primary button-large add-cart-main-btn"
               type="button"
-              @click="handleAddToCart"
+              @click="handleFreeDownload"
             >
-              {{ addedToCart ? '✓ Added to Cart!' : (Number(item.price) === 0 ? 'Download Free 📥' : 'Add to Cart 🛒') }}
+              Download Free PDF 📥
             </button>
-            <button
-              v-if="Number(item.price) > 0"
-              class="button button-dark button-large"
-              type="button"
-              @click="handleInstantBuy"
-            >
-              Buy with PayPal / Card ⚡
-            </button>
+
+            <!-- If Paid Item -->
+            <template v-else>
+              <button
+                class="button button-primary button-large add-cart-main-btn"
+                type="button"
+                @click="handleAddToCart"
+              >
+                {{ addedToCart ? '✓ Added to Cart!' : 'Add to Cart 🛒' }}
+              </button>
+              <button
+                class="button button-dark button-large"
+                type="button"
+                @click="handleInstantBuy"
+              >
+                Unlock with PayPal / Card ⚡
+              </button>
+            </template>
+
+            <!-- If Package, allow booking consultation -->
             <Link
               v-if="itemType === 'package'"
               href="/booking"
@@ -184,17 +266,17 @@ const handleInstantBuy = () => {
           <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-gray-500">
             <span>🔒 Secure PayPal Sandbox & Stripe Checkout</span>
             <span>·</span>
-            <span>📧 Instant Download via Email</span>
+            <span>📧 Instant PDF Delivery via Email</span>
             <span>·</span>
             <span>🧾 Saved in Billing History</span>
             <span>·</span>
-            <span>🇬🇧 UK Certified</span>
+            <span>📱 Tablet, iPad & Printer Friendly</span>
           </div>
         </div>
       </section>
 
-      <!-- FREEMIUM PDF LOGIC SECTION (User Requirement: free small content display + blurred dummy locked content) -->
-      <section v-if="item.free_preview_text || itemType === 'material'" class="section-wrap py-10">
+      <!-- FREEMIUM PDF LOGIC SECTION -->
+      <section id="freemium-section" v-if="item.free_preview_text || itemType === 'material'" class="section-wrap py-10">
         <div class="freemium-container">
           <div class="freemium-header mb-6">
             <div class="flex items-center gap-2">
@@ -205,18 +287,33 @@ const handleInstantBuy = () => {
               Sample Lesson Excerpt & Full Material Preview
             </h2>
             <p class="text-sm text-gray-600 mt-1">
-              Read the free sample below. Unlock the full multi-page worksheet, audio recordings, and solution keys.
+              Read the free sample worksheet below. Unlock the full 15-page workbook, audio recordings, and solution keys.
             </p>
           </div>
 
           <!-- Box 1: Free Sample Excerpt -->
           <div class="free-sample-card mb-8">
             <div class="sample-badge-bar">
-              <span class="sample-badge-tag">✓ Strona 1 - Próbka Gratis (Free Excerpt)</span>
-              <span class="text-xs text-green-700 font-bold">100% Free to Read & Practice</span>
+              <div class="flex items-center gap-2">
+                <span class="sample-badge-tag">✓ Strona 1 - Próbka Gratis (Free Excerpt)</span>
+                <span class="text-[10px] bg-green-100 text-green-800 font-bold px-2 py-0.5 rounded-full">100% Free</span>
+              </div>
+              <span class="text-xs text-green-700 font-bold">Level: {{ item.level }}</span>
             </div>
             <div class="sample-content-body">
-              <pre class="sample-text-pre">{{ item.free_preview_text || "FREE SAMPLE EXCERPT:\n1. 'As far as I'm concerned...' (Jeśli o mnie chodzi...)\n2. 'To be completely honest with you...' (Szczerze mówiąc...)\n3. 'That makes total sense!' (To ma absolutny sens!)\n\n[Exercise 1]: Complete the conversation with Mama Asia below using British natural conversational connectors." }}</pre>
+              <div class="sample-paper-sheet">
+                <div class="paper-header">
+                  <div>
+                    <span class="text-xs font-bold text-pink-600 uppercase">English Mama UK · Practical English Worksheets</span>
+                    <h3 class="text-base font-black text-ink mt-0.5">
+                      {{ locale === 'pl' && item.name_pl ? item.name_pl : (item.name || item.title) }}
+                    </h3>
+                  </div>
+                  <span class="text-xs font-mono font-bold text-gray-400">Page 1 / 15</span>
+                </div>
+                <hr class="border-gray-200 my-3" />
+                <pre class="sample-text-pre">{{ item.free_preview_text || "FREE SAMPLE EXCERPT:\n1. 'As far as I'm concerned...' (Jeśli o mnie chodzi...)\n2. 'To be completely honest with you...' (Szczerze mówiąc...)\n3. 'That makes total sense!' (To ma absolutny sens!)\n\n[Exercise 1]: Complete the conversation with Mama Asia below using British natural conversational connectors." }}</pre>
+              </div>
             </div>
           </div>
 
@@ -297,7 +394,7 @@ const handleInstantBuy = () => {
         </div>
       </section>
 
-      <!-- Interactive Comment & Review Section on Detail Page (User Requirement!) -->
+      <!-- Interactive Comment & Review Section on Detail Page -->
       <section class="section-wrap py-12">
         <TestimonialsComments
           :initial-comments="comments || []"
@@ -353,6 +450,99 @@ const handleInstantBuy = () => {
 
 .detail-media-wrap {
   position: relative;
+}
+
+/* Media toggle switcher */
+.media-toggle-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.media-tab-btn {
+  background: white;
+  border: 1px solid #e1d3de;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #554e5a;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.media-tab-btn:hover {
+  border-color: #f20b83;
+  color: #f20b83;
+}
+
+.media-tab-btn.active {
+  background: #f20b83;
+  color: white;
+  border-color: #f20b83;
+}
+
+/* Document Cover Mockup */
+.doc-cover-mockup {
+  background: white;
+  border: 1px solid #e8d7e4;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+}
+
+.doc-cover-inner {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #111;
+}
+
+.doc-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.doc-badge-ribbon {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: linear-gradient(135deg, #f20b83, #e8006f);
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(242, 11, 131, 0.4);
+}
+
+.doc-cover-overlay {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.doc-level-pill {
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffdf24;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  backdrop-filter: blur(4px);
+}
+
+.doc-pages-pill {
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  backdrop-filter: blur(4px);
 }
 
 .video-container {
@@ -427,6 +617,15 @@ const handleInstantBuy = () => {
   border-radius: 14px;
 }
 
+.detail-format-pill {
+  background: #f0f7ff;
+  color: #0369a1;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 14px;
+}
+
 .detail-fav-pill {
   background: #ff5500;
   color: white;
@@ -441,6 +640,7 @@ const handleInstantBuy = () => {
   display: flex;
   align-items: baseline;
   gap: 4px;
+  flex-wrap: wrap;
 }
 
 .currency-symbol {
@@ -559,7 +759,21 @@ const handleInstantBuy = () => {
 }
 
 .sample-content-body {
-  padding: 20px 24px;
+  padding: 24px;
+}
+
+.sample-paper-sheet {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.paper-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
 .sample-text-pre {

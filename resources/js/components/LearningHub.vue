@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
 
@@ -66,24 +67,31 @@ const handleMaterialAction = (material) => {
           :key="material.id"
           class="material-card"
         >
-          <div class="pdf-icon">
+          <Link :href="`/material/${material.slug}`" class="pdf-icon block text-center">
             {{ material.type === 'PDF' || !material.type ? 'PDF' : material.type }}
-          </div>
+          </Link>
           <div class="material-info">
-            <h3>{{ locale === 'pl' && material.title_pl ? material.title_pl : material.title }}</h3>
-            <p>{{ material.level }} · {{ material.type || 'PDF' }}</p>
+            <Link :href="`/material/${material.slug}`" class="hover:text-pink-600 transition-colors">
+              <h3 class="font-black text-ink">{{ locale === 'pl' && material.title_pl ? material.title_pl : material.title }}</h3>
+            </Link>
+            <p>{{ material.level }} · {{ material.type || 'PDF' }} <span v-if="material.free_preview_text" class="text-[10px] text-green-700 font-bold ml-1">✓ Sample Inside</span></p>
           </div>
-          <div class="material-bottom">
+          <div class="material-bottom flex items-center justify-between gap-2">
             <strong>
               {{ material.price === 'Free' || material.price == 0 ? 'Free' : (typeof material.price === 'number' ? `£${material.price.toFixed(2)}` : material.price) }}
             </strong>
-            <button
-              class="button button-primary button-tiny"
-              type="button"
-              @click="handleMaterialAction(material)"
-            >
-              {{ (material.price === 'Free' || material.price == 0) ? 'Get PDF 📥' : 'Add to Cart 🛒' }}
-            </button>
+            <div class="flex gap-1">
+              <Link :href="`/material/${material.slug}`" class="button button-outline button-tiny text-xs">
+                Preview 👁️
+              </Link>
+              <button
+                class="button button-primary button-tiny"
+                type="button"
+                @click="handleMaterialAction(material)"
+              >
+                {{ (material.price === 'Free' || material.price == 0) ? 'Get 📥' : 'Cart 🛒' }}
+              </button>
+            </div>
           </div>
         </article>
       </div>

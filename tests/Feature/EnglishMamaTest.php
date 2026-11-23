@@ -18,6 +18,7 @@ test('home page renders successfully with stories and packages', function () {
         ->component('Home')
         ->has('stories')
         ->has('packages')
+        ->has('categoryVideos')
         ->has('learningTabs')
     );
 });

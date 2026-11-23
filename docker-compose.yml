@@ -1,0 +1,120 @@
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Laravel Web Application & Inertia SSR (PHP-FPM + Supervisor)
+  # ----------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: englishmama_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    environment:
+      APP_NAME: "${APP_NAME:-English Mama}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_KEY: "${APP_KEY:-base64:X8L/d0sZg9xW9qQ/J5Ew5C7k4rM0P8T2y1U6A3b9F4o=}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      APP_URL: "${APP_URL:-http://localhost}"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: "${DB_DATABASE:-englishmama}"
+      DB_USERNAME: "${DB_USERNAME:-englishmama}"
+      DB_PASSWORD: "${DB_PASSWORD:-SecretPassword123!}"
+      INERTIA_SSR_ENABLED: "true"
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      PAYPAL_MODE: "${PAYPAL_MODE:-sandbox}"
+      PAYPAL_CLIENT_ID: "${PAYPAL_CLIENT_ID:-BAAIdjeEuNVKDdn-GNPX7yW10xbnIVXA0MMD8pg6L4q9BmbyvHRP93xg-jxTOSP80WdOH2XDuPQuG9to4g}"
+      PAYPAL_CLIENT_SECRET: "${PAYPAL_CLIENT_SECRET:-ELGCXFBdcUWULgBWYc0WyiotiZ-hvns6c4B4WuLzGaCQB1qTmMq2PAW8Dcp5p2bEWSoZ-8vBCOVb9zfD}"
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-sk_test_51RIp1vBFy5Xh3dYrUvTMDmAEQ0My9Idj9NJ5wnD6jB7qnQ7ov1G2LVKseAIA1f0NEKfFKwjrjae2V1c8NdFkgFzE00pj9tyVDV}"
+    volumes:
+      - storage_data:/var/www/html/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - englishmama_net
+
+  # ----------------------------------------------------------------------------
+  # 2. Nginx Reverse Proxy Web Server
+  # ----------------------------------------------------------------------------
+  web:
+    image: nginx:1.27-alpine
+    container_name: englishmama_nginx
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:80"
+      - "${SSL_PORT:-443}:443"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - storage_data:/var/www/html/storage:ro
+    depends_on:
+      - app
+    networks:
+      - englishmama_net
+
+  # ----------------------------------------------------------------------------
+  # 3. PostgreSQL Database
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: englishmama_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-englishmama}"
+      POSTGRES_USER: "${DB_USERNAME:-englishmama}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-SecretPassword123!}"
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_EXTERNAL_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-englishmama} -d ${DB_DATABASE:-englishmama}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - englishmama_net
+
+  # ----------------------------------------------------------------------------
+  # 4. pgAdmin 4 Database Management Web UI
+  # ----------------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: englishmama_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_EMAIL:-admin@englishmama.co.uk}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_PASSWORD:-Admin12345!}"
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - englishmama_net
+
+# ------------------------------------------------------------------------------
+# Persistent Docker Volumes
+# ------------------------------------------------------------------------------
+volumes:
+  postgres_data:
+    driver: local
+  storage_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+# ------------------------------------------------------------------------------
+# Isolated Bridge Network
+# ------------------------------------------------------------------------------
+networks:
+  englishmama_net:
+    driver: bridge
