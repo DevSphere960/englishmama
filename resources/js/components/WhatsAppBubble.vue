@@ -20,7 +20,7 @@ const openWhatsApp = () => {
     <div v-if="isOpen" class="whatsapp-popover">
       <div class="whatsapp-popover-header">
         <div class="popover-avatar">
-          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" alt="English Mama" />
+          <img src="/images/image-1.jpeg" alt="English Mama" />
           <span class="online-indicator"></span>
         </div>
         <div>

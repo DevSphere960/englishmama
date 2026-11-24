@@ -33,9 +33,9 @@ const submitMessage = ref('');
 const commentsList = ref([...props.initialComments]);
 
 const defaultTestimonials = [
-  { id: 1, name: 'Ania K.', location: 'Warszawa 🇵🇱', quote: 'Lekcje z English Mama pozwoliły mi wreszcie zacząć mówić w pracy w Londynie bez paraliżu!', rating: 5, avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80' },
-  { id: 2, name: 'Mateusz P.', location: 'Kraków 🇵🇱', quote: 'Super energia, zero szkolnego nudziarstwa. Krótkie filmiki na Instagramie to złoto.', rating: 5, avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80' },
-  { id: 3, name: 'Kasia W.', location: 'Gdańsk 🇵🇱', quote: 'Wreszcie ktoś wytłumaczył mi różnicę między Present Perfect a Past Simple po ludzku.', rating: 5, avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80' },
+  { id: 1, name: 'Ania K.', location: 'Warszawa 🇵🇱', quote: 'Lekcje z English Mama pozwoliły mi wreszcie zacząć mówić w pracy w Londynie bez paraliżu!', rating: 5, avatar: '/images/image-14.jpeg' },
+  { id: 2, name: 'Mateusz P.', location: 'Kraków 🇵🇱', quote: 'Super energia, zero szkolnego nudziarstwa. Krótkie filmiki na Instagramie to złoto.', rating: 5, avatar: '/images/image-15.jpeg' },
+  { id: 3, name: 'Kasia W.', location: 'Gdańsk 🇵🇱', quote: 'Wreszcie ktoś wytłumaczył mi różnicę między Present Perfect a Past Simple po ludzku.', rating: 5, avatar: '/images/image-16.jpeg' },
 ];
 
 const submitComment = async () => {

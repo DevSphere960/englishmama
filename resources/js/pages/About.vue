@@ -65,7 +65,7 @@ const { t, locale } = useTranslations();
         <div class="about-hero-image-wrap">
           <div class="about-blob"></div>
           <img
-            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=85"
+            src="/images/image-24.jpeg"
             alt="Mama Asia Coaching"
             class="about-coach-img"
           />
