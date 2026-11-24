@@ -12,6 +12,9 @@ RUN npm install --legacy-peer-deps
 # Copy full source 
 COPY . .
 
+# Build assets
+RUN npm run build
+
 
 # ------------------------
 # Stage 2: PHP / Laravel
@@ -81,6 +84,7 @@ COPY --chown=www-data:www-data . .
 
 # Node modules + built assets from node stage
 COPY --from=node-builder /app/node_modules /var/www/node_modules
+COPY --from=node-builder /app/public/build /var/www/public/build
 
 
 RUN mkdir -p storage/framework/{cache,sessions,views} \

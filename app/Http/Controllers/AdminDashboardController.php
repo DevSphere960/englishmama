@@ -7,7 +7,7 @@ use App\Models\Comment;
 use App\Models\LearningMaterial;
 use App\Models\Order;
 use App\Models\Package;
-use App\Models\SeoMeta;
+use App\Models\SeoMeta; 
 use App\Models\SiteSetting;
 use App\Models\Story;
 use App\Models\User;
