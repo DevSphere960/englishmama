@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3';
 import SiteHeader from '../components/SiteHeader.vue';
 import HeroBanner from '../components/HeroBanner.vue';
 import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
+import YellowCreativeSection from '../components/YellowCreativeSection.vue';
 import BenefitStrip from '../components/BenefitStrip.vue';
 import LearningHub from '../components/LearningHub.vue';
 import ServicesPackages from '../components/ServicesPackages.vue';
@@ -84,6 +85,9 @@ const closeTrial = () => {
       <div class="section-wrap">
         <InstagramStoriesBar :stories="stories" />
       </div>
+
+      <!-- Yellow Creative Showcase Section (Client Reference: Fluid Yellow Blob + Hi There! + Skill Bars + 4 Minimalist Tiles) -->
+      <YellowCreativeSection :content="settings" />
 
       <!-- High-Energy Benefits tailored for Polish Students -->
       <BenefitStrip />
