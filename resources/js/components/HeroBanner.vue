@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useTranslations } from '../composables/useTranslations';
 
@@ -10,782 +10,852 @@ defineProps({
   },
 });
 
-const { t } = useTranslations();
+const { t, locale } = useTranslations();
 const showVideoIntro = ref(false);
 
-// Generate list of all 31 user images from public/images/
-const bannerImages = Array.from({ length: 31 }, (_, i) => {
-  const num = i + 1;
-  return {
-    id: num,
-    src: `/images/image-${num}.jpeg`,
-    alt: `English Mama Coach Asia - Photo ${num}`,
-  };
-});
+// 3 ultra-fast transparent cutout coach images (WebP format, ~85KB each)
+const transparentSlides = [
+  {
+    webp: '/images/banner-coach-1.webp',
+    png: '/images/banner-coach-1.png',
+    alt: 'Mama Asia - Coach English Mama',
+    tag: 'Ja Cię nauczę!',
+  },
+  {
+    webp: '/images/banner-coach-2.webp',
+    png: '/images/banner-coach-2.png',
+    alt: 'Mama Asia - Speaking Confidence',
+    tag: 'Bez stresu i lęku!',
+  },
+  {
+    webp: '/images/banner-coach-3.webp',
+    png: '/images/banner-coach-3.png',
+    alt: 'Mama Asia - London Slang & Work Meetings',
+    tag: 'Prawdziwy Angielski!',
+  },
+];
 
 const currentSlide = ref(0);
 const isPaused = ref(false);
-let autoPlayTimer = null;
+let sliderTimer = null;
 
 const nextSlide = () => {
-  currentSlide.value = (currentSlide.value + 1) % bannerImages.length;
+  currentSlide.value = (currentSlide.value + 1) % transparentSlides.length;
 };
 
 const prevSlide = () => {
-  currentSlide.value = (currentSlide.value - 1 + bannerImages.length) % bannerImages.length;
+  currentSlide.value = (currentSlide.value - 1 + transparentSlides.length) % transparentSlides.length;
 };
 
-const goToSlide = (index) => {
-  currentSlide.value = index;
+const setSlide = (idx) => {
+  currentSlide.value = idx;
 };
 
-// Touch swipe support for mobile
-let touchStartX = 0;
-let touchEndX = 0;
-
-const onTouchStart = (e) => {
-  touchStartX = e.changedTouches[0].screenX;
-};
-
-const onTouchEnd = (e) => {
-  touchEndX = e.changedTouches[0].screenX;
-  const diff = touchStartX - touchEndX;
-  if (Math.abs(diff) > 40) {
-    if (diff > 0) {
-      nextSlide();
-    } else {
-      prevSlide();
-    }
-  }
-};
-
-// Auto slide rotation every 3.8 seconds
-const startAutoPlay = () => {
-  stopAutoPlay();
-  autoPlayTimer = setInterval(() => {
+const startTimer = () => {
+  stopTimer();
+  sliderTimer = setInterval(() => {
     if (!isPaused.value) {
       nextSlide();
     }
-  }, 3800);
+  }, 4000);
 };
 
-const stopAutoPlay = () => {
-  if (autoPlayTimer) {
-    clearInterval(autoPlayTimer);
-    autoPlayTimer = null;
+const stopTimer = () => {
+  if (sliderTimer) {
+    clearInterval(sliderTimer);
+    sliderTimer = null;
   }
 };
 
-// Only render active, previous, and next images to ensure fast mobile page load
-const visibleIndices = computed(() => {
-  const total = bannerImages.length;
-  const curr = currentSlide.value;
-  const prev = (curr - 1 + total) % total;
-  const next = (curr + 1) % total;
-  return new Set([prev, curr, next]);
-});
-
 onMounted(() => {
-  startAutoPlay();
+  startTimer();
 });
 
 onBeforeUnmount(() => {
-  stopAutoPlay();
+  stopTimer();
 });
 </script>
 
 <template>
-  <section id="home" class="hero section-wrap">
-    <!-- Left Column: Catchy Content & CTAs -->
-    <div class="hero-copy">
-      <!-- Funky Eyebrow Tag -->
-      <div class="hero-tag-strip">
-        <span class="eyebrow-funky">
-          <span class="sparkle">✨</span> {{ t('hero.badge') }}
-        </span>
-      </div>
-
-      <!-- Main Headline with Fluid Scaling -->
-      <h1 class="hero-title">
-        {{ t('hero.title_part1') }}<br>
-        <span class="highlight-text">{{ t('hero.title_part2') }}</span>
-      </h1>
-
-      <!-- Subtitle Description -->
-      <p class="hero-lead">
-        {{ t('hero.lead') }}
-      </p>
-
-      <!-- Key Benefits Badges -->
-      <div class="hero-points-list">
-        <span class="point-badge">
-          <span class="check-icon">✓</span> {{ t('hero.point1') }}
-        </span>
-        <span class="point-badge">
-          <span class="check-icon">✓</span> {{ t('hero.point2') }}
-        </span>
-        <span class="point-badge">
-          <span class="check-icon">✓</span> {{ t('hero.point3') }}
-        </span>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="hero-actions">
-        <Link class="button button-primary button-bouncy hero-cta-btn" href="/booking">
-          🗓️ {{ t('hero.book_cta') }}
-        </Link>
-        <button
-          class="button button-outline button-video hero-video-btn"
-          type="button"
-          @click="showVideoIntro = true"
-        >
-          ▶ Watch Intro Video (1 min)
-        </button>
-      </div>
-
-      <!-- Reassuring Note -->
-      <div class="hero-note">
-        <span class="note-star">✦</span> {{ t('hero.subtext') }}
-      </div>
-    </div>
-
-    <!-- Right Column: Banner Slider Showcase (All 31 Images) -->
-    <div
-      class="hero-art"
+  <div class="popart-banner-wrapper">
+    <!-- Pop-Art Banner Main Container -->
+    <section
+      id="home"
+      class="popart-banner"
       @mouseenter="isPaused = true"
       @mouseleave="isPaused = false"
-      @touchstart.passive="onTouchStart"
-      @touchend.passive="onTouchEnd"
     >
-      <!-- Decorative Background Sun Blob -->
-      <div class="hero-sun-shape"></div>
-
-      <!-- Floating Playful Badges -->
-      <div class="hero-sticker sticker-one float-anim-1">
-        Let's<br>Speak! <b>♡</b>
-      </div>
-      <div class="hero-sticker sticker-two float-anim-2">
-        🇬🇧 UK Native<br><small>+ Polish Soul 🇵🇱</small>
+      <!-- Background Split: Hot Pink Left + Sunshine Yellow Right -->
+      <div class="banner-bg-split">
+        <div class="bg-pink-half"></div>
+        <div class="bg-yellow-half"></div>
       </div>
 
-      <!-- Slider Container with Strict Aspect Ratio (Prevents Layout Shift) -->
-      <div class="slider-card">
-        <!-- Slide Count Pill -->
-        <div class="slider-counter">
-          <span class="camera-icon">📷</span>
-          <span>{{ currentSlide + 1 }} / {{ bannerImages.length }}</span>
+      <!-- Playful Memphis Floating Shapes & 3D Books -->
+      <div class="memphis-layer" aria-hidden="true">
+        <!-- Outlined Diamonds -->
+        <span class="m-shape m-diamond d1 float-s1"></span>
+        <span class="m-shape m-diamond d2 float-s2"></span>
+
+        <!-- Outlined Circles -->
+        <span class="m-shape m-circle c1 float-s3"></span>
+        <span class="m-shape m-circle c2 float-s1"></span>
+
+        <!-- Zigzag Lightning Squiggles -->
+        <svg class="m-shape m-zigzag z1 float-s2" viewBox="0 0 50 20" fill="none">
+          <path d="M2,18 L14,4 L26,16 L38,4 L48,16" stroke="#17151b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="m-shape m-zigzag z2 float-s3" viewBox="0 0 50 20" fill="none">
+          <path d="M2,18 L14,4 L26,16 L38,4 L48,16" stroke="#17151b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <!-- Corner Geometric Brackets (Matches Reference Screenshot) -->
+        <div class="m-shape m-bracket b-left-bottom"></div>
+        <div class="m-shape m-bracket b-right-top"></div>
+
+        <!-- Floating 3D Book on Left (Isometric Blue) -->
+        <div class="floating-book book-left float-book-1">
+          <div class="book-spine"></div>
+          <div class="book-cover"></div>
+          <div class="book-pages"></div>
         </div>
 
-        <!-- Slides Wrapper -->
-        <div class="slider-track">
-          <template v-for="(img, idx) in bannerImages" :key="img.id">
-            <div
-              v-if="visibleIndices.has(idx)"
-              v-show="currentSlide === idx"
-              class="slide-frame"
+        <!-- Floating 3D Book on Right (Isometric Yellow/Lime) -->
+        <div class="floating-book book-right float-book-2">
+          <div class="book-spine book-spine-yellow"></div>
+          <div class="book-cover book-cover-yellow"></div>
+          <div class="book-pages"></div>
+        </div>
+
+        <!-- Corner Geometric Lines -->
+        <div class="memphis-grid-dots"></div>
+      </div>
+
+      <!-- Banner Foreground Content -->
+      <div class="banner-inner">
+        <!-- Left Side: Copy, Headline & CTAs -->
+        <div class="banner-copy">
+          <div class="banner-badge-strip">
+            <span class="banner-eyebrow">
+              🇬🇧 English Mama · Lekcje z Pasją 🇵🇱
+            </span>
+          </div>
+
+          <h1 class="banner-heading">
+            Odrzuć lęk i bariery.<br>
+            <span class="pop-highlight">Mów swobodnie po angielsku!</span>
+          </h1>
+
+          <p class="banner-subtext">
+            Indywidualne i grupowe lekcje online dopasowane do polskich nawyków językowych.
+            Przełam blokadę, opanuj brytyjski akcent i zacznij mówić z pewnością siebie w pracy i w życiu.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="banner-actions">
+            <Link href="/booking" class="btn-pop btn-pop-dark">
+              🗓️ Umów bezpłatną konsultację
+            </Link>
+            <a
+              href="https://wa.me/447700900077?text=Hi%20English%20Mama!"
+              target="_blank"
+              rel="noreferrer"
+              class="btn-pop btn-pop-wa"
             >
-              <img
-                :src="img.src"
-                :alt="img.alt"
-                class="banner-slide-img"
-                :loading="idx === 0 ? 'eager' : 'lazy'"
-                :fetchpriority="idx === 0 ? 'high' : 'auto'"
-                decoding="async"
-              />
+              💬 WhatsApp Chat
+            </a>
+          </div>
+        </div>
+
+        <!-- Center / Right: Transparent Coach Image Slider (Hidden on Mobile for Fast Speed) -->
+        <div class="banner-center-stage desktop-only-stage">
+          <!-- The Transparent Coach Slider (2-3 Cutout Images) -->
+          <div class="coach-slider-container">
+            <transition-group name="coach-fade" tag="div" class="coach-slider-track">
+              <picture
+                v-for="(slide, idx) in transparentSlides"
+                v-show="currentSlide === idx"
+                :key="slide.webp"
+                class="coach-slide-picture"
+              >
+                <source :srcset="slide.webp" type="image/webp" />
+                <img
+                  :src="slide.png"
+                  :alt="slide.alt"
+                  class="coach-cutout-img"
+                  :loading="idx === 0 ? 'eager' : 'lazy'"
+                  :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                  decoding="async"
+                />
+              </picture>
+            </transition-group>
+
+            <!-- Slider Arrows (Previous & Next) -->
+            <button
+              type="button"
+              class="coach-arrow coach-arrow-prev"
+              aria-label="Previous coach slide"
+              @click="prevSlide"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              class="coach-arrow coach-arrow-next"
+              aria-label="Next coach slide"
+              @click="nextSlide"
+            >
+              ›
+            </button>
+
+            <!-- Slider Dot Indicators -->
+            <div class="coach-dots">
+              <button
+                v-for="(_, idx) in transparentSlides"
+                :key="idx"
+                type="button"
+                class="coach-dot"
+                :class="{ active: currentSlide === idx }"
+                :aria-label="`Slide ${idx + 1}`"
+                @click="setSlide(idx)"
+              ></button>
             </div>
-          </template>
+          </div>
+
+          <!-- Iconic Pastel Box: "Ja Cię nauczę!" (Matches Reference Screenshot) -->
+          <div class="ja-cie-card">
+            <span class="ja-cie-top">Ja Cię</span>
+            <strong class="ja-cie-bottom">nauczę!</strong>
+          </div>
         </div>
 
-        <!-- Arrow Controls -->
-        <button
-          type="button"
-          class="slider-arrow arrow-prev"
-          aria-label="Previous image"
-          @click="prevSlide"
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          class="slider-arrow arrow-next"
-          aria-label="Next image"
-          @click="nextSlide"
-        >
-          ›
-        </button>
-
-        <!-- Progress Bar Indicator at Bottom of Card -->
-        <div class="slider-progress-bar">
-          <div
-            class="slider-progress-fill"
-            :style="{ width: `${((currentSlide + 1) / bannerImages.length) * 100}%` }"
-          ></div>
+        <!-- Mobile-Only "Ja Cię nauczę!" Badge (Zero Image Download for Ultra-Fast Mobile Speed) -->
+        <div class="mobile-only-badge">
+          <div class="ja-cie-card ja-cie-mobile">
+            <span class="ja-cie-top">Ja Cię</span>
+            <strong class="ja-cie-bottom">nauczę!</strong>
+          </div>
         </div>
       </div>
 
-      <!-- Floating Review / Coach Highlight Card -->
-      <div class="hero-caption glow-card">
-        <span>🇬🇧 London English Coach</span>
-        <strong>Mama Asia · 1-to-1 & Groups</strong>
-        <div class="stars-mini">★★★★★ <span>(5.0 · 140+ student reviews)</span></div>
+      <!-- Torn / Ripped Paper Bottom Border (Authentic SVG Cut) -->
+      <div class="torn-paper-edge" aria-hidden="true">
+        <svg viewBox="0 0 1200 48" preserveAspectRatio="none" class="torn-svg">
+          <path
+            d="M0,0 L0,26 Q25,12 55,27 Q85,42 115,22 Q145,8 175,26 Q205,40 235,20 Q265,9 295,28 Q325,43 355,21 Q385,8 415,27 Q445,41 475,20 Q505,10 535,30 Q565,44 595,23 Q625,9 655,28 Q685,42 715,21 Q745,10 775,31 Q805,45 835,24 Q865,8 895,28 Q925,41 955,20 Q985,10 1015,30 Q1045,43 1075,22 Q1105,7 1135,27 Q1165,40 1200,24 L1200,48 L0,48 Z"
+            fill="#ffffff"
+          />
+        </svg>
       </div>
+    </section>
 
-      <span class="doodle doodle-one">✳</span>
-    </div>
-
-    <!-- Video Intro Modal -->
-    <div v-if="showVideoIntro" class="video-intro-modal" @click.self="showVideoIntro = false">
-      <div class="video-modal-box">
-        <button class="modal-close-btn" type="button" @click="showVideoIntro = false">✕</button>
-        <video
-          src="https://www.w3schools.com/html/mov_bbb.mp4"
-          controls
-          autoplay
-          playsinline
-          class="intro-video-element"
-        ></video>
-        <div class="intro-caption">
-          <h3>Welcome to English Mama! 🇬🇧🇵🇱</h3>
-          <p>A quick 1-minute introduction from Mama Asia on why English doesn't have to be stressful for Polish speakers.</p>
-          <Link href="/booking" class="button button-primary button-small mt-3" @click="showVideoIntro = false">
-            Book Your Free Consultation Now →
-          </Link>
-        </div>
+    <!-- Brushstroke Ribbon Below Torn Paper (Matches Reference Screenshot) -->
+    <div class="sub-banner-strip section-wrap">
+      <div class="brush-highlight-pill">
+        <span>✨ {{ locale === 'pl' ? 'Skorzystaj z moich lekcji, zostań moim uczniem!' : 'Take advantage of my lessons, start speaking today!' }}</span>
       </div>
     </div>
-  </section>
+  </div>
 </template>
 
 <style scoped>
-.hero {
-  min-height: 520px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  gap: 32px;
-  padding-top: 36px;
-  padding-bottom: 48px;
+.popart-banner-wrapper {
   position: relative;
+  width: 100%;
+  background: white;
   overflow: hidden;
-}
-
-.hero-tag-strip {
-  margin-bottom: 12px;
-}
-
-.eyebrow-funky {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #fff0f8;
-  color: #f20b83;
-  font-weight: 900;
-  font-size: 13px;
-  padding: 6px 14px;
-  border-radius: 30px;
-  border: 1px solid #ffd0e6;
-  letter-spacing: 0.3px;
-}
-
-.hero-title {
-  font-size: clamp(32px, 4.2vw, 54px);
-  line-height: 1.08;
-  letter-spacing: -2px;
-  margin: 12px 0 16px;
-  font-weight: 900;
-  color: #17151b;
-}
-
-.highlight-text {
-  color: #f20b83;
-  position: relative;
-  display: inline-block;
-}
-
-.highlight-text::after {
-  content: "";
-  position: absolute;
-  bottom: 4px;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: rgba(255, 223, 36, 0.55);
-  z-index: -1;
-  border-radius: 4px;
-}
-
-.hero-lead {
-  font-size: 16px;
-  line-height: 1.6;
-  max-width: 500px;
-  color: #4a434e;
-  font-weight: 700;
-  margin: 0;
-}
-
-.hero-points-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0 24px;
-}
-
-.point-badge {
-  background: #fff8fc;
-  border: 1px solid #f1dce9;
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #3f3645;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.check-icon {
-  color: #25d366;
-  font-weight: 900;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.button-bouncy {
-  animation: gentle-bounce 3s infinite;
-}
-
-@keyframes gentle-bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-.button-video {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hero-note {
-  margin-top: 20px;
-  font-size: 12px;
-  color: #6d6874;
-  font-weight: 800;
-}
-
-.note-star {
-  color: #e8bd00;
-  font-size: 18px;
-  margin-right: 4px;
 }
 
 /* -------------------------------------------------------------
-   Hero Art & Slider Showcase
+   Main Pop-Art Banner with Diagonal Color Split
 -------------------------------------------------------------- */
-.hero-art {
-  height: 480px;
+.popart-banner {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-}
-
-.hero-sun-shape {
-  position: absolute;
-  width: 82%;
-  height: 82%;
-  background: linear-gradient(135deg, #ffdf24 0%, #ff8c28 100%);
-  border-radius: 48% 52% 44% 56% / 54% 43% 57% 46%;
-  transform: rotate(-6deg);
-  right: 4%;
-  top: 6%;
-  animation: float-sun 7s ease-in-out infinite alternate;
-  z-index: 1;
-}
-
-@keyframes float-sun {
-  0% { transform: rotate(-6deg) scale(0.98); }
-  100% { transform: rotate(-2deg) scale(1.03); }
-}
-
-.slider-card {
-  position: relative;
-  z-index: 2;
-  width: 85%;
-  height: 100%;
-  border-radius: 44% 44% 28% 28%;
-  overflow: hidden;
-  box-shadow: 0 16px 45px rgba(242, 11, 131, 0.16);
-  background: #17151b;
-}
-
-.slider-track {
   width: 100%;
-  height: 100%;
-  position: relative;
+  min-height: 480px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.slide-frame {
+/* Diagonal Background Split */
+.banner-bg-split {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: fadeIn 0.4s ease-out;
+  z-index: 1;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0.35; transform: scale(1.03); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.banner-slide-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 25%;
-  display: block;
-}
-
-/* Counter Pill */
-.slider-counter {
+.bg-pink-half {
   position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(17, 14, 21, 0.72);
-  backdrop-filter: blur(8px);
+  inset: 0;
+  background: #f70077;
+}
+
+.bg-yellow-half {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 64%;
+  background-color: #ffd200;
+  background-image: radial-gradient(rgba(180, 100, 0, 0.22) 16%, transparent 17%);
+  background-size: 15px 15px;
+  clip-path: polygon(23% 0%, 100% 0%, 100% 100%, 0% 100%);
+  -webkit-clip-path: polygon(23% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+/* -------------------------------------------------------------
+   Memphis Floating Shapes (Diamonds, Circles, Squiggles, Books)
+-------------------------------------------------------------- */
+.memphis-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.m-shape {
+  position: absolute;
+}
+
+/* Outlined Diamonds */
+.m-diamond {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #17151b;
+  transform: rotate(45deg);
+}
+.d1 { top: 18%; right: 40%; }
+.d2 { bottom: 26%; left: 8%; border-color: #ffffff; }
+
+/* Outlined Circles */
+.m-circle {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #17151b;
+  border-radius: 50%;
+}
+.c1 { top: 22%; left: 16%; border-color: #ffffff; }
+.c2 { bottom: 32%; right: 42%; }
+
+/* Zigzag Squiggles */
+.m-zigzag {
+  width: 44px;
+  height: 18px;
+}
+.z1 { top: 12%; left: 22%; }
+.z2 { bottom: 25%; right: 8%; }
+
+/* Corner Brackets (from Pop-Art Reference) */
+.m-bracket {
+  width: 28px;
+  height: 28px;
+  position: absolute;
+}
+.b-left-bottom {
+  bottom: 22%;
+  left: 6%;
+  border-bottom: 4px solid #ff00ff;
+  border-left: 4px solid #ff00ff;
+}
+.b-right-top {
+  top: 14%;
+  right: 6%;
+  border-top: 4px solid #17151b;
+  border-right: 4px solid #17151b;
+}
+
+/* Floating 3D Isometric Books */
+.floating-book {
+  position: absolute;
+  width: 48px;
+  height: 60px;
+  transform: rotate(-18deg) skew(-4deg);
+}
+
+.book-left {
+  top: 40%;
+  left: 3%;
+}
+
+.book-right {
+  top: 14%;
+  right: 12%;
+  transform: rotate(18deg) skew(4deg);
+}
+
+.book-cover {
+  position: absolute;
+  inset: 0;
+  background: #2b1754;
+  border-radius: 4px;
+  box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+.book-cover-yellow {
+  background: #ffeb3b;
+  border: 2px solid #17151b;
+}
+
+.book-spine {
+  position: absolute;
+  left: -5px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: #190c33;
+  border-radius: 3px 0 0 3px;
+}
+
+.book-spine-yellow {
+  background: #fbc02d;
+}
+
+.book-pages {
+  position: absolute;
+  right: -4px;
+  top: 4px;
+  bottom: 4px;
+  width: 7px;
+  background: white;
+  border-radius: 0 2px 2px 0;
+  border: 1px solid #ddd;
+}
+
+/* Floating Animations */
+.float-s1 { animation: float-anim-1 5s ease-in-out infinite alternate; }
+.float-s2 { animation: float-anim-2 4.2s ease-in-out infinite alternate; }
+.float-s3 { animation: float-anim-3 6s ease-in-out infinite alternate; }
+.float-book-1 { animation: float-book 5.5s ease-in-out infinite alternate; }
+.float-book-2 { animation: float-book 4.8s ease-in-out infinite alternate-reverse; }
+
+@keyframes float-anim-1 {
+  0% { transform: translateY(0) rotate(45deg); }
+  100% { transform: translateY(-8px) rotate(52deg); }
+}
+
+@keyframes float-anim-2 {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-10px); }
+}
+
+@keyframes float-anim-3 {
+  0% { transform: translateY(0) scale(0.95); }
+  100% { transform: translateY(-7px) scale(1.05); }
+}
+
+@keyframes float-book {
+  0% { transform: translateY(0) rotate(-18deg); }
+  100% { transform: translateY(-12px) rotate(-14deg); }
+}
+
+/* -------------------------------------------------------------
+   Banner Foreground Grid
+-------------------------------------------------------------- */
+.banner-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 24px 70px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Copy Column */
+.banner-copy {
   color: white;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 11px;
+}
+
+.banner-badge-strip {
+  margin-bottom: 12px;
+}
+
+.banner-eyebrow {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.94);
+  color: #17151b;
   font-weight: 900;
-  letter-spacing: 0.5px;
+  font-size: 11px;
+  padding: 5px 14px;
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.banner-heading {
+  font-size: clamp(30px, 3.8vw, 48px);
+  line-height: 1.1;
+  font-weight: 1000;
+  letter-spacing: -1.5px;
+  margin: 10px 0 16px;
+  color: white;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.pop-highlight {
+  color: #ffdf24;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.banner-subtext {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 480px;
+  font-weight: 700;
+  margin: 0 0 24px;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn-pop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  font-weight: 900;
+  font-size: 13px;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+.btn-pop:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.btn-pop-dark {
+  background: #17151b;
+  color: #ffdf24;
+  border: 2px solid #17151b;
+}
+
+.btn-pop-wa {
+  background: #25d366;
+  color: white;
+  border: 2px solid #25d366;
+}
+
+/* -------------------------------------------------------------
+   Center / Right Stage: Transparent Coach Slider + "Ja Cię nauczę!"
+-------------------------------------------------------------- */
+.banner-center-stage {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 5px;
-  z-index: 5;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  justify-content: center;
+  min-height: 400px;
 }
 
-.camera-icon {
-  font-size: 12px;
+.coach-slider-container {
+  position: relative;
+  width: 320px;
+  height: 380px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.coach-slider-track {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.coach-slide-picture {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.coach-cutout-img {
+  max-height: 380px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.22));
+}
+
+/* Slider Fade Transition */
+.coach-fade-enter-active,
+.coach-fade-leave-active {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.coach-fade-enter-from {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.coach-fade-leave-to {
+  opacity: 0;
+  transform: scale(1.02);
 }
 
 /* Arrow Navigation */
-.slider-arrow {
+.coach-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   color: #17151b;
-  border: 1px solid rgba(240, 229, 237, 0.9);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   display: grid;
   place-items: center;
   cursor: pointer;
-  z-index: 6;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  z-index: 20;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   transition: all 0.2s;
   padding: 0;
 }
 
-.slider-arrow:hover {
+.coach-arrow:hover {
   background: #f20b83;
   color: white;
   transform: translateY(-50%) scale(1.1);
 }
 
-.arrow-prev { left: 10px; }
-.arrow-next { right: 10px; }
+.coach-arrow-prev { left: -14px; }
+.coach-arrow-next { right: -14px; }
 
-/* Progress Bar at Bottom of Slider Card */
-.slider-progress-bar {
+/* Dot Indicators */
+.coach-dots {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+
+.coach-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s;
+}
+
+.coach-dot.active {
+  background: #ffdf24;
+  width: 16px;
+  border-radius: 4px;
+}
+
+/* -------------------------------------------------------------
+   Iconic Pastel Card: "Ja Cię nauczę!" (Matches Reference Screenshot)
+-------------------------------------------------------------- */
+.ja-cie-card {
+  position: absolute;
+  right: -14px;
+  top: 34%;
+  background: #fedbe5;
+  border: 1px solid #fabccf;
+  border-radius: 6px;
+  padding: 14px 28px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 25;
+}
+
+.ja-cie-top {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #17151b;
+  line-height: 1.12;
+}
+
+.ja-cie-bottom {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: #17151b;
+  line-height: 1.12;
+}
+
+.mobile-only-badge {
+  display: none;
+}
+
+/* -------------------------------------------------------------
+   Torn / Ripped Paper Bottom Edge (Realistic White Cut)
+-------------------------------------------------------------- */
+.torn-paper-edge {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.25);
-  z-index: 5;
-}
-
-.slider-progress-fill {
-  height: 100%;
-  background: #f20b83;
-  transition: width 0.35s ease;
-}
-
-/* Floating Stickers */
-.hero-sticker {
-  position: absolute;
-  z-index: 5;
-  background: white;
-  padding: 8px 14px;
-  border-radius: 14px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  font-weight: 900;
-  border: 1.5px solid #f0e5ed;
+  width: 100%;
+  height: 48px;
+  z-index: 30;
   pointer-events: none;
 }
 
-.sticker-one {
-  left: 0;
-  top: 45px;
-  font-family: 'Patrick Hand', cursive;
-  font-size: 24px;
-  transform: rotate(-10deg);
-  color: #17151b;
-}
-
-.sticker-two {
-  right: 0;
-  top: 30px;
-  font-size: 12px;
-  transform: rotate(8deg);
-  background: #ffdf24;
-  color: #17151b;
-}
-
-.float-anim-1 { animation: float-1 4s ease-in-out infinite alternate; }
-.float-anim-2 { animation: float-2 5s ease-in-out infinite alternate; }
-
-@keyframes float-1 { 0% { transform: translateY(0) rotate(-10deg); } 100% { transform: translateY(-7px) rotate(-8deg); } }
-@keyframes float-2 { 0% { transform: translateY(0) rotate(8deg); } 100% { transform: translateY(-8px) rotate(10deg); } }
-
-.glow-card {
-  position: absolute;
-  z-index: 5;
-  bottom: 12px;
-  left: 0;
-  background: white;
-  border-radius: 16px;
-  padding: 10px 16px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.09);
-  border: 2px solid #ffd0e6;
-  display: flex;
-  flex-direction: column;
-}
-
-.glow-card span {
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  color: #f20b83;
-  text-transform: uppercase;
-}
-
-.glow-card strong {
-  font-size: 14px;
-  color: #17151b;
-  margin-top: 1px;
-}
-
-.stars-mini {
-  color: #eab308;
-  font-size: 11px;
-  margin-top: 3px;
-}
-.stars-mini span {
-  color: #7b7482;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.doodle {
-  position: absolute;
-  color: #f20b83;
-  font-size: 38px;
-}
-.doodle-one {
-  right: 2%;
-  bottom: 60px;
-}
-
-/* Video Modal */
-.video-intro-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 8, 12, 0.85);
-  backdrop-filter: blur(6px);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.video-modal-box {
-  background: white;
-  border-radius: 24px;
-  max-width: 520px;
+.torn-svg {
   width: 100%;
-  padding: 20px;
-  position: relative;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
-}
-
-.modal-close-btn {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  background: #f1e9f0;
-  border: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 900;
-  cursor: pointer;
-  z-index: 2;
-}
-
-.intro-video-element {
-  width: 100%;
-  border-radius: 16px;
-  max-height: 55vh;
-  background: black;
-}
-
-.intro-caption {
-  margin-top: 14px;
-}
-
-.intro-caption h3 {
-  margin: 0 0 4px;
-  font-size: 18px;
-  font-weight: 900;
-}
-
-.intro-caption p {
-  font-size: 12px;
-  color: #6d6874;
-  margin: 0;
+  height: 100%;
+  display: block;
 }
 
 /* -------------------------------------------------------------
-   Mobile & Tablet Responsiveness
+   Sub-Banner Ribbon Below Torn Edge (Matches Reference Screenshot)
 -------------------------------------------------------------- */
-@media (max-width: 992px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    padding-top: 20px;
-    padding-bottom: 32px;
-    text-align: center;
-  }
-
-  .hero-lead {
-    margin: 0 auto;
-  }
-
-  .hero-points-list {
-    justify-content: center;
-  }
-
-  .hero-actions {
-    justify-content: center;
-  }
-
-  .hero-art {
-    height: 400px;
-    width: 100%;
-    max-width: 330px;
-    margin: 0 auto;
-  }
-
-  .sticker-one { left: 4%; top: 15px; font-size: 20px; }
-  .sticker-two { right: 4%; top: 15px; }
-  .glow-card { left: 4%; bottom: 6px; }
+.sub-banner-strip {
+  padding: 18px 0 22px;
+  display: flex;
+  justify-content: flex-start;
 }
 
-@media (max-width: 600px) {
-  .hero {
-    padding-top: 14px;
-    padding-bottom: 24px;
+.brush-highlight-pill {
+  background: #ffdf24;
+  color: #17151b;
+  padding: 8px 26px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: -0.2px;
+  box-shadow: 0 4px 14px rgba(255, 223, 36, 0.4);
+  display: inline-flex;
+  align-items: center;
+  transform: skewX(-5deg);
+}
+.brush-highlight-pill > span {
+  transform: skewX(5deg);
+}
+
+/* -------------------------------------------------------------
+   Responsive Mobile Behavior
+   "orin mobile no image required and banner must be responsive"
+-------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .banner-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-top: 30px;
+  }
+
+  .ja-cie-card {
+    right: 0;
+    top: 25%;
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* On mobile: NO IMAGE REQUIRED as requested -> 0 seconds load, ultra-fast! */
+  .desktop-only-stage {
+    display: none !important;
+  }
+
+  .popart-banner {
+    min-height: auto;
+  }
+
+  .bg-yellow-half {
+    width: 50%;
+    clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 0% 100%);
+    -webkit-clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+
+  .banner-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 28px 16px 54px;
     gap: 20px;
   }
 
-  .hero-title {
-    font-size: clamp(26px, 8vw, 36px);
-    letter-spacing: -1px;
-    line-height: 1.15;
-    margin: 10px 0 12px;
-  }
-
-  .hero-lead {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .hero-points-list {
-    gap: 6px;
-    margin: 12px 0 16px;
-  }
-
-  .point-badge {
-    padding: 5px 10px;
-    font-size: 11px;
-  }
-
-  .hero-actions {
+  .banner-copy {
+    display: flex;
     flex-direction: column;
+    align-items: center;
+  }
+
+  .banner-heading {
+    font-size: clamp(26px, 7.5vw, 36px);
+    letter-spacing: -1px;
+    margin: 8px 0 12px;
+  }
+
+  .banner-subtext {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 20px;
+  }
+
+  .banner-actions {
     width: 100%;
+    flex-direction: column;
     gap: 10px;
   }
 
-  .hero-cta-btn,
-  .hero-video-btn {
+  .btn-pop {
     width: 100%;
-    justify-content: center;
     padding: 13px 18px;
     font-size: 13px;
   }
 
-  .hero-art {
-    height: 340px;
-    max-width: 280px;
+  /* Show "Ja Cię nauczę!" prominently on mobile */
+  .mobile-only-badge {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 6px;
   }
 
-  .slider-card {
-    border-radius: 38% 38% 24% 24%;
+  .ja-cie-mobile {
+    position: static;
+    transform: rotate(-1deg);
+    padding: 10px 24px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
   }
 
-  .slider-arrow {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
+  .sub-banner-strip {
+    justify-content: center;
+    text-align: center;
+    padding: 10px 14px 16px;
   }
 
-  .sticker-one {
-    font-size: 16px;
-    padding: 5px 8px;
-    top: 8px;
-    left: 2%;
-  }
-
-  .sticker-two {
-    font-size: 10px;
-    padding: 4px 8px;
-    top: 8px;
-    right: 2%;
-  }
-
-  .glow-card {
-    padding: 8px 12px;
-    bottom: 2px;
-    left: 2%;
-  }
-  .glow-card strong {
+  .brush-highlight-pill {
     font-size: 12px;
+    padding: 7px 16px;
   }
 }
 </style>

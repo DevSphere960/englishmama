@@ -131,6 +131,19 @@ onBeforeUnmount(() => {
           <span v-if="totalCount > 0" class="cart-count-badge">{{ totalCount }}</span>
         </button>
 
+        <!-- Header Phone Callout Badge (Matches Reference Screenshot) -->
+        <a
+          href="tel:+447700900077"
+          class="header-phone-badge desktop-only"
+          aria-label="Call English Mama"
+        >
+          <span class="phone-icon">📞</span>
+          <div class="phone-info">
+            <span class="phone-label">Available @</span>
+            <span class="phone-number">+44 7700 900077</span>
+          </div>
+        </a>
+
         <!-- CTA Book Button (Desktop only) -->
         <Link class="button button-primary button-small book-btn desktop-only" href="/booking">
           {{ t('nav.book_now') }}
@@ -446,6 +459,50 @@ onBeforeUnmount(() => {
   font-weight: 900;
   padding: 2px 6px;
   border-radius: 12px;
+}
+
+/* Header Phone Badge (Matches Reference Screenshot) */
+.header-phone-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f70077;
+  color: white;
+  padding: 7px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(247, 0, 119, 0.25);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.header-phone-badge:hover {
+  background: #df0068;
+  transform: translateY(-1px);
+}
+
+.phone-icon {
+  font-size: 15px;
+}
+
+.phone-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.phone-label {
+  font-size: 9px;
+  font-weight: 800;
+  opacity: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.phone-number {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
 }
 
 /* Mobile Menu Hamburger Button */
