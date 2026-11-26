@@ -1,6 +1,15 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, router, Link } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { Head, router, Link, usePage } from '@inertiajs/vue3';
+import {
+  PhCalendarCheck,
+  PhHourglassMedium,
+  PhReceipt,
+  PhCurrencyGbp,
+  PhFilmSlate,
+  PhChatCircleText,
+} from '@phosphor-icons/vue';
+import '../../css/dashboard.css';
 import { useTranslations } from '../composables/useTranslations';
 
 const props = defineProps({
@@ -16,7 +25,34 @@ const props = defineProps({
 });
 
 const { locale } = useTranslations();
-const activeTab = ref('stories'); // stories, materials, packages, bookings, orders, comments, seo, analytics
+
+const page = usePage();
+const coachName = computed(() => (page.props.auth?.user?.name || 'Coach').split(' ')[0]);
+const greeting = computed(() => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+});
+
+const kpis = computed(() => [
+  { label: 'Revenue', value: `£${Number(props.stats?.revenueGbp || 0).toLocaleString('en-GB', { maximumFractionDigits: 0 })}`, foot: `${props.stats?.totalOrders || 0} paid orders`, icon: PhCurrencyGbp, dark: true },
+  { label: 'Bookings', value: props.stats?.totalBookings || 0, foot: 'All consultations', icon: PhCalendarCheck },
+  { label: 'Pending', value: props.stats?.pendingBookings || 0, foot: 'Awaiting confirmation', icon: PhHourglassMedium },
+  { label: 'Paid orders', value: props.stats?.totalOrders || 0, foot: 'Packages & worksheets', icon: PhReceipt },
+  { label: 'Stories & reels', value: props.stats?.totalStories || 0, foot: 'Published content', icon: PhFilmSlate },
+  { label: 'Reviews', value: props.stats?.totalComments || 0, foot: 'Comments & ratings', icon: PhChatCircleText },
+]);
+
+const tabs = computed(() => [
+  { id: 'bookings', label: 'Bookings', count: props.bookings?.length || 0 },
+  { id: 'orders', label: 'Orders', count: props.orders?.length || 0 },
+  { id: 'stories', label: 'Stories & videos', count: props.stories?.length || 0 },
+  { id: 'materials', label: 'Worksheets', count: props.materials?.length || 0 },
+  { id: 'packages', label: 'Packages', count: props.packages?.length || 0 },
+  { id: 'comments', label: 'Reviews', count: props.comments?.length || 0 },
+  { id: 'seo', label: 'SEO' },
+  { id: 'analytics', label: 'Keys & tracking' },
+]);
+const activeTab = ref('bookings'); // stories, materials, packages, bookings, orders, comments, seo, analytics
 
 // 1. Story Form (Instagram Stories & Cloudflare Video Lectures)
 const storyForm = ref({
@@ -236,143 +272,64 @@ const saveSettings = () => {
 <template>
   <Head title="Owner Dashboard | English Mama" />
 
-  <div>
-    <div class="dashboard-wrap p-6 max-w-7xl mx-auto">
-      <!-- Dashboard Header -->
-      <div class="dash-hero-card mb-8">
-        <div class="flex justify-between items-center flex-wrap gap-4">
-          <div>
-            <span class="dash-badge">🇬🇧 Coach & Admin Portal</span>
-            <h1 class="text-3xl font-black text-ink mt-1">
-              English Mama <span class="text-pink-600">Control Hub</span>
-            </h1>
-            <p class="text-sm text-gray-600 mt-1">
-              Manage stories, Cloudflare video lectures, lesson pricing, trial slots, freemium worksheets, student billing, SEO tags, and PayPal credentials.
-            </p>
-          </div>
-          <div class="flex gap-2">
-            <Link href="/" class="button button-outline button-small">
-              View Live Website ↗
-            </Link>
-          </div>
+  <div class="em-dash">
+    <div class="dashboard-wrap">
+      <!-- Header -->
+      <header class="dash-head">
+        <div>
+          <span class="dash-kicker">Coach & admin</span>
+          <h1 class="dash-title">{{ greeting }}, {{ coachName }}</h1>
+          <p class="dash-sub">Here is what is happening with English Mama today.</p>
         </div>
+        <div class="dash-actions">
+          <a href="/" target="_blank" rel="noopener" class="d-btn d-btn-ghost">View website</a>
+          <button type="button" class="d-btn d-btn-primary" @click="activeTab = 'bookings'">
+            Review bookings
+          </button>
+        </div>
+      </header>
 
-        <!-- Quick Stats Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-3 mt-6">
-          <div class="stat-mini-card">
-            <span class="stat-icon">🗓️</span>
-            <strong>{{ stats?.totalBookings || 0 }}</strong>
-            <small>Total Bookings</small>
+      <!-- KPI tiles -->
+      <div class="d-stats">
+        <div v-for="(k, i) in kpis" :key="k.label" class="d-stat" :class="{ 'is-dark': k.dark }" :style="{ animationDelay: `${i * 50}ms` }">
+          <div class="d-stat-top">
+            <span class="d-stat-label">{{ k.label }}</span>
+            <span class="d-stat-icon"><component :is="k.icon" /></span>
           </div>
-          <div class="stat-mini-card highlight-mini">
-            <span class="stat-icon">⏳</span>
-            <strong>{{ stats?.pendingBookings || 0 }}</strong>
-            <small>Pending Trials</small>
-          </div>
-          <div class="stat-mini-card">
-            <span class="stat-icon">🛒</span>
-            <strong>{{ stats?.totalOrders || 0 }}</strong>
-            <small>Paid Orders</small>
-          </div>
-          <div class="stat-mini-card">
-            <span class="stat-icon">💷</span>
-            <strong>£{{ Number(stats?.revenueGbp || 0).toFixed(0) }}</strong>
-            <small>Revenue</small>
-          </div>
-          <div class="stat-mini-card">
-            <span class="stat-icon">📷</span>
-            <strong>{{ stats?.totalStories || 0 }}</strong>
-            <small>Stories / Reels</small>
-          </div>
-          <div class="stat-mini-card">
-            <span class="stat-icon">💬</span>
-            <strong>{{ stats?.totalComments || 0 }}</strong>
-            <small>Comments</small>
-          </div>
+          <div class="d-stat-value">{{ k.value }}</div>
+          <div class="d-stat-foot">{{ k.foot }}</div>
         </div>
       </div>
 
-      <!-- Tab Navigation -->
-      <div class="dash-tabs-bar mb-6">
+      <!-- Tabs -->
+      <nav class="d-tabs" aria-label="Dashboard sections">
         <button
+          v-for="tab in tabs"
+          :key="tab.id"
           type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'stories' }"
-          @click="activeTab = 'stories'"
+          class="d-tab"
+          :class="{ active: activeTab === tab.id }"
+          :aria-current="activeTab === tab.id ? 'page' : undefined"
+          @click="activeTab = tab.id"
         >
-          📷 Stories & Cloudflare Videos
+          {{ tab.label }}
+          <span v-if="tab.count !== undefined" class="d-tab-count">{{ tab.count }}</span>
         </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'materials' }"
-          @click="activeTab = 'materials'"
-        >
-          📄 Worksheets & Freemium PDFs ({{ materials?.length || 0 }})
-        </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'packages' }"
-          @click="activeTab = 'packages'"
-        >
-          👩‍🏫 Packages & Pricing
-        </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'bookings' }"
-          @click="activeTab = 'bookings'"
-        >
-          🗓️ Consultations ({{ bookings?.length || 0 }})
-        </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'orders' }"
-          @click="activeTab = 'orders'"
-        >
-          🧾 Customer Orders & Bills ({{ orders?.length || 0 }})
-        </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'comments' }"
-          @click="activeTab = 'comments'"
-        >
-          💬 Student Reviews Moderator
-        </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'seo' }"
-          @click="activeTab = 'seo'"
-        >
-          🔍 Page SEO Manager
-        </button>
-        <button
-          type="button"
-          class="dash-tab-btn"
-          :class="{ active: activeTab === 'analytics' }"
-          @click="activeTab = 'analytics'"
-        >
-          ⚙️ Pixel & Payment Keys
-        </button>
-      </div>
+      </nav>
 
       <!-- TAB 1: Stories & Cloudflare Video Lectures -->
       <div v-if="activeTab === 'stories'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Story Form -->
         <div class="dash-card">
           <div class="flex items-center gap-2 mb-2">
-            <span class="text-xl">☁️</span>
+            <span class="text-xl"></span>
             <h3 class="text-base font-black">
               {{ isEditingStory ? 'Edit Story / Video Lecture' : 'Upload Video Lecture / Story' }}
             </h3>
           </div>
           
-          <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 mb-4">
-            <strong>💡 Cloudflare Free Storage Tip:</strong>
+          <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 text-xs text-gray-700 mb-4">
+            <strong>Cloudflare Free Storage Tip:</strong>
             <p class="mt-1">
               Upload your video lectures to Cloudflare R2 or Cloudflare Stream free tier. Paste the public delivery URL below. Add a 30s teaser clip in <em>Short Trial Video URL</em> for instant student previews!
             </p>
@@ -438,12 +395,12 @@ const saveSettings = () => {
 
             <div class="flex items-center gap-2 mt-1">
               <input id="trendingCheck" v-model="storyForm.is_trending" type="checkbox" class="accent-pink-600" />
-              <label for="trendingCheck" class="text-xs font-bold text-gray-800">🔥 Mark as Trending (Rainbow Pulsing Ring)</label>
+              <label for="trendingCheck" class="text-xs font-bold text-gray-800">Mark as Trending (Rainbow Pulsing Ring)</label>
             </div>
 
             <div class="flex gap-2 mt-3">
               <button class="button button-primary button-small flex-1" type="submit">
-                {{ isEditingStory ? 'Update Story' : 'Publish Story 🚀' }}
+                {{ isEditingStory ? 'Update Story' : 'Publish Story ' }}
               </button>
               <button v-if="isEditingStory" class="button button-outline button-small" type="button" @click="resetStoryForm">
                 Cancel
@@ -469,9 +426,9 @@ const saveSettings = () => {
               <div class="flex-1">
                 <div class="flex items-center gap-2">
                   <span class="type-pill" :class="story.type">{{ story.type.toUpperCase() }}</span>
-                  <span v-if="story.is_trending" class="trending-badge">🔥 TRENDING</span>
-                  <span class="text-xs font-bold text-pink-600">{{ story.category }}</span>
-                  <span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold">Cloudflare</span>
+                  <span v-if="story.is_trending" class="trending-badge">TRENDING</span>
+                  <span class="text-xs font-bold text-brand">{{ story.category }}</span>
+                  <span class="text-[10px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded font-bold">Cloudflare</span>
                 </div>
                 <h4 class="text-sm font-black text-ink mt-1">{{ story.title }}</h4>
                 <p class="text-xs text-gray-500">{{ story.title_pl }}</p>
@@ -560,7 +517,7 @@ const saveSettings = () => {
 
             <div class="flex gap-2 mt-3">
               <button class="button button-primary button-small flex-1" type="submit">
-                {{ isEditingMaterial ? 'Update Material' : 'Save Material 📄' }}
+                {{ isEditingMaterial ? 'Update Material' : 'Save Material ' }}
               </button>
               <button v-if="isEditingMaterial" class="button button-outline button-small" type="button" @click="resetMaterialForm">
                 Cancel
@@ -580,19 +537,19 @@ const saveSettings = () => {
               :key="mat.id"
               class="dash-story-row"
             >
-              <div class="cat-mat-icon">📄</div>
+              <div class="cat-mat-icon"></div>
               <div class="flex-1">
                 <div class="flex items-center gap-2">
                   <span class="type-pill pdf">{{ mat.level }}</span>
                   <span class="text-xs font-bold text-ink">£{{ Number(mat.price).toFixed(2) }}</span>
                   <span v-if="Number(mat.price) === 0" class="text-[10px] bg-green-100 text-green-700 font-bold px-1.5 py-0.5 rounded">FREE</span>
-                  <span v-else class="text-[10px] bg-purple-100 text-purple-700 font-bold px-1.5 py-0.5 rounded">🔒 Freemium</span>
-                  <span class="text-[10px] text-gray-400">📥 {{ mat.downloads_count || 0 }} downloads</span>
+                  <span v-else class="text-[10px] bg-gray-100 text-gray-700 font-bold px-1.5 py-0.5 rounded">Freemium</span>
+                  <span class="text-[10px] text-gray-400">{{ mat.downloads_count || 0 }} downloads</span>
                 </div>
                 <h4 class="text-sm font-black text-ink mt-1">{{ mat.title }}</h4>
                 <p class="text-xs text-gray-500 line-clamp-1">{{ mat.description }}</p>
                 <div v-if="mat.free_preview_text" class="text-[11px] text-green-700 mt-1 truncate">
-                  ✓ Free preview excerpt configured
+                  Free preview excerpt configured
                 </div>
               </div>
               <div class="flex gap-2">
@@ -618,7 +575,7 @@ const saveSettings = () => {
           >
             <div>
               <div class="flex justify-between items-start mb-2">
-                <span class="text-2xl">{{ pkg.icon || '👩‍🏫' }}</span>
+                <span class="text-2xl">{{ pkg.icon || '' }}</span>
                 <span v-if="pkg.featured" class="trending-badge">FEATURED</span>
               </div>
               <h4 class="font-black text-ink text-base">{{ pkg.name }}</h4>
@@ -633,7 +590,7 @@ const saveSettings = () => {
               type="button"
               @click="startEditPackage(pkg)"
             >
-              Edit Pricing ✏️
+              Edit Pricing 
             </button>
           </div>
         </div>
@@ -687,6 +644,9 @@ const saveSettings = () => {
               </tr>
             </thead>
             <tbody>
+              <tr v-if="!bookings || !bookings.length">
+                <td colspan="8" class="d-empty">No consultation bookings yet. New bookings from the website appear here.</td>
+              </tr>
               <tr
                 v-for="booking in bookings"
                 :key="booking.id"
@@ -701,7 +661,7 @@ const saveSettings = () => {
                   <div class="font-bold">{{ booking.booking_date }}</div>
                   <div class="text-gray-500">{{ booking.time_slot }} ({{ booking.timezone }})</div>
                 </td>
-                <td class="py-3 font-bold text-pink-600">{{ booking.lesson_type }}</td>
+                <td class="py-3 font-bold text-brand">{{ booking.lesson_type }}</td>
                 <td class="py-3">
                   <span class="status-pill" :class="booking.status">{{ booking.status.toUpperCase() }}</span>
                 </td>
@@ -712,7 +672,7 @@ const saveSettings = () => {
                     target="_blank"
                     class="text-blue-600 underline"
                   >
-                    Open Zoom / Meet ↗
+                    Open Zoom / Meet 
                   </a>
                   <span v-else class="text-gray-400">Not assigned</span>
                 </td>
@@ -723,9 +683,9 @@ const saveSettings = () => {
                     @change="updateBookingStatus(booking, $event.target.value)"
                   >
                     <option value="pending">Pending</option>
-                    <option value="confirmed">Confirm ✅</option>
-                    <option value="completed">Completed 🎓</option>
-                    <option value="cancelled">Cancel ✕</option>
+                    <option value="confirmed">Confirm </option>
+                    <option value="completed">Completed </option>
+                    <option value="cancelled">Cancel </option>
                   </select>
                 </td>
               </tr>
@@ -763,6 +723,9 @@ const saveSettings = () => {
               </tr>
             </thead>
             <tbody>
+              <tr v-if="!orders || !orders.length">
+                <td colspan="8" class="d-empty">No orders yet. Paid packages and worksheets appear here.</td>
+              </tr>
               <tr
                 v-for="order in orders"
                 :key="order.id"
@@ -775,12 +738,12 @@ const saveSettings = () => {
                   <div class="text-[11px] text-gray-500">{{ order.customer_email }}</div>
                 </td>
                 <td class="py-3">
-                  <div v-for="(it, idx) in order.items" :key="idx" class="text-xs font-bold text-pink-600">
+                  <div v-for="(it, idx) in order.items" :key="idx" class="text-xs font-bold text-brand">
                     • {{ it.name }} (£{{ Number(it.price).toFixed(2) }})
                   </div>
                 </td>
                 <td class="py-3">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold" :class="order.payment_method === 'paypal' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold" :class="order.payment_method === 'paypal' ? 'bg-gray-100 text-gray-800' : 'bg-gray-100 text-gray-700'">
                     {{ order.payment_method === 'paypal' ? 'PayPal Sandbox' : 'Stripe Card' }}
                   </span>
                   <div class="text-[10px] text-gray-400 font-mono truncate max-w-[120px]">{{ order.transaction_id }}</div>
@@ -789,7 +752,7 @@ const saveSettings = () => {
                   £{{ Number(order.total).toFixed(2) }}
                 </td>
                 <td class="py-3">
-                  <span class="status-pill confirmed">PAID ✅</span>
+                  <span class="status-pill confirmed">PAID </span>
                 </td>
                 <td class="py-3">
                   <button
@@ -797,7 +760,7 @@ const saveSettings = () => {
                     class="button button-outline button-tiny text-xs"
                     @click="openInvoiceModal(order)"
                   >
-                    View Bill / Receipt 📄
+                    View Bill / Receipt 
                   </button>
                 </td>
               </tr>
@@ -820,7 +783,7 @@ const saveSettings = () => {
             <div>
               <div class="flex items-center gap-2">
                 <strong class="text-xs text-ink">{{ comm.author_name }}</strong>
-                <span class="text-xs text-yellow-500">{{ '★'.repeat(comm.rating) }}</span>
+                <span class="text-xs text-yellow-500">{{ ''.repeat(comm.rating) }}</span>
                 <span class="text-[10px] text-gray-400">on {{ comm.commentable_type }}</span>
                 <span class="status-pill" :class="comm.is_approved ? 'confirmed' : 'pending'">
                   {{ comm.is_approved ? 'Approved' : 'Pending' }}
@@ -834,7 +797,7 @@ const saveSettings = () => {
                 type="button"
                 @click="toggleCommentApproval(comm)"
               >
-                {{ comm.is_approved ? 'Hide' : 'Approve ✅' }}
+                {{ comm.is_approved ? 'Hide' : 'Approve ' }}
               </button>
               <button
                 class="dash-action-btn delete-btn"
@@ -896,7 +859,7 @@ const saveSettings = () => {
           </div>
 
           <button class="button button-primary button-small mt-2" type="submit">
-            Save SEO Tags for {{ selectedSeoKey }} 💾
+            Save SEO Tags for {{ selectedSeoKey }} 
           </button>
         </form>
       </div>
@@ -933,7 +896,7 @@ const saveSettings = () => {
           </div>
 
           <button class="button button-primary button-small mt-2" type="submit">
-            Save Analytics & Payment Settings 💾
+            Save Analytics & Payment Settings 
           </button>
         </form>
       </div>
@@ -948,7 +911,7 @@ const saveSettings = () => {
       <div class="trial-modal-content invoice-modal-sheet p-8 max-w-xl">
         <div class="flex justify-between items-start border-b border-gray-200 pb-4 mb-4">
           <div>
-            <span class="text-xl font-black text-pink-600">🇬🇧 English Mama Coaching</span>
+            <span class="text-xl font-black text-brand">English Mama Coaching</span>
             <p class="text-xs text-gray-500">London, United Kingdom · VAT Exempt Educational Services</p>
           </div>
           <div class="text-right">
@@ -967,7 +930,7 @@ const saveSettings = () => {
             <strong class="text-gray-500 uppercase text-[10px] block">Payment Info:</strong>
             <div class="font-bold text-ink mt-0.5">{{ selectedOrderForInvoice.payment_method === 'paypal' ? 'PayPal Sandbox' : 'Stripe Checkout' }}</div>
             <div class="text-gray-600 font-mono text-[10px]">{{ selectedOrderForInvoice.transaction_id }}</div>
-            <div class="text-green-700 font-bold mt-1">Status: COMPLETED ✅</div>
+            <div class="text-green-700 font-bold mt-1">Status: COMPLETED </div>
           </div>
         </div>
 
@@ -988,7 +951,7 @@ const saveSettings = () => {
           <tfoot>
             <tr>
               <td class="py-2 font-black text-right">TOTAL PAID:</td>
-              <td class="py-2 font-black text-right text-pink-600 text-base">£{{ Number(selectedOrderForInvoice.total).toFixed(2) }} GBP</td>
+              <td class="py-2 font-black text-right text-brand text-base">£{{ Number(selectedOrderForInvoice.total).toFixed(2) }} GBP</td>
             </tr>
           </tfoot>
         </table>
@@ -1002,7 +965,7 @@ const saveSettings = () => {
             Close
           </button>
           <button type="button" class="button button-primary button-small" @click="printInvoice">
-            Print Bill / Receipt 🖨️
+            Print Bill / Receipt 
           </button>
         </div>
       </div>
@@ -1011,219 +974,327 @@ const saveSettings = () => {
 </template>
 
 <style scoped>
+/* Coach dashboard — built on resources/css/dashboard.css (.em-dash tokens) */
 .dashboard-wrap {
-  min-height: 100vh;
+  width: 100%;
 }
 
-.dash-hero-card {
-  background: linear-gradient(135deg, #fff0f8 0%, #fff8c9 100%);
-  border: 1px solid #f2b9d7;
-  border-radius: 28px;
-  padding: 30px;
-}
-
-.dash-badge {
-  font-size: 11px;
-  font-weight: 900;
-  color: #f20b83;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.stat-mini-card {
-  background: white;
-  border: 1px solid #ebd9e6;
-  border-radius: 16px;
-  padding: 12px;
-  text-align: center;
-}
-
-.highlight-mini {
-  background: #fff8c9;
-  border-color: #f1df7e;
-}
-
-.stat-icon {
-  font-size: 20px;
-  display: block;
-}
-
-.stat-mini-card strong {
-  display: block;
-  font-size: 18px;
-  font-weight: 900;
-  color: #17151b;
-  margin: 2px 0;
-}
-
-.stat-mini-card small {
-  font-size: 10px;
-  color: #726b78;
-  font-weight: 700;
-}
-
-.dash-tabs-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  border-bottom: 2px solid #f0e5ed;
-  padding-bottom: 12px;
-}
-
-.dash-tab-btn {
-  background: white;
-  border: 1px solid #e7d8e4;
-  border-radius: 30px;
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #3b3442;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.dash-tab-btn:hover {
-  border-color: #f20b83;
-  color: #f20b83;
-}
-
-.dash-tab-btn.active {
-  background: #f20b83;
-  color: white;
-  border-color: #f20b83;
-  box-shadow: 0 4px 12px rgba(242, 11, 131, 0.25);
-}
-
+/* Section cards */
 .dash-card {
-  background: white;
-  border: 1px solid #f0e5ed;
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--shadow-xs);
+  animation: dash-in .5s var(--ease-out) both;
 }
 
+.dash-card :deep(h3),
+.dash-card > h3 {
+  font-size: 15.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+}
+
+/* Inputs */
 .dash-input {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #ddd2dc;
-  border-radius: 10px;
-  font-size: 12px;
-  background: #faf8fa;
-  outline: none;
-}
-.dash-input:focus {
-  border-color: #f20b83;
-  background: white;
+  padding: 10px 12px;
+  border: 1.5px solid #e4dce2;
+  border-radius: 11px;
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
 }
 
+.dash-input:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 4px rgba(224, 6, 122, .1);
+}
+
+label {
+  color: var(--ink-2);
+}
+
+/* Buttons used throughout the forms (text only) */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color .2s, color .2s, border-color .2s, box-shadow .25s, transform .25s var(--ease-out);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.button-primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: #000;
+  box-shadow: 0 10px 22px -10px rgba(23, 21, 27, .6);
+}
+
+.button-outline {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.button-outline:hover {
+  border-color: #d6ccd2;
+  box-shadow: var(--shadow-xs);
+}
+
+.button-small {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.button-tiny {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+/* Content rows (stories, materials, comments) */
 .dash-story-row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 16px;
-  background: #faf7f9;
-  border: 1px solid #ede3eb;
-  border-radius: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color .2s, box-shadow .25s, transform .3s var(--ease-out);
+}
+
+.dash-story-row:hover {
+  border-color: #ddd3d9;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 .story-preview-bubble {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  padding: 2px;
-  background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--line);
 }
+
 .story-preview-bubble.is-trending {
-  background: linear-gradient(135deg, #ff0055, #ffcc00);
+  background: linear-gradient(135deg, var(--yellow), var(--pink));
 }
 
 .story-preview-bubble img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
+  border: 2px solid #fff;
   object-fit: cover;
-  border: 1px solid white;
 }
 
 .cat-mat-icon {
   width: 44px;
-  height: 50px;
-  background: #fff0f8;
-  color: #f20b83;
-  border-radius: 10px;
+  height: 44px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  font-size: 22px;
-  flex-shrink: 0;
-}
-
-.type-pill {
-  font-size: 9px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--pink);
+  font-size: 11px;
   font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 8px;
-  color: white;
-  background: #17151b;
-}
-.type-pill.pdf { background: #f20b83; }
-
-.trending-badge {
-  font-size: 9px;
-  font-weight: 900;
-  background: #ffdf24;
-  color: #17151b;
-  padding: 2px 6px;
-  border-radius: 8px;
+  letter-spacing: .6px;
 }
 
-.dash-action-btn {
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 4px 10px;
+.cat-mat-icon:empty::before {
+  content: "PDF";
+}
+
+/* Pills & badges */
+.type-pill,
+.trending-badge,
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 20px;
   font-size: 11px;
   font-weight: 800;
+  letter-spacing: .3px;
+  white-space: nowrap;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  text-transform: capitalize;
+}
+
+.type-pill.pdf {
+  background: var(--pink-soft);
+  color: var(--pink);
+  border-color: #fbd3e6;
+}
+
+.trending-badge {
+  background: #fff7d6;
+  color: #8a6400;
+  border-color: #f6e6a6;
+}
+
+.status-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-pill.confirmed,
+.status-pill.completed {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: #cbead8;
+}
+
+.status-pill.pending {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: #f5dfb8;
+}
+
+.status-pill.cancelled,
+.status-pill.failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #f4d3d0;
+}
+
+/* Row action buttons */
+.dash-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
   cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .2s, background-color .2s, color .2s;
 }
+
+.dash-action-btn:hover {
+  border-color: #d6ccd2;
+  background: var(--surface);
+}
+
 .dash-action-btn.delete-btn {
-  color: #dc2626;
-  border-color: #fca5a5;
+  color: var(--danger);
+  border-color: #f4d3d0;
 }
 
-.status-pill {
-  font-size: 10px;
-  font-weight: 900;
-  padding: 3px 8px;
-  border-radius: 12px;
+.dash-action-btn.delete-btn:hover {
+  background: var(--danger-soft);
 }
-.status-pill.confirmed { background: #dcfce7; color: #15803d; }
-.status-pill.pending { background: #fef9c3; color: #854d0e; }
-.status-pill.completed { background: #e0e7ff; color: #3730a3; }
-.status-pill.cancelled { background: #fee2e2; color: #991b1b; }
 
-/* Modal Styles */
+/* Tables inside cards */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table :deep(th),
+table th {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+table tbody tr {
+  transition: background-color .2s;
+}
+
+table tbody tr:hover {
+  background: #fcfafb;
+}
+
+/* Modals */
 .trial-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
-  z-index: 9999;
+  z-index: 100;
   display: grid;
   place-items: center;
   padding: 16px;
+  background: rgba(15, 12, 19, .55);
+  backdrop-filter: blur(6px);
+  animation: fade-in .25s ease both;
 }
 
 .trial-modal-content {
-  background: white;
-  border-radius: 20px;
   width: 100%;
-  overflow: hidden;
-  box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+  animation: modal-in .4s var(--ease-out) both;
 }
 
 .invoice-modal-sheet {
-  background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(.98); }
+}
+
+@media print {
+  .trial-modal-backdrop {
+    position: static;
+    background: none;
+    backdrop-filter: none;
+  }
 }
 </style>

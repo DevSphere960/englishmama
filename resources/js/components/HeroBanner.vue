@@ -1,6 +1,10 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import {
+  PhCaretLeft as ChevronLeft,
+  PhCaretRight as ChevronRight,
+} from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 
 defineProps({
@@ -10,7 +14,8 @@ defineProps({
   },
 });
 
-const { t, locale } = useTranslations();
+const { locale } = useTranslations();
+const L = (en, pl) => (locale.value === 'pl' ? pl : en);
 const showVideoIntro = ref(false);
 
 // 3 ultra-fast transparent cutout coach images (WebP format, ~85KB each)
@@ -54,7 +59,7 @@ const setSlide = (idx) => {
 const startTimer = () => {
   stopTimer();
   sliderTimer = setInterval(() => {
-    if (!isPaused.value) {
+    if (!isPaused.value && !document.hidden) {
       nextSlide();
     }
   }, 4000);
@@ -68,12 +73,34 @@ const stopTimer = () => {
 };
 
 onMounted(() => {
-  startTimer();
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    startTimer();
+  }
 });
 
 onBeforeUnmount(() => {
   stopTimer();
+  cancelAnimationFrame(parallaxFrame);
 });
+
+/* Mouse parallax: shapes, photo and badge drift at different depths (desktop only) */
+const heroRef = ref(null);
+let parallaxFrame = 0;
+const onHeroMove = (e) => {
+  if (!heroRef.value || !window.matchMedia('(pointer: fine)').matches) return;
+  cancelAnimationFrame(parallaxFrame);
+  parallaxFrame = requestAnimationFrame(() => {
+    const r = heroRef.value.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    heroRef.value.style.setProperty('--px', x.toFixed(3));
+    heroRef.value.style.setProperty('--py', y.toFixed(3));
+  });
+};
+const onHeroLeave = () => {
+  heroRef.value?.style.setProperty('--px', '0');
+  heroRef.value?.style.setProperty('--py', '0');
+};
 </script>
 
 <template>
@@ -81,9 +108,11 @@ onBeforeUnmount(() => {
     <!-- Pop-Art Banner Main Container -->
     <section
       id="home"
+      ref="heroRef"
       class="popart-banner"
       @mouseenter="isPaused = true"
-      @mouseleave="isPaused = false"
+      @mouseleave="isPaused = false; onHeroLeave()"
+      @pointermove="onHeroMove"
     >
       <!-- Background Split: Hot Pink Left + Sunshine Yellow Right -->
       <div class="banner-bg-split">
@@ -135,36 +164,43 @@ onBeforeUnmount(() => {
       <div class="banner-inner">
         <!-- Left Side: Copy, Headline & CTAs -->
         <div class="banner-copy">
-          <div class="banner-badge-strip">
+          <div class="banner-badge-strip hero-in" style="--d: 0ms">
             <span class="banner-eyebrow">
-              🇬🇧 English Mama · Lekcje z Pasją 🇵🇱
+              English Mama · {{ L('Lessons with passion', 'Lekcje z pasją') }}
             </span>
           </div>
 
-          <h1 class="banner-heading">
-            Odrzuć lęk i bariery.<br>
-            <span class="pop-highlight">Mów swobodnie po angielsku!</span>
+          <h1 class="banner-heading hero-in" style="--d: 80ms">
+            {{ L('Let go of fear and barriers.', 'Odrzuć lęk i bariery.') }}<br>
+            <span class="pop-highlight">{{ L('Speak English with confidence!', 'Mów swobodnie po angielsku!') }}</span>
           </h1>
 
-          <p class="banner-subtext">
-            Indywidualne i grupowe lekcje online dopasowane do polskich nawyków językowych.
-            Przełam blokadę, opanuj brytyjski akcent i zacznij mówić z pewnością siebie w pracy i w życiu.
+          <p class="banner-subtext hero-in" style="--d: 160ms">
+            {{ L(
+              'Private and group online lessons tailored to Polish speakers. Break through the block, master the British accent and speak confidently at work and in life.',
+              'Indywidualne i grupowe lekcje online dopasowane do polskich nawyków językowych. Przełam blokadę, opanuj brytyjski akcent i zacznij mówić z pewnością siebie w pracy i w życiu.'
+            ) }}
           </p>
 
-          <!-- Action Buttons -->
-          <div class="banner-actions">
-            <Link href="/booking" class="btn-pop btn-pop-dark">
-              🗓️ Umów bezpłatną konsultację
+          <div class="banner-actions hero-in" style="--d: 240ms">
+            <Link v-magnetic href="/booking" class="btn-pop btn-pop-dark">
+              {{ L('Book a free consultation', 'Umów bezpłatną konsultację') }}
             </Link>
             <a
               href="https://wa.me/447700900077?text=Hi%20English%20Mama!"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               class="btn-pop btn-pop-wa"
             >
-              💬 WhatsApp Chat
+              WhatsApp
             </a>
           </div>
+
+          <ul class="hero-trust hero-in" style="--d: 320ms">
+            <li>{{ L('Free 20-min trial', 'Darmowe 20 min') }}</li>
+            <li>Zoom · Google Meet</li>
+            <li>{{ L('15+ years in the UK', '15+ lat w UK') }}</li>
+          </ul>
         </div>
 
         <!-- Center / Right: Transparent Coach Image Slider (Hidden on Mobile for Fast Speed) -->
@@ -197,7 +233,7 @@ onBeforeUnmount(() => {
               aria-label="Previous coach slide"
               @click="prevSlide"
             >
-              ‹
+              <ChevronLeft />
             </button>
             <button
               type="button"
@@ -205,7 +241,7 @@ onBeforeUnmount(() => {
               aria-label="Next coach slide"
               @click="nextSlide"
             >
-              ›
+              <ChevronRight />
             </button>
 
             <!-- Slider Dot Indicators -->
@@ -223,7 +259,7 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Iconic Pastel Box: "Ja Cię nauczę!" (Matches Reference Screenshot) -->
-          <div class="ja-cie-card">
+          <div class="ja-cie-card hero-in" style="--d: 400ms">
             <span class="ja-cie-top">Ja Cię</span>
             <strong class="ja-cie-bottom">nauczę!</strong>
           </div>
@@ -252,7 +288,7 @@ onBeforeUnmount(() => {
     <!-- Brushstroke Ribbon Below Torn Paper (Matches Reference Screenshot) -->
     <div class="sub-banner-strip section-wrap">
       <div class="brush-highlight-pill">
-        <span>✨ {{ locale === 'pl' ? 'Skorzystaj z moich lekcji, zostań moim uczniem!' : 'Take advantage of my lessons, start speaking today!' }}</span>
+        <span>{{ L('Take advantage of my lessons, start speaking today!', 'Skorzystaj z moich lekcji, zostań moim uczniem!') }}</span>
       </div>
     </div>
   </div>
@@ -261,6 +297,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .popart-banner-wrapper {
   position: relative;
+  /* slide under the floating glass header */
+  margin-top: -80px;
   width: 100%;
   background: white;
   overflow: hidden;
@@ -291,7 +329,10 @@ onBeforeUnmount(() => {
 .bg-pink-half {
   position: absolute;
   inset: 0;
-  background: #f70077;
+  background:
+    radial-gradient(800px 500px at 15% 20%, rgba(255, 255, 255, .14), transparent 60%),
+    radial-gradient(600px 400px at 30% 110%, rgba(120, 0, 70, .35), transparent 60%),
+    var(--pink);
 }
 
 .bg-yellow-half {
@@ -299,12 +340,12 @@ onBeforeUnmount(() => {
   top: 0;
   right: 0;
   bottom: 0;
-  width: 64%;
-  background-color: #ffd200;
-  background-image: radial-gradient(rgba(180, 100, 0, 0.22) 16%, transparent 17%);
+  width: 50%;
+  background-color: var(--yellow);
+  background-image: radial-gradient(rgba(150, 90, 0, 0.16) 16%, transparent 17%);
   background-size: 15px 15px;
-  clip-path: polygon(23% 0%, 100% 0%, 100% 100%, 0% 100%);
-  -webkit-clip-path: polygon(23% 0%, 100% 0%, 100% 100%, 0% 100%);
+  clip-path: polygon(22% 0%, 100% 0%, 100% 100%, 0% 100%);
+  -webkit-clip-path: polygon(22% 0%, 100% 0%, 100% 100%, 0% 100%);
 }
 
 /* -------------------------------------------------------------
@@ -313,6 +354,8 @@ onBeforeUnmount(() => {
 .memphis-layer {
   position: absolute;
   inset: 0;
+  transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -18px), 0);
+  transition: transform .8s var(--ease-out);
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
@@ -330,7 +373,7 @@ onBeforeUnmount(() => {
   transform: rotate(45deg);
 }
 .d1 { top: 18%; right: 40%; }
-.d2 { bottom: 26%; left: 8%; border-color: #ffffff; }
+.d2 { bottom: 34%; left: 3%; border-color: #ffffff; }
 
 /* Outlined Circles */
 .m-circle {
@@ -339,7 +382,7 @@ onBeforeUnmount(() => {
   border: 3px solid #17151b;
   border-radius: 50%;
 }
-.c1 { top: 22%; left: 16%; border-color: #ffffff; }
+.c1 { top: 14%; left: 4%; border-color: #ffffff; }
 .c2 { bottom: 32%; right: 42%; }
 
 /* Zigzag Squiggles */
@@ -347,7 +390,7 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 18px;
 }
-.z1 { top: 12%; left: 22%; }
+.z1 { top: 7%; left: 40%; }
 .z2 { bottom: 25%; right: 8%; }
 
 /* Corner Brackets (from Pop-Art Reference) */
@@ -357,10 +400,10 @@ onBeforeUnmount(() => {
   position: absolute;
 }
 .b-left-bottom {
-  bottom: 22%;
-  left: 6%;
-  border-bottom: 4px solid #ff00ff;
-  border-left: 4px solid #ff00ff;
+  bottom: 12%;
+  left: 2.5%;
+  border-bottom: 4px solid rgba(255, 255, 255, .85);
+  border-left: 4px solid rgba(255, 255, 255, .85);
 }
 .b-right-top {
   top: 14%;
@@ -462,7 +505,7 @@ onBeforeUnmount(() => {
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 40px 24px 70px;
+  padding: 116px 24px 70px;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
@@ -479,20 +522,22 @@ onBeforeUnmount(() => {
 }
 
 .banner-eyebrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: rgba(255, 255, 255, 0.94);
   color: #17151b;
-  font-weight: 900;
-  font-size: 11px;
-  padding: 5px 14px;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 14px;
   border-radius: 30px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .banner-heading {
-  font-size: clamp(30px, 3.8vw, 48px);
-  line-height: 1.1;
-  font-weight: 1000;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.06;
+  font-weight: 900;
   letter-spacing: -1.5px;
   margin: 10px 0 16px;
   color: white;
@@ -500,16 +545,16 @@ onBeforeUnmount(() => {
 }
 
 .pop-highlight {
-  color: #ffdf24;
+  color: var(--yellow);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
 .banner-subtext {
   font-size: 15px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
   max-width: 480px;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0 0 24px;
 }
 
@@ -520,36 +565,95 @@ onBeforeUnmount(() => {
 }
 
 .btn-pop {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 13px 22px;
-  font-weight: 900;
-  font-size: 13px;
+  font-weight: 800;
+  font-size: 14px;
   border-radius: 999px;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), background-color .2s;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   white-space: nowrap;
 }
 
 .btn-pop:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+}
+
+.btn-pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .3) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .7s var(--ease-out);
+}
+
+.btn-pop:hover::after {
+  transform: translateX(120%);
+}
+
+/* Trust row under the CTAs */
+.hero-trust {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.hero-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, .92);
+}
+
+.hero-trust svg {
+  color: var(--yellow);
+}
+
+/* Staggered entrance */
+.hero-in {
+  animation: hero-in .8s var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 
 .btn-pop-dark {
-  background: #17151b;
-  color: #ffdf24;
-  border: 2px solid #17151b;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+}
+
+.btn-pop-dark svg {
+  color: var(--yellow);
 }
 
 .btn-pop-wa {
-  background: #25d366;
-  color: white;
-  border: 2px solid #25d366;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid #fff;
+}
+
+.btn-pop-wa svg {
+  color: var(--whatsapp);
 }
 
 /* -------------------------------------------------------------
@@ -564,6 +668,8 @@ onBeforeUnmount(() => {
 }
 
 .coach-slider-container {
+  transform: translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 10px), 0);
+  transition: transform .9s var(--ease-out);
   position: relative;
   width: 320px;
   height: 380px;
@@ -590,10 +696,13 @@ onBeforeUnmount(() => {
 }
 
 .coach-cutout-img {
-  max-height: 380px;
+  max-height: 370px;
   width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.22));
+  object-fit: cover;
+  border-radius: 24px;
+  border: 6px solid #fff;
+  box-shadow: 0 24px 50px rgba(80, 40, 0, 0.28);
+  transform: rotate(-2deg);
 }
 
 /* Slider Fade Transition */
@@ -623,7 +732,7 @@ onBeforeUnmount(() => {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(0, 0, 0, 0.1);
   color: #17151b;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -635,7 +744,7 @@ onBeforeUnmount(() => {
 }
 
 .coach-arrow:hover {
-  background: #f20b83;
+  background: var(--pink);
   color: white;
   transform: translateY(-50%) scale(1.1);
 }
@@ -670,7 +779,7 @@ onBeforeUnmount(() => {
 }
 
 .coach-dot.active {
-  background: #ffdf24;
+  background: var(--yellow);
   width: 16px;
   border-radius: 4px;
 }
@@ -686,13 +795,23 @@ onBeforeUnmount(() => {
   border: 1px solid #fabccf;
   border-radius: 6px;
   padding: 14px 28px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   z-index: 25;
+  transform: rotate(3deg);
+}
+
+.ja-cie-card:not(.ja-cie-mobile) {
+  animation: hero-in .8s var(--ease-out) both, card-bob 5s ease-in-out 1s infinite alternate;
+}
+
+@keyframes card-bob {
+  from { transform: rotate(3deg) translateY(0); }
+  to { transform: rotate(1deg) translateY(-8px); }
 }
 
 .ja-cie-top {
@@ -745,19 +864,22 @@ onBeforeUnmount(() => {
 }
 
 .brush-highlight-pill {
-  background: #ffdf24;
+  background: var(--yellow);
   color: #17151b;
   padding: 8px 26px;
   border-radius: 20px;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.2px;
-  box-shadow: 0 4px 14px rgba(255, 223, 36, 0.4);
+  box-shadow: 0 6px 18px rgba(230, 184, 0, 0.35);
   display: inline-flex;
   align-items: center;
   transform: skewX(-5deg);
 }
 .brush-highlight-pill > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   transform: skewX(5deg);
 }
 
@@ -765,6 +887,16 @@ onBeforeUnmount(() => {
    Responsive Mobile Behavior
    "orin mobile no image required and banner must be responsive"
 -------------------------------------------------------------- */
+/* Narrower screens have no side margin: hide the decorations that would sit on the copy */
+@media (max-width: 1320px) {
+  .c1,
+  .d2,
+  .b-left-bottom,
+  .book-left {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .banner-inner {
     grid-template-columns: 1fr 1fr;
@@ -789,16 +921,28 @@ onBeforeUnmount(() => {
     min-height: auto;
   }
 
+  /* Centred text on mobile: no floating shapes over the copy */
+  .memphis-layer {
+    display: none;
+  }
+
+  /* Centred white text on mobile: keep the background solid pink for contrast */
   .bg-yellow-half {
-    width: 50%;
-    clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 0% 100%);
-    -webkit-clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 0% 100%);
+    display: none;
+  }
+
+  .hero-trust {
+    justify-content: center;
+  }
+
+  .popart-banner-wrapper {
+    margin-top: -68px;
   }
 
   .banner-inner {
     grid-template-columns: 1fr;
     text-align: center;
-    padding: 28px 16px 54px;
+    padding: 96px 16px 54px;
     gap: 20px;
   }
 

@@ -1,24 +1,45 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue';
 import SiteHeader from '../components/SiteHeader.vue';
 import SiteFooter from '../components/SiteFooter.vue';
-import CartDrawer from '../components/CartDrawer.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
+import PageHero from '../components/PageHero.vue';
 import { useTranslations } from '../composables/useTranslations';
 import '../../css/english-coach.css';
 
-const props = defineProps({
+const CartDrawer = defineAsyncComponent(() => import('../components/CartDrawer.vue'));
+
+defineProps({
   seo: Object,
   settings: Object,
   packages: Array,
 });
 
-const { t, locale } = useTranslations();
+const { locale } = useTranslations();
+const L = (en, pl) => (locale.value === 'pl' ? pl : en);
 
-// Booking Form State
-const selectedDate = ref(new Date().toISOString().split('T')[0]);
-const selectedSlot = ref('10:00 - 10:30');
+/* ---------- Date strip: next 14 days ---------- */
+const toISO = (d) => {
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off * 60000).toISOString().split('T')[0];
+};
+const days = computed(() => {
+  const fmtLocale = locale.value === 'pl' ? 'pl-PL' : 'en-GB';
+  return Array.from({ length: 14 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    return {
+      iso: toISO(d),
+      weekday: d.toLocaleDateString(fmtLocale, { weekday: 'short' }),
+      day: d.getDate(),
+      month: d.toLocaleDateString(fmtLocale, { month: 'short' }),
+    };
+  });
+});
+
+const selectedDate = ref(toISO(new Date()));
+const selectedSlot = ref('');
 const availableSlots = ref([
   '09:00 - 09:30',
   '10:00 - 10:30',
@@ -30,13 +51,14 @@ const availableSlots = ref([
   '18:30 - 19:00',
   '19:30 - 20:00',
 ]);
+const slotsLoading = ref(false);
 
 const studentName = ref('');
 const studentEmail = ref('');
 const studentPhone = ref('');
 const timezone = ref('Poland (CET / GMT+1)');
 const lessonType = ref('free_consultation');
-const platform = ref('zoom'); // zoom or google_meet
+const platform = ref('zoom');
 const englishLevel = ref('Intermediate (B1-B2)');
 const notes = ref('');
 
@@ -44,45 +66,77 @@ const isSubmitting = ref(false);
 const bookingConfirmed = ref(null);
 const errorMessage = ref('');
 
+const platforms = [
+  { id: 'zoom', label: 'Zoom' },
+  { id: 'google_meet', label: 'Google Meet' },
+  { id: 'whatsapp', label: 'WhatsApp' },
+];
+
+const lessonTypes = computed(() => [
+  { id: 'free_consultation', label: L('Free 20-min consultation', 'Darmowa konsultacja 20 min') },
+  { id: '1to1', label: L('1-to-1 intensive coaching', 'Intensywny coaching 1:1') },
+  { id: 'conversational', label: L('Conversational club', 'Klub konwersacyjny') },
+  { id: 'business', label: L('Business English', 'Angielski biznesowy') },
+]);
+
+const prettyDate = computed(() => {
+  const d = new Date(`${selectedDate.value}T12:00:00`);
+  return d.toLocaleDateString(locale.value === 'pl' ? 'pl-PL' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+});
+
+const step = computed(() => {
+  if (!selectedSlot.value) return 1;
+  if (!studentName.value.trim() || !studentEmail.value.trim()) return 2;
+  return 3;
+});
+
 const loadSlots = async () => {
+  slotsLoading.value = true;
   try {
-    const res = await fetch(`/api/booking/available-slots?date=${selectedDate.value}`);
+    const res = await fetch(`/api/booking/available-slots?date=${selectedDate.value}`, { headers: { Accept: 'application/json' } });
     const data = await res.json();
-    if (data.slots && data.slots.length > 0) {
+    if (Array.isArray(data.slots)) {
       availableSlots.value = data.slots;
-      if (!data.slots.includes(selectedSlot.value)) {
-        selectedSlot.value = data.slots[0];
-      }
+      if (!data.slots.includes(selectedSlot.value)) selectedSlot.value = '';
     }
-  } catch (e) {
-    // keep default
+  } catch {
+    // keep the default list
+  } finally {
+    slotsLoading.value = false;
   }
 };
 
-onMounted(() => {
+const pickDate = (iso) => {
+  selectedDate.value = iso;
   loadSlots();
-});
+};
+
+onMounted(loadSlots);
 
 const submitBooking = async () => {
+  errorMessage.value = '';
+  if (!selectedSlot.value) {
+    errorMessage.value = L('Please choose a time slot.', 'Wybierz godzinę spotkania.');
+    return;
+  }
   if (!studentName.value.trim() || !studentEmail.value.trim()) {
-    errorMessage.value = 'Please provide your name and email.';
+    errorMessage.value = L('Please provide your name and email.', 'Podaj imię i adres email.');
     return;
   }
 
   isSubmitting.value = true;
-  errorMessage.value = '';
-
   try {
     const res = await fetch('/api/booking', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Accept: 'application/json',
         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
       },
       body: JSON.stringify({
-        student_name: studentName.value,
-        student_email: studentEmail.value,
-        student_phone: studentPhone.value,
+        student_name: studentName.value.trim(),
+        student_email: studentEmail.value.trim(),
+        student_phone: studentPhone.value.trim(),
         booking_date: selectedDate.value,
         time_slot: selectedSlot.value,
         timezone: timezone.value,
@@ -93,18 +147,28 @@ const submitBooking = async () => {
       }),
     });
 
-    const data = await res.json();
-    if (data.success) {
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
       bookingConfirmed.value = data.booking;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      errorMessage.value = data.message || 'Booking error. Please check your data.';
+      const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+      errorMessage.value =
+        first ||
+        (res.status === 419
+          ? L('Your session expired. Please refresh the page and try again.', 'Sesja wygasła. Odśwież stronę i spróbuj ponownie.')
+          : data.message || L('Booking error. Please check your details.', 'Błąd rezerwacji. Sprawdź dane.'));
     }
-  } catch (err) {
-    console.error(err);
-    errorMessage.value = 'Network error. Please try again or message on WhatsApp.';
+  } catch {
+    errorMessage.value = L('Network error. Please try again or message me on WhatsApp.', 'Błąd sieci. Spróbuj ponownie lub napisz na WhatsApp.');
   } finally {
     isSubmitting.value = false;
   }
+};
+
+const resetBooking = () => {
+  bookingConfirmed.value = null;
+  selectedSlot.value = '';
 };
 </script>
 
@@ -114,193 +178,230 @@ const submitBooking = async () => {
   <div class="english-coach-page">
     <SiteHeader />
 
-    <main class="py-10 section-wrap">
-      <!-- Title & Intro -->
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="eyebrow">Zero Pressure · 100% Free · 20 Minutes</span>
-        <h1 class="text-4xl font-black text-ink mt-2">
-          Book Your Free <span class="text-pink-600">Trial Lesson</span> 🗓️
-        </h1>
-        <p class="text-gray-600 text-sm mt-3">
-          Select a time that suits your schedule. We will check your speaking level, discuss your goals, and give you 3 instant tips you can use right away!
-        </p>
-      </div>
+    <main>
+      <PageHero
+        :crumb="L('Free trial', 'Darmowa lekcja')"
+        :eyebrow="L('Zero pressure · Free · 20 minutes', 'Zero presji · Gratis · 20 minut')"
+        :title="L('Book your free', 'Zarezerwuj darmową')"
+        :highlight="L('trial lesson', 'lekcję próbną')"
+        :description="L('Pick a time that suits you. We will check your speaking level, talk about your goals and you will leave with three tips you can use straight away.', 'Wybierz dogodny termin. Sprawdzimy Twój poziom, porozmawiamy o celach i dostaniesz trzy wskazówki do natychmiastowego użycia.')"
+      />
 
-      <!-- Confirmation Screen -->
-      <div v-if="bookingConfirmed" class="booking-success-box">
-        <span class="text-5xl mb-3 inline-block">🎉</span>
-        <h2 class="text-2xl font-black text-ink mb-2">Booking Confirmed!</h2>
-        <p class="text-sm text-gray-700 max-w-md mx-auto mb-6">
-          Thank you, <strong>{{ bookingConfirmed.student_name }}</strong>! We have reserved your 20-minute session with Mama Asia.
-        </p>
+      <section class="section-wrap booking-section">
+        <!-- Confirmation -->
+        <transition name="swap" mode="out-in">
+          <div v-if="bookingConfirmed" key="done" class="success-card">
+            <svg class="success-check" viewBox="0 0 52 52" aria-hidden="true">
+              <circle cx="26" cy="26" r="24" />
+              <path d="M15 27 l7 7 l15 -16" />
+            </svg>
+            <h2>{{ L('Your session is booked', 'Twoja sesja jest zarezerwowana') }}</h2>
+            <p class="success-lead">
+              {{ L('Thank you', 'Dziękuję') }}, <strong>{{ bookingConfirmed.student_name }}</strong>.
+              {{ L('Your 20-minute session with Mama Asia is reserved.', 'Twoja 20-minutowa sesja z Mamą Asią jest zarezerwowana.') }}
+            </p>
 
-        <div class="confirmed-details-card">
-          <div><span>🗓️ Date:</span> <strong>{{ bookingConfirmed.booking_date }}</strong></div>
-          <div><span>⏰ Time Slot:</span> <strong>{{ bookingConfirmed.time_slot }} ({{ bookingConfirmed.timezone }})</strong></div>
-          <div><span>💻 Platform:</span> <strong class="capitalize">{{ bookingConfirmed.platform }}</strong></div>
-          <div><span>🔗 Meeting Link:</span> <a :href="bookingConfirmed.meeting_link" target="_blank" class="text-pink-600 font-bold underline">{{ bookingConfirmed.meeting_link }}</a></div>
-        </div>
+            <dl class="success-details">
+              <div><dt>{{ L('Date', 'Data') }}</dt><dd>{{ bookingConfirmed.booking_date }}</dd></div>
+              <div><dt>{{ L('Time', 'Godzina') }}</dt><dd>{{ bookingConfirmed.time_slot }} · {{ bookingConfirmed.timezone }}</dd></div>
+              <div><dt>{{ L('Platform', 'Platforma') }}</dt><dd class="capitalize">{{ String(bookingConfirmed.platform).replace('_', ' ') }}</dd></div>
+              <div v-if="bookingConfirmed.meeting_link">
+                <dt>{{ L('Meeting link', 'Link do spotkania') }}</dt>
+                <dd><a :href="bookingConfirmed.meeting_link" target="_blank" rel="noopener noreferrer">{{ bookingConfirmed.meeting_link }}</a></dd>
+              </div>
+            </dl>
 
-        <p class="text-xs text-gray-500 mt-4">We also sent a calendar invitation and confirmation to {{ bookingConfirmed.student_email }}.</p>
+            <p class="success-note">
+              {{ L('Please save these details. If anything changes, Mama Asia will contact you at', 'Zapisz te dane. W razie zmian Mama Asia skontaktuje się z Tobą pod adresem') }}
+              {{ bookingConfirmed.student_email }}.
+            </p>
 
-        <div class="mt-6 flex justify-center gap-3">
-          <a :href="bookingConfirmed.meeting_link" target="_blank" class="button button-primary">
-            Open Meeting Link ↗
-          </a>
-          <button class="button button-outline" type="button" @click="bookingConfirmed = null">
-            Book Another Slot
-          </button>
-        </div>
-      </div>
-
-      <!-- Dedicated Booking Grid -->
-      <div v-else class="booking-interface-grid">
-        <!-- Left: Slot & Date Picker -->
-        <div class="booking-step-card">
-          <div class="step-header">
-            <span class="step-num">1</span>
-            <div>
-              <h3>Choose Date & Time Slot</h3>
-              <p>Synchronized with UK and Poland timezones</p>
-            </div>
-          </div>
-
-          <div class="form-group mt-4">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Select Date:</label>
-            <input
-              v-model="selectedDate"
-              type="date"
-              :min="new Date().toISOString().split('T')[0]"
-              class="booking-input"
-              @change="loadSlots"
-            />
-          </div>
-
-          <div class="form-group mt-4">
-            <label class="block text-xs font-bold text-gray-700 mb-2">Available Time Slots:</label>
-            <div class="slot-buttons-grid">
-              <button
-                v-for="slot in availableSlots"
-                :key="slot"
-                type="button"
-                class="slot-btn"
-                :class="{ active: selectedSlot === slot }"
-                @click="selectedSlot = slot"
-              >
-                {{ slot }}
+            <div class="success-actions">
+              <a v-if="bookingConfirmed.meeting_link" :href="bookingConfirmed.meeting_link" target="_blank" rel="noopener noreferrer" class="button button-primary">
+                {{ L('Open meeting link', 'Otwórz link') }}
+              </a>
+              <button class="button button-outline" type="button" @click="resetBooking">
+                {{ L('Book another slot', 'Zarezerwuj kolejny termin') }}
               </button>
             </div>
           </div>
 
-          <div class="form-group mt-5">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Your Timezone:</label>
-            <select v-model="timezone" class="booking-input">
-              <option value="Poland (CET / GMT+1)">Poland (CET / GMT+1)</option>
-              <option value="UK (GMT / London)">UK (GMT / London)</option>
-              <option value="Western Europe (CET)">Western Europe (CET)</option>
-            </select>
+          <!-- Booking flow -->
+          <div v-else key="form" class="booking-layout">
+            <div class="booking-main">
+              <!-- Stepper -->
+              <ol class="stepper" aria-label="Booking progress">
+                <li :class="{ done: step > 1, current: step === 1 }"><span>1</span>{{ L('Date & time', 'Data i godzina') }}</li>
+                <li :class="{ done: step > 2, current: step === 2 }"><span>2</span>{{ L('Your details', 'Twoje dane') }}</li>
+                <li :class="{ current: step === 3 }"><span>3</span>{{ L('Confirm', 'Potwierdź') }}</li>
+              </ol>
+
+              <!-- Step 1 -->
+              <div v-reveal class="panel">
+                <div class="panel-head">
+                  <h3>{{ L('Choose a day', 'Wybierz dzień') }}</h3>
+                  <p>{{ L('Times are shown for the selected timezone.', 'Godziny w wybranej strefie czasowej.') }}</p>
+                </div>
+
+                <div class="date-strip" role="listbox" :aria-label="L('Available days', 'Dostępne dni')">
+                  <button
+                    v-for="d in days"
+                    :key="d.iso"
+                    type="button"
+                    role="option"
+                    class="date-chip"
+                    :class="{ active: selectedDate === d.iso }"
+                    :aria-selected="selectedDate === d.iso"
+                    @click="pickDate(d.iso)"
+                  >
+                    <small>{{ d.weekday }}</small>
+                    <strong>{{ d.day }}</strong>
+                    <small>{{ d.month }}</small>
+                  </button>
+                </div>
+
+                <div class="panel-head slots-head">
+                  <h3>{{ L('Choose a time', 'Wybierz godzinę') }}</h3>
+                  <select v-model="timezone" class="tz-select" :aria-label="L('Timezone', 'Strefa czasowa')">
+                    <option value="Poland (CET / GMT+1)">Poland (CET)</option>
+                    <option value="UK (GMT / London)">UK (London)</option>
+                    <option value="Western Europe (CET)">Western Europe (CET)</option>
+                  </select>
+                </div>
+
+                <div class="slot-grid" :class="{ loading: slotsLoading }">
+                  <button
+                    v-for="(slot, i) in availableSlots"
+                    :key="`${selectedDate}-${slot}`"
+                    type="button"
+                    class="slot"
+                    :class="{ active: selectedSlot === slot }"
+                    :style="{ animationDelay: `${i * 30}ms` }"
+                    @click="selectedSlot = slot"
+                  >
+                    {{ slot }}
+                  </button>
+                  <p v-if="!availableSlots.length" class="no-slots">
+                    {{ L('No free slots on this day — please choose another date.', 'Brak wolnych terminów — wybierz inny dzień.') }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <form v-reveal class="panel" novalidate @submit.prevent="submitBooking">
+                <div class="panel-head">
+                  <h3>{{ L('Your details', 'Twoje dane') }}</h3>
+                  <p>{{ L('Where should we send the meeting details?', 'Gdzie wysłać szczegóły spotkania?') }}</p>
+                </div>
+
+                <div class="field-grid">
+                  <label class="field">
+                    <span>{{ L('Full name', 'Imię i nazwisko') }} <em>*</em></span>
+                    <input v-model="studentName" type="text" autocomplete="name" placeholder="Kasia Kowalska" required />
+                  </label>
+                  <label class="field">
+                    <span>{{ L('Email address', 'Adres email') }} <em>*</em></span>
+                    <input v-model="studentEmail" type="email" autocomplete="email" placeholder="kasia@example.pl" required />
+                  </label>
+                  <label class="field">
+                    <span>{{ L('Phone / WhatsApp', 'Telefon / WhatsApp') }}</span>
+                    <input v-model="studentPhone" type="tel" autocomplete="tel" placeholder="+48 … / +44 …" />
+                  </label>
+                  <label class="field">
+                    <span>{{ L('Current English level', 'Twój poziom angielskiego') }}</span>
+                    <select v-model="englishLevel">
+                      <option value="Beginner (A1-A2)">{{ L('Beginner (A1–A2)', 'Początkujący (A1–A2)') }}</option>
+                      <option value="Intermediate (B1-B2)">{{ L('Intermediate (B1–B2)', 'Średniozaawansowany (B1–B2)') }}</option>
+                      <option value="Upper Intermediate (B2-C1)">{{ L('Upper intermediate (B2–C1)', 'Wyższy średni (B2–C1)') }}</option>
+                      <option value="Not sure">{{ L('Not sure — check my level', 'Nie wiem — sprawdź mój poziom') }}</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="field">
+                  <span>{{ L('Platform', 'Platforma') }}</span>
+                  <div class="segmented">
+                    <button
+                      v-for="p in platforms"
+                      :key="p.id"
+                      type="button"
+                      :class="{ active: platform === p.id }"
+                      :aria-pressed="platform === p.id"
+                      @click="platform = p.id"
+                    >
+                      {{ p.label }}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span>{{ L('Interested in', 'Interesuje mnie') }}</span>
+                  <div class="choice-grid">
+                    <button
+                      v-for="lt in lessonTypes"
+                      :key="lt.id"
+                      type="button"
+                      class="choice"
+                      :class="{ active: lessonType === lt.id }"
+                      :aria-pressed="lessonType === lt.id"
+                      @click="lessonType = lt.id"
+                    >
+                      <span class="radio" aria-hidden="true"></span>{{ lt.label }}
+                    </button>
+                  </div>
+                </div>
+
+                <label class="field">
+                  <span>{{ L('What is your biggest English barrier?', 'Co jest Twoją największą barierą?') }} <small>({{ L('optional', 'opcjonalnie') }})</small></span>
+                  <textarea
+                    v-model="notes"
+                    rows="3"
+                    :placeholder="L('e.g. I want to prepare for job interviews in London', 'np. Boję się mówić w pracy z native speakerami')"
+                  ></textarea>
+                </label>
+
+                <transition name="fade">
+                  <p v-if="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
+                </transition>
+
+                <button class="button button-primary confirm-btn" type="submit" :disabled="isSubmitting">
+                  {{ isSubmitting ? L('Confirming…', 'Potwierdzanie…') : L('Confirm booking', 'Potwierdź rezerwację') }}
+                </button>
+              </form>
+            </div>
+
+            <!-- Summary -->
+            <aside v-reveal="120" class="summary">
+              <h3>{{ L('Your session', 'Twoja sesja') }}</h3>
+              <div class="summary-row">
+                <span>{{ L('Session', 'Sesja') }}</span>
+                <strong>{{ lessonTypes.find((l) => l.id === lessonType)?.label }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>{{ L('Date', 'Data') }}</span>
+                <strong>{{ prettyDate }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>{{ L('Time', 'Godzina') }}</span>
+                <strong :class="{ muted: !selectedSlot }">{{ selectedSlot || L('Not selected', 'Nie wybrano') }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>{{ L('Platform', 'Platforma') }}</span>
+                <strong>{{ platforms.find((p) => p.id === platform)?.label }}</strong>
+              </div>
+              <div class="summary-total">
+                <span>{{ L('Price', 'Cena') }}</span>
+                <strong>{{ L('Free', 'Gratis') }}</strong>
+              </div>
+              <ul class="summary-points">
+                <li>{{ L('Level check & personal plan', 'Sprawdzenie poziomu i plan nauki') }}</li>
+                <li>{{ L('No payment details needed', 'Bez podawania danych płatniczych') }}</li>
+                <li>{{ L('Reschedule any time on WhatsApp', 'Zmiana terminu przez WhatsApp') }}</li>
+              </ul>
+            </aside>
           </div>
-        </div>
-
-        <!-- Right: Student Details Form -->
-        <div class="booking-step-card">
-          <div class="step-header">
-            <span class="step-num">2</span>
-            <div>
-              <h3>Your Contact & Goal Details</h3>
-              <p>Where should we send the Zoom / Meet invitation?</p>
-            </div>
-          </div>
-
-          <form class="mt-4 grid gap-3" @submit.prevent="submitBooking">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Your Full Name *</label>
-                <input
-                  v-model="studentName"
-                  type="text"
-                  placeholder="Kasia Kowalska"
-                  class="booking-input"
-                  required
-                />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Your Email Address *</label>
-                <input
-                  v-model="studentEmail"
-                  type="email"
-                  placeholder="kasia@example.pl"
-                  class="booking-input"
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Phone / WhatsApp</label>
-                <input
-                  v-model="studentPhone"
-                  type="text"
-                  placeholder="+48 ... or +44 ..."
-                  class="booking-input"
-                />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Preferred Platform *</label>
-                <select v-model="platform" class="booking-input">
-                  <option value="zoom">Zoom Video Call</option>
-                  <option value="google_meet">Google Meet</option>
-                  <option value="whatsapp">WhatsApp Video</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Your Current English Level</label>
-                <select v-model="englishLevel" class="booking-input">
-                  <option value="Beginner (A1-A2)">Beginner (A1-A2) - I know basics</option>
-                  <option value="Intermediate (B1-B2)">Intermediate (B1-B2) - I freeze when speaking</option>
-                  <option value="Upper Intermediate (B2-C1)">Upper Intermediate (B2-C1) - Need polish & slang</option>
-                  <option value="Not sure">Not sure - check my level!</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Interested In</label>
-                <select v-model="lessonType" class="booking-input">
-                  <option value="free_consultation">Free 20-min Consultation</option>
-                  <option value="1to1">1-to-1 Intensive Coaching</option>
-                  <option value="conversational">Conversational English Club</option>
-                  <option value="business">Business English for Career</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">What is your biggest English barrier? (Optional)</label>
-              <textarea
-                v-model="notes"
-                rows="2"
-                placeholder="e.g. Boję się mówić w pracy z native speakerami / I want to prepare for job interviews in London"
-                class="booking-input"
-              ></textarea>
-            </div>
-
-            <div v-if="errorMessage" class="text-xs font-bold text-red-600">
-              {{ errorMessage }}
-            </div>
-
-            <button
-              class="button button-primary button-bouncy w-full py-3 mt-2"
-              type="submit"
-              :disabled="isSubmitting"
-            >
-              {{ isSubmitting ? 'Confirming...' : 'Confirm Free Booking & Get Meeting Link 🚀' }}
-            </button>
-          </form>
-        </div>
-      </div>
+        </transition>
+      </section>
     </main>
 
     <CartDrawer />
@@ -310,123 +411,643 @@ const submitBooking = async () => {
 </template>
 
 <style scoped>
-.booking-interface-grid {
+.booking-section {
+  padding: 48px 0 96px;
+}
+
+.booking-layout {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 30px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  align-items: start;
 }
 
-.booking-step-card {
-  background: white;
-  border: 1px solid #f0e5ed;
-  border-radius: 24px;
-  padding: 26px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+.booking-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
 }
 
-.step-header {
+/* grid children must be allowed to shrink below the 14-day strip's width */
+.booking-main > *,
+.booking-layout > * {
+  min-width: 0;
+}
+
+/* Stepper */
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  counter-reset: s;
+}
+
+.stepper li {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #f3e9f1;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  transition: all .35s var(--ease-out);
 }
 
-.step-num {
-  width: 32px;
-  height: 32px;
+.stepper li span {
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: #f20b83;
-  color: white;
   display: grid;
   place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  transition: all .35s var(--ease-out);
+}
+
+.stepper li.current {
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.stepper li.current span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.stepper li.done {
+  color: var(--ink);
+}
+
+.stepper li.done span {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+}
+
+/* Panels */
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: var(--shadow-xs);
+}
+
+.panel-head {
+  margin-bottom: 16px;
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 18px;
   font-weight: 900;
+  letter-spacing: -.3px;
+}
+
+.panel-head p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.slots-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.tz-select {
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Date strip */
+.date-strip {
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.date-chip {
+  flex: 0 0 68px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  transition: transform .3s var(--ease-spring), border-color .2s, background-color .2s, color .2s, box-shadow .3s;
+}
+
+.date-chip small {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--muted);
+}
+
+.date-chip strong {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.date-chip:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.date-chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 0 10px 22px -8px rgba(23, 21, 27, .5);
+}
+
+.date-chip.active small {
+  color: rgba(255, 255, 255, .7);
+}
+
+/* Slots */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  transition: opacity .2s;
+}
+
+.slot-grid.loading {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.slot {
+  padding: 11px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  animation: slot-in .4s var(--ease-out) both;
+  transition: border-color .2s, background-color .2s, color .2s, transform .3s var(--ease-spring);
+}
+
+@keyframes slot-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.slot:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.slot.active {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+  transform: scale(1.03);
+}
+
+.no-slots {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
   font-size: 14px;
 }
 
-.step-header h3 {
-  font-size: 16px;
-  font-weight: 900;
-  margin: 0;
+/* Fields */
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
 }
 
-.step-header p {
-  font-size: 11px;
-  color: #7b7482;
-  margin: 2px 0 0;
+.field {
+  display: block;
+  margin-bottom: 16px;
 }
 
-.booking-input {
+.field > span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.field > span em {
+  font-style: normal;
+  color: var(--pink);
+}
+
+.field > span small {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input,
+.field select,
+.field textarea {
   width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #ddd2dc;
+  padding: 12px 14px;
+  border: 1.5px solid #e6dce3;
   border-radius: 12px;
-  font-size: 13px;
-  background: #faf8fa;
+  background: #fff;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
   outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 4px rgba(224, 6, 122, .12);
 }
 
-.booking-input:focus {
-  border-color: #f20b83;
-  background: white;
-}
-
-.slot-buttons-grid {
+.segmented {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.segmented button {
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color .25s, color .25s, box-shadow .25s;
+}
+
+.segmented button.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(23, 21, 27, .08), 0 4px 10px -4px rgba(23, 21, 27, .18);
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.slot-btn {
-  background: #fff8fc;
-  border: 1px solid #ffd0e6;
-  border-radius: 10px;
-  padding: 8px 4px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #3b3442;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.slot-btn:hover {
-  background: #fff0f8;
-  border-color: #f20b83;
-}
-
-.slot-btn.active {
-  background: #f20b83;
-  color: white;
-  border-color: #f20b83;
-  box-shadow: 0 4px 12px rgba(242, 11, 131, 0.3);
-}
-
-.booking-success-box {
-  background: #fff8fc;
-  border: 2px solid #ffbfe0;
-  border-radius: 28px;
-  padding: 40px 24px;
-  text-align: center;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.confirmed-details-card {
-  background: white;
-  border: 1px solid #ffd0e6;
-  border-radius: 16px;
-  padding: 18px;
-  text-align: left;
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font: inherit;
   font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+
+.radio {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #cfc5cc;
+  transition: border .25s var(--ease-out);
+}
+
+.choice:hover {
+  border-color: #cfc5cc;
+}
+
+.choice.active {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.choice.active .radio {
+  border: 5px solid var(--pink);
+}
+
+.form-error {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.confirm-btn {
+  width: 100%;
+  padding: 16px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+
+/* Summary */
+.summary {
+  position: sticky;
+  top: 96px;
+  padding: 24px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.summary::before {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -100px;
+  top: -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 6, 122, .5), transparent 70%);
+  pointer-events: none;
+}
+
+.summary h3 {
+  position: relative;
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  font-size: 13px;
+}
+
+.summary-row span {
+  color: rgba(255, 255, 255, .6);
+}
+
+.summary-row strong {
+  text-align: right;
+  font-weight: 800;
+}
+
+.summary-row strong.muted {
+  color: rgba(255, 255, 255, .45);
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 16px 0 6px;
+}
+
+.summary-total span {
+  color: rgba(255, 255, 255, .6);
+  font-size: 13px;
+}
+
+.summary-total strong {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--yellow);
+}
+
+.summary-points {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, .1);
   display: grid;
   gap: 8px;
-  max-width: 440px;
-  margin: 0 auto;
 }
 
-@media(max-width: 850px) {
-  .booking-interface-grid {
+.summary-points li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, .78);
+}
+
+.summary-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+/* Success */
+.success-card {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 44px 36px;
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.success-check {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 14px;
+}
+
+.success-check circle {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 3;
+  stroke-dasharray: 152;
+  stroke-dashoffset: 152;
+  animation: draw .7s var(--ease-out) forwards;
+}
+
+.success-check path {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw .45s var(--ease-out) .55s forwards;
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.success-card h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -.6px;
+}
+
+.success-lead {
+  margin: 0 auto 24px;
+  max-width: 440px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.success-details {
+  margin: 0;
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.success-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.success-details div:first-child {
+  border-top: 0;
+}
+
+.success-details dt {
+  color: var(--muted);
+}
+
+.success-details dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.success-details a {
+  color: var(--pink);
+}
+
+.success-note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.success-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.swap-enter-active,
+.swap-leave-active {
+  transition: opacity .35s, transform .45s var(--ease-out);
+}
+
+.swap-enter-from,
+.swap-leave-to {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity .25s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (max-width: 960px) {
+  .booking-layout {
     grid-template-columns: 1fr;
+  }
+
+  .summary {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .field-grid,
+  .choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stepper li {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 6px;
+    font-size: 11.5px;
+    text-align: center;
+  }
+
+  .success-card {
+    padding: 32px 20px;
   }
 }
 </style>

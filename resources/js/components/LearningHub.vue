@@ -1,6 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import {
+  PhFilePdf as FileText,
+  PhHeadphones as Headphones,
+} from '@phosphor-icons/vue';
+import { categoryIcon, plain } from '../lib/ui';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
 
@@ -26,7 +31,6 @@ const handleMaterialAction = (material) => {
       price: Number(material.price.toString().replace(/[^0-9.]/g, '')),
       type: 'PDF',
       category: material.category || activeTab.value,
-      icon: '📄',
     });
   }
 };
@@ -34,19 +38,19 @@ const handleMaterialAction = (material) => {
 
 <template>
   <section id="learning" class="learning-section section-wrap">
-    <div class="learning-intro">
+    <div v-reveal class="learning-intro">
       <span class="eyebrow">{{ t('hub.eyebrow') }}</span>
       <h2>
         English Mama's<br>
-        <span>Learning Hub 📚</span>
+        <span>Learning Hub</span>
       </h2>
       <p>{{ t('hub.desc') }}</p>
       <div class="learning-doodle">
-        🎧 <span>Zero Stress<br>Learning!</span>
+        <Headphones /> <span>Zero Stress<br>Learning!</span>
       </div>
     </div>
 
-    <div class="learning-content">
+    <div v-reveal="120" class="learning-content">
       <div class="learning-tabs" role="tablist" aria-label="Learning material categories">
         <button
           v-for="tab in tabs"
@@ -57,39 +61,41 @@ const handleMaterialAction = (material) => {
           :class="{ active: activeTab === tab.id }"
           @click="activeTab = tab.id"
         >
-          <span>{{ tab.icon }}</span>{{ tab.label }}
+          {{ tab.label }}
         </button>
       </div>
 
       <div v-if="selectedTab" class="material-grid">
         <article
-          v-for="material in selectedTab.materials"
-          :key="material.id"
+          v-for="(material, mIdx) in selectedTab.materials"
+          :key="`${activeTab}-${material.id}`"
           class="material-card"
+          :style="{ animationDelay: `${mIdx * 60}ms` }"
         >
-          <Link :href="`/material/${material.slug}`" class="pdf-icon block text-center">
-            {{ material.type === 'PDF' || !material.type ? 'PDF' : material.type }}
+          <Link :href="`/material/${material.slug}`" class="pdf-icon" :aria-label="material.title">
+            <FileText />
           </Link>
           <div class="material-info">
             <Link :href="`/material/${material.slug}`" class="hover:text-pink-600 transition-colors">
-              <h3 class="font-black text-ink">{{ locale === 'pl' && material.title_pl ? material.title_pl : material.title }}</h3>
+              <h3 class="font-black text-ink">{{ plain(locale === 'pl' && material.title_pl ? material.title_pl : material.title) }}</h3>
             </Link>
-            <p>{{ material.level }} · {{ material.type || 'PDF' }} <span v-if="material.free_preview_text" class="text-[10px] text-green-700 font-bold ml-1">✓ Sample Inside</span></p>
+            <p>{{ material.level }} · {{ material.type || 'PDF' }}<span v-if="material.free_preview_text" class="sample-tag">{{ locale === 'pl' ? 'Próbka w środku' : 'Sample inside' }}</span></p>
           </div>
           <div class="material-bottom flex items-center justify-between gap-2">
             <strong>
               {{ material.price === 'Free' || material.price == 0 ? 'Free' : (typeof material.price === 'number' ? `£${material.price.toFixed(2)}` : material.price) }}
             </strong>
             <div class="flex gap-1">
-              <Link :href="`/material/${material.slug}`" class="button button-outline button-tiny text-xs">
-                Preview 👁️
+              <Link :href="`/material/${material.slug}`" class="button button-outline button-tiny">
+                {{ locale === 'pl' ? 'Podgląd' : 'Preview' }}
               </Link>
               <button
                 class="button button-primary button-tiny"
                 type="button"
                 @click="handleMaterialAction(material)"
               >
-                {{ (material.price === 'Free' || material.price == 0) ? 'Get 📥' : 'Cart 🛒' }}
+                <template v-if="material.price === 'Free' || material.price == 0">{{ locale === 'pl' ? 'Pobierz' : 'Get' }}</template>
+                <template v-else>{{ locale === 'pl' ? 'Do koszyka' : 'Add' }}</template>
               </button>
             </div>
           </div>
@@ -100,11 +106,17 @@ const handleMaterialAction = (material) => {
 </template>
 
 <style scoped>
-.learning-section {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 45px;
+.sample-tag {
+  display: inline-flex;
   align-items: center;
-  padding-bottom: 90px;
+  gap: 3px;
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--success);
+}
+
+.material-info a:hover h3 {
+  color: var(--pink);
 }
 </style>

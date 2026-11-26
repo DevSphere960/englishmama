@@ -3,7 +3,11 @@ import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
+import {
+  PhCheck as Check,
+} from '@phosphor-icons/vue';
 import SectionTitle from './SectionTitle.vue';
+import { categoryIcon, plain } from '../lib/ui';
 
 const props = defineProps({
   packages: {
@@ -65,6 +69,7 @@ const handleAddToCart = (pkg) => {
 <template>
   <section id="services" class="services-section section-wrap">
     <SectionTitle
+      v-reveal
       :eyebrow="t('services.eyebrow')"
       :title="t('services.title')"
       :description="t('services.desc')"
@@ -72,7 +77,7 @@ const handleAddToCart = (pkg) => {
     />
 
     <!-- Filter Bar (Requirement: Add to cart filter must be present) -->
-    <div v-if="showFilters" class="package-filters-box">
+    <div v-if="showFilters" v-reveal class="package-filters-box">
       <!-- Category Tabs -->
       <div class="category-filter-tabs">
         <button
@@ -90,9 +95,9 @@ const handleAddToCart = (pkg) => {
       <!-- Secondary Filters: Level & Price Slider -->
       <div class="secondary-filters-row">
         <div class="level-select-wrap">
-          <label class="text-xs font-extrabold text-gray-700">{{ t('services.filter_level') }}</label>
-          <select v-model="selectedLevel" class="level-dropdown">
-            <option value="all">Any Level (Wszystkie)</option>
+          <label for="pkg-level" class="filter-label">{{ t('services.filter_level') }}</label>
+          <select id="pkg-level" v-model="selectedLevel" class="level-dropdown">
+            <option value="all">{{ locale === 'pl' ? 'Wszystkie poziomy' : 'Any level' }}</option>
             <option v-for="lvl in levels.filter(l => l !== 'all')" :key="lvl" :value="lvl">
               {{ lvl }}
             </option>
@@ -100,8 +105,9 @@ const handleAddToCart = (pkg) => {
         </div>
 
         <div class="price-slider-wrap">
-          <span class="text-xs font-extrabold text-gray-700">Max Price: <strong>£{{ maxPrice }}</strong></span>
+          <label for="pkg-price" class="filter-label">{{ locale === 'pl' ? 'Maks. cena' : 'Max price' }}: <strong>£{{ maxPrice }}</strong></label>
           <input
+            id="pkg-price"
             v-model.number="maxPrice"
             type="range"
             min="15"
@@ -117,7 +123,7 @@ const handleAddToCart = (pkg) => {
           class="reset-filter-btn"
           @click="selectedCategory = 'all'; selectedLevel = 'all'; maxPrice = 60"
         >
-          Reset Filters ↺
+          {{ locale === 'pl' ? 'Wyczyść filtry' : 'Reset filters' }}
         </button>
       </div>
     </div>
@@ -125,19 +131,21 @@ const handleAddToCart = (pkg) => {
     <!-- Package Cards Grid -->
     <div id="shop" class="package-grid">
       <article
-        v-for="item in filteredPackages"
+        v-for="(item, pIdx) in filteredPackages"
         :key="item.id"
-        class="package-card"
+        v-reveal="pIdx * 80"
+        v-spotlight
+        class="package-card spotlight"
         :class="{ featured: item.featured }"
       >
-        <span v-if="item.featured" class="popular-label">STUDENT FAVOURITE ★</span>
+        <span v-if="item.featured" class="popular-label">{{ locale === 'pl' ? 'ULUBIONY PAKIET' : 'STUDENT FAVOURITE' }}</span>
         <div class="package-top-bar">
-          <div class="package-icon">{{ item.icon || '👩‍🏫' }}</div>
+          <span class="icon-chip" :class="{ 'is-dark': item.featured }"><component :is="categoryIcon(item.category)" /></span>
           <span class="level-pill">{{ item.level }}</span>
         </div>
 
-        <h3>{{ locale === 'pl' && item.name_pl ? item.name_pl : item.name }}</h3>
-        <p>{{ locale === 'pl' && item.description_pl ? item.description_pl : item.description }}</p>
+        <h3>{{ plain(locale === 'pl' && item.name_pl ? item.name_pl : item.name) }}</h3>
+        <p>{{ plain(locale === 'pl' && item.description_pl ? item.description_pl : item.description) }}</p>
 
         <div class="package-price">
           £{{ Number(item.price).toFixed(0) }}
@@ -147,7 +155,7 @@ const handleAddToCart = (pkg) => {
         <!-- Features list -->
         <ul>
           <li v-for="(feat, idx) in (locale === 'pl' && item.features_pl ? item.features_pl : item.features)" :key="idx">
-            ✓ {{ feat }}
+            <Check /> <span>{{ plain(feat) }}</span>
           </li>
         </ul>
 
@@ -158,23 +166,24 @@ const handleAddToCart = (pkg) => {
             type="button"
             @click="handleAddToCart(item)"
           >
-            {{ addedId === item.id ? '✓ Added to Cart!' : t('services.add_to_cart') }}
+            <template v-if="addedId === item.id">{{ locale === 'pl' ? 'Dodano!' : 'Added to cart' }}</template>
+            <template v-else>{{ t('services.add_to_cart') }}</template>
           </button>
 
           <Link
             :href="`/package/${item.slug}`"
             class="details-link"
           >
-            {{ t('services.view_details') }}
+            {{ t('services.view_details').replace(' →', '') }}
           </Link>
         </div>
       </article>
     </div>
 
     <div v-if="filteredPackages.length === 0" class="no-packages-found">
-      <p>No lesson packages found matching these filter criteria.</p>
+      <p>{{ locale === 'pl' ? 'Brak pakietów spełniających kryteria.' : 'No lesson packages match these filters.' }}</p>
       <button class="button button-outline button-small mt-2" type="button" @click="selectedCategory = 'all'; selectedLevel = 'all'; maxPrice = 60">
-        Show All Packages
+        {{ locale === 'pl' ? 'Pokaż wszystkie pakiety' : 'Show all packages' }}
       </button>
     </div>
   </section>
@@ -182,8 +191,9 @@ const handleAddToCart = (pkg) => {
 
 <style scoped>
 .package-filters-box {
-  background: #fff8fc;
-  border: 1px solid #f2dbe9;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
   border-radius: 20px;
   padding: 16px 20px;
   margin-bottom: 28px;
@@ -200,26 +210,35 @@ const handleAddToCart = (pkg) => {
 
 .cat-filter-btn {
   background: white;
-  border: 1px solid #e7d8e4;
+  border: 1.5px solid var(--line);
   border-radius: 30px;
   padding: 8px 16px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  color: #3b3442;
+  color: var(--ink-2);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color .25s var(--ease-out), color .2s, border-color .2s, box-shadow .25s;
 }
 
 .cat-filter-btn:hover {
-  border-color: #f20b83;
-  color: #f20b83;
+  border-color: var(--pink);
+  color: var(--pink);
 }
 
 .cat-filter-btn.active {
-  background: #f20b83;
+  background: var(--ink);
   color: white;
-  border-color: #f20b83;
-  box-shadow: 0 4px 12px rgba(242, 11, 131, 0.25);
+  border-color: var(--ink);
+  box-shadow: 0 8px 18px rgba(23, 21, 27, .18);
+}
+
+.filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-2);
 }
 
 .secondary-filters-row {
@@ -228,7 +247,7 @@ const handleAddToCart = (pkg) => {
   flex-wrap: wrap;
   gap: 20px;
   padding-top: 10px;
-  border-top: 1px solid #ebdbe6;
+  border-top: 1px solid var(--line);
 }
 
 .level-select-wrap {
@@ -238,13 +257,18 @@ const handleAddToCart = (pkg) => {
 }
 
 .level-dropdown {
-  padding: 6px 12px;
+  padding: 7px 12px;
   border-radius: 12px;
-  border: 1px solid #ddd;
-  font-size: 12px;
+  border: 1.5px solid var(--line);
+  font-size: 13px;
   font-weight: 700;
+  color: var(--ink);
   background: white;
-  outline: none;
+  cursor: pointer;
+}
+
+.level-dropdown:focus {
+  border-color: var(--pink);
 }
 
 .price-slider-wrap {
@@ -254,19 +278,29 @@ const handleAddToCart = (pkg) => {
 }
 
 .price-slider {
-  accent-color: #f20b83;
+  accent-color: var(--pink);
   cursor: pointer;
 }
 
 .reset-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: none;
   border: 0;
-  color: #f20b83;
-  font-size: 12px;
+  color: var(--pink);
+  font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
-  text-decoration: underline;
   margin-left: auto;
+}
+
+.reset-filter-btn:hover svg {
+  transform: rotate(-180deg);
+}
+
+.reset-filter-btn svg {
+  transition: transform .4s var(--ease-out);
 }
 
 .package-top-bar {
@@ -277,13 +311,13 @@ const handleAddToCart = (pkg) => {
 }
 
 .level-pill {
-  background: #fff0f8;
-  color: #f20b83;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 3px 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
   border-radius: 12px;
-  border: 1px solid #ffcae3;
+  border: 1px solid var(--line);
 }
 
 .card-action-buttons {
@@ -300,21 +334,33 @@ const handleAddToCart = (pkg) => {
 }
 
 .details-link {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px;
+  font-size: 12px;
   font-weight: 800;
-  color: #7b7482;
-  text-align: center;
+  color: var(--muted);
   text-decoration: none;
   transition: color 0.2s;
 }
 
+.details-link svg {
+  transition: transform .25s var(--ease-out);
+}
+
 .details-link:hover {
-  color: #f20b83;
+  color: var(--pink);
+}
+
+.details-link:hover svg {
+  transform: translateX(3px);
 }
 
 .no-packages-found {
   text-align: center;
   padding: 40px;
-  color: #666;
+  color: var(--muted);
 }
 </style>

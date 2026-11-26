@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { PhCalendarCheck, PhGlobeHemisphereWest, PhSquaresFour, PhStorefront, PhWhatsappLogo } from '@phosphor-icons/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -21,20 +21,30 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
-        icon: LayoutGrid,
+        icon: PhSquaresFour,
+    },
+    {
+        title: 'Book a lesson',
+        href: '/booking',
+        icon: PhCalendarCheck,
+    },
+    {
+        title: 'Packages & shop',
+        href: '/services',
+        icon: PhStorefront,
     },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
+        title: 'View website',
+        href: '/',
+        icon: PhGlobeHemisphereWest,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
+        title: 'WhatsApp support',
+        href: 'https://wa.me/447700900077',
+        icon: PhWhatsappLogo,
     },
 ];
 </script>

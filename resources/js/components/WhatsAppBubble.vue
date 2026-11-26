@@ -1,6 +1,10 @@
 <script setup>
 import { ref } from 'vue';
+import {
+  PhX as X,
+} from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
+import BrandIcon from './BrandIcon.vue';
 
 const { locale } = useTranslations();
 const isOpen = ref(false);
@@ -8,50 +12,52 @@ const isOpen = ref(false);
 const openWhatsApp = () => {
   const phone = '447700900077';
   const text = locale.value === 'pl'
-    ? 'Cześć English Mama! Chciał(a)bym zapytać o lekcje angielskiego i przełamywanie bariery językowej 🇬🇧'
-    : 'Hi English Mama! I would like to ask about your English lessons and free consultation 🇬🇧';
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    ? 'Cześć English Mama! Chciał(a)bym zapytać o lekcje angielskiego i przełamywanie bariery językowej.'
+    : 'Hi English Mama! I would like to ask about your English lessons and free consultation.';
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 };
 </script>
 
 <template>
   <div class="whatsapp-floating-wrap">
     <!-- Popover quick preview -->
-    <div v-if="isOpen" class="whatsapp-popover">
+    <transition name="wa-pop">
+    <div v-if="isOpen" class="whatsapp-popover" role="dialog" aria-label="WhatsApp chat">
       <div class="whatsapp-popover-header">
         <div class="popover-avatar">
-          <img src="/images/image-1.jpeg" alt="English Mama" />
+          <img src="/images/coach-avatar.jpg" alt="Mama Asia" width="40" height="40" loading="lazy" decoding="async" />
           <span class="online-indicator"></span>
         </div>
         <div>
-          <strong>Mama Asia 🇬🇧</strong>
-          <small>English Coach · Online now</small>
+          <strong>Mama Asia</strong>
+          <small>{{ locale === 'pl' ? 'Lektorka angielskiego · WhatsApp' : 'English coach · WhatsApp' }}</small>
         </div>
-        <button class="popover-close" type="button" @click="isOpen = false">✕</button>
+        <button class="popover-close" type="button" :aria-label="locale === 'pl' ? 'Zamknij' : 'Close'" @click="isOpen = false"><X /></button>
       </div>
       <div class="whatsapp-popover-body">
         <p v-if="locale === 'pl'">
-          Cześć! 👋 Masz pytanie o pakiety lekcji, terminy lub darmową konsultację? Napisz do mnie bezpośrednio na WhatsApp!
+          Cześć! Masz pytanie o pakiety lekcji, terminy lub darmową konsultację? Napisz do mnie bezpośrednio na WhatsApp!
         </p>
         <p v-else>
-          Hi there! 👋 Have a quick question about lesson packages or booking your free trial? Chat with me directly on WhatsApp!
+          Hi there! Have a quick question about lesson packages or booking your free trial? Chat with me directly on WhatsApp!
         </p>
       </div>
       <button class="whatsapp-launch-btn" type="button" @click="openWhatsApp">
-        <span class="wa-icon">💬</span> {{ locale === 'pl' ? 'Otwórz WhatsApp' : 'Open WhatsApp Chat' }}
+        {{ locale === 'pl' ? 'Otwórz WhatsApp' : 'Open WhatsApp chat' }}
       </button>
     </div>
+    </transition>
 
     <!-- Floating Bubble Trigger -->
     <button
       class="whatsapp-bubble-btn"
       type="button"
       aria-label="Chat with English Mama on WhatsApp"
+      :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
-      <span class="wa-badge">1</span>
-      <span class="wa-logo">💬</span>
-      <span class="wa-text">Chat with Mama</span>
+      <span v-if="!isOpen" class="wa-badge">1</span>
+      <span class="wa-logo"><BrandIcon name="whatsapp" /></span>
     </button>
   </div>
 </template>
@@ -68,7 +74,7 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-bubble-btn {
-  background: #25d366;
+  background: var(--whatsapp);
   color: white;
   border: 0;
   border-radius: 50px;
@@ -76,7 +82,7 @@ const openWhatsApp = () => {
   font-size: 13px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+  box-shadow: 0 8px 24px rgba(15, 125, 66, 0.35);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -85,18 +91,33 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-bubble-btn:hover {
-  transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.5);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(15, 125, 66, 0.45);
+}
+
+/* soft attention ring */
+.whatsapp-bubble-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(15, 125, 66, .45);
+  animation: wa-ring 2.6s ease-out 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes wa-ring {
+  70%, 100% { box-shadow: 0 0 0 14px rgba(15, 125, 66, 0); }
 }
 
 .wa-badge {
   position: absolute;
   top: -4px;
   right: -4px;
-  background: #f20b83;
+  background: var(--pink);
   color: white;
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 800;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -106,7 +127,17 @@ const openWhatsApp = () => {
 }
 
 .wa-logo {
-  font-size: 20px;
+  display: inline-flex;
+  font-size: 28px;
+}
+
+/* round, icon-only launcher */
+.whatsapp-bubble-btn {
+  width: 60px;
+  height: 60px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  justify-content: center;
 }
 
 .whatsapp-popover {
@@ -114,15 +145,21 @@ const openWhatsApp = () => {
   background: white;
   border-radius: 20px;
   padding: 16px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-lg);
   margin-bottom: 12px;
-  border: 1px solid #e5dce3;
-  animation: pop-up 0.2s ease-out;
+  border: 1px solid var(--line);
+  transform-origin: bottom right;
 }
 
-@keyframes pop-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.wa-pop-enter-active,
+.wa-pop-leave-active {
+  transition: opacity .25s, transform .35s var(--ease-spring);
+}
+
+.wa-pop-enter-from,
+.wa-pop-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(.95);
 }
 
 .whatsapp-popover-header {
@@ -135,8 +172,9 @@ const openWhatsApp = () => {
 
 .popover-avatar {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
 }
 
 .popover-avatar img {
@@ -152,7 +190,7 @@ const openWhatsApp = () => {
   right: 0;
   width: 10px;
   height: 10px;
-  background: #25d366;
+  background: #22c55e;
   border-radius: 50%;
   border: 2px solid white;
 }
@@ -164,18 +202,28 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-popover-header small {
-  font-size: 10px;
-  color: #25d366;
-  font-weight: 800;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .popover-close {
   margin-left: auto;
   border: 0;
-  background: none;
+  background: var(--surface);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   font-size: 14px;
   cursor: pointer;
-  color: #999;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.popover-close:hover {
+  color: var(--ink);
 }
 
 .whatsapp-popover-body {
@@ -183,30 +231,33 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-popover-body p {
-  font-size: 12px;
-  line-height: 1.45;
-  color: #443e49;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  background: var(--surface);
+  border-radius: 4px 14px 14px 14px;
+  padding: 10px 12px;
   margin: 0;
 }
 
 .whatsapp-launch-btn {
   width: 100%;
-  background: #25d366;
+  background: var(--whatsapp);
   color: white;
   border: 0;
   border-radius: 20px;
   padding: 10px;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   transition: background 0.2s;
 }
 
 .whatsapp-launch-btn:hover {
-  background: #1eb956;
+  background: #0b6334;
 }
 </style>

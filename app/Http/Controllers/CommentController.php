@@ -14,7 +14,7 @@ class CommentController extends Controller
             'email' => 'nullable|email|max:120',
             'content' => 'required|string|max:1000',
             'rating' => 'nullable|integer|min:1|max:5',
-            'commentable_type' => 'nullable|string|in:home,package,category,story',
+            'commentable_type' => 'nullable|string|in:home,package,material,category,story',
             'commentable_id' => 'nullable|integer',
         ]);
 

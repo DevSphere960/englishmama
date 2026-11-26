@@ -1,7 +1,15 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, defineAsyncComponent } from 'vue';
+import {
+  PhPlay as Play,
+  PhFilePdf as FileText,
+  PhPlus as Plus,
+} from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
-import InstagramStoryViewer from './InstagramStoryViewer.vue';
+import { sizedImage, plain, imgFallback, PLACEHOLDER_IMAGE } from '../lib/ui';
+
+// The fullscreen viewer is only needed after a click: load it on demand
+const InstagramStoryViewer = defineAsyncComponent(() => import('./InstagramStoryViewer.vue'));
 
 const props = defineProps({
   stories: {
@@ -31,11 +39,11 @@ const closeStory = () => {
 </script>
 
 <template>
-  <div class="insta-stories-container">
+  <div v-if="stories.length" class="insta-stories-container">
     <div class="stories-header">
       <div class="stories-title-wrap">
         <span class="insta-gradient-badge">
-          <span class="insta-icon">📷</span> {{ t('stories.eyebrow') }}
+          {{ t('stories.eyebrow') }}
         </span>
         <h3 class="stories-title">
           {{ title || t('stories.title') }}
@@ -47,32 +55,43 @@ const closeStory = () => {
 
     <!-- Instagram Round Stories Carousel -->
     <div class="stories-scroll-track">
-      <div
+      <button
         v-for="(story, index) in stories"
         :key="story.id"
+        type="button"
         class="story-bubble-wrap"
+        :aria-label="plain(story.title)"
         @click="openStory(index)"
       >
         <div class="story-ring" :class="{ 'is-trending': story.is_trending }">
           <div class="story-avatar">
-            <img :src="story.thumbnail_url || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80'" :alt="story.title" />
+            <img
+              :src="sizedImage(story.thumbnail_url, 160, PLACEHOLDER_IMAGE)"
+              :alt="story.title"
+              width="80"
+              height="80"
+              loading="lazy"
+              decoding="async"
+              @error="imgFallback"
+            />
             <span class="type-badge" :class="story.type">
-              {{ story.type === 'video' ? '▶' : 'PDF' }}
+              <Play v-if="story.type === 'video'" />
+              <FileText v-else />
             </span>
           </div>
         </div>
 
         <div class="story-label-box">
-          <span v-if="story.is_trending" class="trending-pill">🔥 {{ t('stories.trending') }}</span>
-          <span class="story-label">{{ locale === 'pl' && story.title_pl ? story.title_pl : story.title }}</span>
+          <span v-if="story.is_trending" class="trending-pill">{{ t('stories.trending') }}</span>
+          <span class="story-label">{{ plain(locale === 'pl' && story.title_pl ? story.title_pl : story.title) }}</span>
         </div>
-      </div>
+      </button>
 
       <!-- Add Story / Ask Mama button -->
       <a href="#contact" class="story-bubble-wrap ask-bubble">
         <div class="story-ring ask-ring">
           <div class="story-avatar ask-avatar">
-            <span>＋</span>
+            <Plus />
           </div>
         </div>
         <div class="story-label-box">
@@ -93,12 +112,12 @@ const closeStory = () => {
 
 <style scoped>
 .insta-stories-container {
-  margin: 25px 0 35px;
-  padding: 18px 24px;
-  background: linear-gradient(135deg, #fff5fa 0%, #fffbf0 50%, #f6f0ff 100%);
-  border-radius: 28px;
-  border: 1px solid rgba(242, 11, 131, 0.12);
-  box-shadow: 0 10px 30px rgba(242, 11, 131, 0.05);
+  margin: 28px 0 36px;
+  padding: 22px 26px;
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
 }
 
 .stories-header {
@@ -119,20 +138,17 @@ const closeStory = () => {
 .insta-gradient-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-  color: white;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
+  color: var(--pink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
 .stories-title {
   font-size: 20px;
   font-weight: 900;
-  color: #17151b;
+  color: var(--ink);
   margin: 0;
   display: flex;
   align-items: center;
@@ -142,7 +158,7 @@ const closeStory = () => {
 .live-dot {
   width: 8px;
   height: 8px;
-  background-color: #f20b83;
+  background-color: var(--pink);
   border-radius: 50%;
   animation: pulse-ring 1.5s infinite;
 }
@@ -166,14 +182,14 @@ const closeStory = () => {
   overflow-x: auto;
   padding: 6px 4px 14px;
   scrollbar-width: thin;
-  scrollbar-color: #f20b83 transparent;
+  scrollbar-color: var(--pink) transparent;
 }
 
 .stories-scroll-track::-webkit-scrollbar {
   height: 6px;
 }
 .stories-scroll-track::-webkit-scrollbar-thumb {
-  background: #f20b83;
+  background: var(--pink);
   border-radius: 10px;
 }
 
@@ -184,12 +200,21 @@ const closeStory = () => {
   width: 90px;
   flex: 0 0 90px;
   cursor: pointer;
-  transition: transform 0.25s ease;
+  transition: transform .35s var(--ease-spring);
   user-select: none;
+  background: none;
+  border: 0;
+  padding: 4px 0 0;
+  font: inherit;
+  color: inherit;
 }
 
 .story-bubble-wrap:hover {
-  transform: translateY(-4px) scale(1.04);
+  transform: translateY(-4px);
+}
+
+.story-bubble-wrap:hover .story-avatar img {
+  transform: scale(1.08);
 }
 
 .story-ring {
@@ -197,23 +222,28 @@ const closeStory = () => {
   height: 76px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  background: linear-gradient(45deg, var(--yellow) 0%, var(--pink) 60%, #9b1fd1 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(220, 39, 67, 0.25);
+  box-shadow: 0 6px 16px rgba(224, 6, 122, 0.2);
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
 
-.story-ring.is-trending {
-  background: linear-gradient(135deg, #ff0055, #ff5500, #ffcc00, #ff007f);
-  animation: rotate-gradient 3s linear infinite;
-  box-shadow: 0 0 16px rgba(242, 11, 131, 0.4);
+/* Trending: the gradient border spins (only the ring, never the photo) */
+.story-ring.is-trending::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  background: conic-gradient(var(--yellow), var(--pink), #9b1fd1, var(--pink), var(--yellow));
+  animation: ring-spin 3s linear infinite;
 }
 
-@keyframes rotate-gradient {
-  0% { filter: hue-rotate(0deg); }
-  100% { filter: hue-rotate(360deg); }
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
 }
 
 .story-avatar {
@@ -230,6 +260,7 @@ const closeStory = () => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform .5s var(--ease-out);
 }
 
 .type-badge {
@@ -237,17 +268,21 @@ const closeStory = () => {
   bottom: 0;
   left: 0;
   right: 0;
-  text-align: center;
-  font-size: 9px;
-  font-weight: 900;
+  display: flex;
+  justify-content: center;
+  font-size: 10px;
   color: white;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 1px 0;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 2px 0 3px;
   backdrop-filter: blur(2px);
 }
 
+.type-badge.video svg {
+  fill: currentColor;
+}
+
 .type-badge.pdf {
-  background: #f20b83;
+  background: var(--pink);
 }
 
 .story-label-box {
@@ -260,11 +295,14 @@ const closeStory = () => {
 }
 
 .trending-pill {
-  font-size: 9px;
-  font-weight: 900;
-  background: #ffdf24;
-  color: #17151b;
-  padding: 1px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 1px 7px;
   border-radius: 12px;
   white-space: nowrap;
 }
@@ -291,8 +329,24 @@ const closeStory = () => {
   align-items: center;
   justify-content: center;
   background: #fff;
-  color: #f20b83;
+  color: var(--pink);
   font-size: 26px;
-  font-weight: 900;
+}
+
+.ask-bubble:hover .ask-avatar {
+  background: var(--pink);
+  color: #fff;
+}
+
+.ask-avatar {
+  transition: background-color .25s, color .25s;
+}
+
+@media (max-width: 600px) {
+  .stories-title-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
 }
 </style>

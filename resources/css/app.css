@@ -9,9 +9,16 @@
 
 @theme inline {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Nunito', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+
+    /* English Mama brand colours (also used as Tailwind utilities: text-ink, bg-brand…) */
+    --color-ink: #17151b;
+    --color-brand: #e0067a;
+    --color-brand-dark: #b80064;
+    --color-brand-soft: #fff0f7;
+    --color-sun: #ffd21f;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

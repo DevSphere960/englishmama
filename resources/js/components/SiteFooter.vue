@@ -1,6 +1,11 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import {
+  PhEnvelopeSimple as Mail,
+} from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
+import { categoryIcon, categoryLinks } from '../lib/ui';
+import BrandIcon from './BrandIcon.vue';
 
 const { t, locale, toggleLocale } = useTranslations();
 
@@ -12,113 +17,108 @@ const navLinks = [
   { labelKey: 'nav.contact', href: '/contact' },
 ];
 
-const categoryLinks = [
-  { name: 'Conversational', slug: 'conversational', icon: '💬' },
-  { name: 'Business English', slug: 'business', icon: '💼' },
-  { name: 'Grammar & Friends', slug: 'grammar', icon: '✍️' },
-  { name: 'Listening Hub', slug: 'listening', icon: '🎧' },
-  { name: 'Travel & Roleplays', slug: 'roleplays', icon: '🎭' },
-];
+// "#home" only existed on the home page: scroll to top on every page instead
+const backToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+const year = new Date().getFullYear();
 </script>
 
 <template>
   <footer id="contact" class="site-footer">
     <div class="footer-main section-wrap">
-      <!-- Footer Brand Column -->
       <div class="footer-brand">
-        <Link class="brand brand-light" href="/" aria-label="English Mama Home">
+        <Link prefetch class="brand brand-light" href="/" aria-label="English Mama Home">
           <span class="brand-sub-light">English</span>
           <strong class="brand-main-light">Mama<span class="brand-dot">.</span></strong>
         </Link>
         <p class="footer-tagline">{{ t('footer.tagline') }}</p>
         <p class="footer-desc">
-          London, United Kingdom · Coaching Polish speakers & expats online across Poland, UK and Europe.
+          {{ locale === 'pl'
+            ? 'Londyn, Wielka Brytania · Coaching online dla Polaków w Polsce, UK i całej Europie.'
+            : 'London, United Kingdom · Coaching Polish speakers & expats online across Poland, the UK and Europe.' }}
         </p>
 
         <div class="footer-social-strip">
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noreferrer"
-            class="social-badge"
-          >
-            📷 @englishmama.uk
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-badge" aria-label="Instagram">
+            <BrandIcon name="instagram" />
           </a>
-          <a
-            href="https://tiktok.com"
-            target="_blank"
-            rel="noreferrer"
-            class="social-badge"
-          >
-            🎵 TikTok
+          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-badge" aria-label="TikTok">
+            <BrandIcon name="tiktok" />
+          </a>
+          <a href="https://wa.me/447700900077?text=Hi%20English%20Mama!" target="_blank" rel="noopener noreferrer" class="social-badge" aria-label="WhatsApp">
+            <BrandIcon name="whatsapp" />
+          </a>
+          <a href="mailto:hello@englishmama.co.uk" class="social-badge" aria-label="Email">
+            <Mail />
           </a>
         </div>
       </div>
 
-      <!-- Quick Navigation Column -->
-      <div class="footer-col footer-links-col">
-        <h3>Explore Pages</h3>
+      <nav class="footer-col footer-links-col" aria-label="Footer">
+        <h3>{{ locale === 'pl' ? 'Strony' : 'Explore' }}</h3>
         <div class="footer-links-list">
-          <Link v-for="link in navLinks" :key="link.href" :href="link.href" class="footer-link">
+          <Link prefetch v-for="link in navLinks" :key="link.href" :href="link.href" class="footer-link">
             {{ t(link.labelKey) }}
           </Link>
-          <Link href="/dashboard" class="footer-link">
-            Coach Dashboard
+          <Link prefetch href="/dashboard" class="footer-link">
+            {{ locale === 'pl' ? 'Panel trenera' : 'Coach dashboard' }}
           </Link>
         </div>
-      </div>
+      </nav>
 
-      <!-- Categories Links Column -->
       <div class="footer-col footer-cats-col">
-        <h3>Categories</h3>
+        <h3>{{ locale === 'pl' ? 'Kategorie' : 'Categories' }}</h3>
         <div class="footer-links-list">
-          <Link
+          <Link prefetch
             v-for="cat in categoryLinks"
             :key="cat.slug"
             :href="`/category/${cat.slug}`"
             class="footer-link"
           >
-            <span class="mr-1">{{ cat.icon }}</span> {{ cat.name }}
+            {{ locale === 'pl' ? cat.name_pl : cat.name }}
           </Link>
         </div>
       </div>
 
-      <!-- Contact & Chat Column -->
       <div class="footer-col footer-contact-col">
-        <h3>Direct Contact</h3>
+        <h3>{{ locale === 'pl' ? 'Kontakt' : 'Get in touch' }}</h3>
         <div class="footer-contact-list">
           <a href="mailto:hello@englishmama.co.uk" class="contact-link">
-            ✉️ hello@englishmama.co.uk
+            hello@englishmama.co.uk
           </a>
           <a href="tel:+447700900077" class="contact-link">
-            🇬🇧 +44 7700 900077 (UK)
+            +44 7700 900077 (UK)
           </a>
           <a
             href="https://wa.me/447700900077?text=Hi%20English%20Mama!"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             class="whatsapp-pill"
           >
-            💬 WhatsApp Quick Chat ↗
+            {{ t('footer.whatsapp_cta') }}
           </a>
-          <Link href="/booking" class="trial-pill">
-            🗓️ Book Free 20-min Trial →
+          <Link prefetch href="/booking" class="trial-pill">
+            {{ locale === 'pl' ? 'Darmowa lekcja 20 min' : 'Book free 20-min trial' }}
           </Link>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Strip -->
     <div class="footer-bottom section-wrap">
       <div class="footer-bottom-inner">
         <span class="copyright-text">
-          © {{ new Date().getFullYear() }} English Mama Coaching. {{ t('footer.rights') }}
+          © {{ year }} English Mama Coaching. {{ t('footer.rights') }}
+          <span class="credit">
+            {{ t('footer.credit') }}
+            <a href="https://facilesol.co.uk" target="_blank" rel="noopener">Facilesol Group Ltd</a>
+          </span>
         </span>
         <div class="footer-bottom-actions">
           <button class="footer-lang-btn" type="button" @click="toggleLocale">
-            {{ locale === 'en' ? '🇬🇧 English (Switch to 🇵🇱 Polski)' : '🇵🇱 Polski (Przełącz na 🇬🇧 English)' }}
+            {{ locale === 'en' ? 'English · Przełącz na polski' : 'Polski · Switch to English' }}
           </button>
-          <a href="#home" class="back-top-link">Back to top ↑</a>
+          <button type="button" class="back-top-link" @click="backToTop">
+            {{ locale === 'pl' ? 'Do góry' : 'Back to top' }}
+          </button>
         </div>
       </div>
     </div>
@@ -127,7 +127,7 @@ const categoryLinks = [
 
 <style scoped>
 .site-footer {
-  background: #17151b;
+  background: var(--ink);
   color: #f1ecf2;
   padding: 55px 0 24px;
   position: relative;
@@ -141,7 +141,7 @@ const categoryLinks = [
   left: 0;
   right: 0;
   height: 50px;
-  background: linear-gradient(175deg, transparent 48%, #17151b 50%);
+  background: linear-gradient(175deg, transparent 48%, var(--ink) 50%);
 }
 
 .footer-main {
@@ -169,18 +169,18 @@ const categoryLinks = [
 .brand-main-light {
   font-size: 28px;
   line-height: 0.9;
-  font-weight: 1000;
-  color: #f20b83;
+  font-weight: 900;
+  color: var(--pink);
   margin-left: 10px;
 }
 
 .brand-dot {
-  color: #ffdf24;
+  color: var(--yellow);
 }
 
 .footer-tagline {
   font-family: 'Patrick Hand', cursive;
-  color: #ffdf24;
+  color: var(--yellow);
   font-size: 20px;
   margin: 10px 0 6px;
 }
@@ -211,8 +211,8 @@ const categoryLinks = [
 }
 
 .social-badge:hover {
-  background: #f20b83;
-  border-color: #f20b83;
+  background: var(--pink);
+  border-color: var(--pink);
   transform: translateY(-2px);
 }
 
@@ -241,7 +241,7 @@ const categoryLinks = [
 }
 
 .footer-link:hover {
-  color: #f20b83;
+  color: var(--pink);
 }
 
 .contact-link {
@@ -252,7 +252,7 @@ const categoryLinks = [
 }
 
 .contact-link:hover {
-  color: #ffdf24;
+  color: var(--yellow);
 }
 
 .whatsapp-pill {
@@ -282,8 +282,8 @@ const categoryLinks = [
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(242, 11, 131, 0.14);
-  border: 1px solid rgba(242, 11, 131, 0.35);
+  background: rgba(224, 6, 122, 0.14);
+  border: 1px solid rgba(224, 6, 122, 0.35);
   color: #ff70ba;
   padding: 8px 14px;
   border-radius: 20px;
@@ -295,7 +295,7 @@ const categoryLinks = [
 }
 
 .trial-pill:hover {
-  background: #f20b83;
+  background: var(--pink);
   color: white;
   transform: translateY(-2px);
 }
@@ -316,7 +316,35 @@ const categoryLinks = [
 
 .copyright-text {
   color: #99939f;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.credit {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid #3a3440;
+}
+
+.credit a {
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(var(--pink), var(--pink)) 0 100% / 0 1.5px no-repeat;
+  transition: background-size .35s var(--ease-out), color .2s;
+}
+
+.credit a:hover {
+  color: var(--yellow);
+  background-size: 100% 1.5px;
+}
+
+@media (max-width: 640px) {
+  .credit {
+    display: block;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+  }
 }
 
 .footer-bottom-actions {
@@ -328,7 +356,7 @@ const categoryLinks = [
 .footer-lang-btn {
   background: none;
   border: 0;
-  color: #ffdf24;
+  color: var(--yellow);
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
@@ -341,7 +369,7 @@ const categoryLinks = [
 }
 
 .back-top-link {
-  color: #ffdf24;
+  color: var(--yellow);
   font-size: 11px;
   font-weight: 800;
   text-decoration: none;
@@ -394,5 +422,71 @@ const categoryLinks = [
     flex-wrap: wrap;
     gap: 12px;
   }
+}
+
+/* icon alignment & effects (redesign) */
+.social-badge {
+  width: 38px;
+  height: 38px;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center;
+  font-size: 16px !important;
+  border-radius: 12px !important;
+  transition: transform .3s var(--ease-spring), background-color .2s, border-color .2s;
+}
+
+.social-badge:hover {
+  transform: translateY(-3px);
+}
+
+.footer-link,
+.contact-link,
+.whatsapp-pill,
+.trial-pill,
+.footer-lang-btn,
+.back-top-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-link {
+  transition: color .2s, transform .25s var(--ease-out);
+}
+
+.footer-link:hover {
+  transform: translateX(3px);
+}
+
+.footer-link svg,
+.contact-link svg {
+  opacity: .7;
+}
+
+.whatsapp-pill {
+  color: #6ee7a0 !important;
+}
+
+.whatsapp-pill:hover {
+  background: var(--whatsapp) !important;
+  color: #fff !important;
+}
+
+.back-top-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+}
+
+.back-top-link svg {
+  transition: transform .25s var(--ease-out);
+}
+
+.back-top-link:hover svg {
+  transform: translateY(-3px);
 }
 </style>

@@ -1,17 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Patrick+Hand&display=swap');
+/* =============================================================
+   English Mama — public site design system
+   Fonts (Nunito, Playfair Display, Patrick Hand) are self-hosted by
+   the Vite fonts plugin (see vite.config.ts) — no render-blocking @import.
+============================================================= */
 
 :root {
-  --pink: #f20b83;
-  --pink-dark: #d90070;
-  --pink-soft: #fff0f8;
-  --yellow: #ffdf24;
-  --yellow-soft: #fff8c9;
+  /* Brand — one pink, one yellow, one ink. #e0067a passes WCAG AA with white text. */
+  --pink: #e0067a;
+  --pink-dark: #b80064;
+  --pink-soft: #fff0f7;
+  --pink-line: #fbd3e6;
+  --yellow: #ffd21f;
+  --yellow-dark: #e6b800;
+  --yellow-soft: #fff7cc;
   --ink: #17151b;
-  --muted: #6d6874;
-  --line: #f0e5ed;
+  --ink-2: #3a3440;
+  --muted: #615b68;
+  --line: #efe6ec;
+  --surface: #fbf8fa;
   --white: #fff;
-  --shadow: 0 14px 38px rgba(45, 20, 39, .08);
+  --success: #0f7d42;
+  --whatsapp: #0f7d42;
+
+  /* Depth */
+  --shadow-xs: 0 1px 2px rgba(23, 21, 27, .06);
+  --shadow-sm: 0 1px 2px rgba(23, 21, 27, .04), 0 4px 12px rgba(23, 21, 27, .05);
+  --shadow: 0 2px 4px rgba(23, 21, 27, .03), 0 12px 32px rgba(45, 20, 39, .08);
+  --shadow-lg: 0 4px 8px rgba(23, 21, 27, .04), 0 24px 56px rgba(45, 20, 39, .14);
+  --shadow-pink: 0 10px 26px rgba(224, 6, 122, .24);
+
   --radius: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
 *, *::before, *::after {
@@ -20,19 +42,17 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
-  overflow-x: hidden;
-  max-width: 100vw;
+  scroll-padding-top: 84px;
 }
 
 body {
   margin: 0;
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
   color: var(--ink);
   background: #fff;
-  overflow-x: hidden;
-  max-width: 100vw;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -40,14 +60,31 @@ a {
   text-decoration: none;
 }
 
-button, input, textarea {
+button, input, textarea, select {
   font: inherit;
+}
+
+::selection {
+  background: var(--pink);
+  color: #fff;
 }
 
 .english-coach-page {
   overflow-x: clip;
-  max-width: 100vw;
   width: 100%;
+}
+
+/* Keyboard focus: clear, on-brand, never on mouse click */
+.english-coach-page :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--pink);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* Phosphor icons (sized 1.2em by default via app.provide): sit on the text baseline */
+.english-coach-page svg[width="1.2em"] {
+  flex-shrink: 0;
+  vertical-align: -0.22em;
 }
 
 .section-wrap {
@@ -55,38 +92,79 @@ button, input, textarea {
   margin-inline: auto;
 }
 
-/* Base Buttons */
+/* -------------------------------------------------------------
+   Buttons
+-------------------------------------------------------------- */
 .button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   border: 0;
   border-radius: 999px;
   padding: 13px 22px;
-  font-weight: 900;
-  font-size: 13px;
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: .1px;
   cursor: pointer;
-  transition: transform .2s, box-shadow .2s, background .2s;
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .2s, color .2s, border-color .2s;
   text-decoration: none;
   white-space: nowrap;
 }
 
+/* Light sweep on hover */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .6s var(--ease-out);
+}
+
+.button:hover::after {
+  transform: translateX(120%);
+}
+
 .button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(242, 11, 131, .2);
+}
+
+.button:active {
+  transform: translateY(0) scale(.98);
+}
+
+.button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .button-primary {
   background: var(--pink);
   color: white;
-  box-shadow: 0 8px 18px rgba(242, 11, 131, .18);
+  box-shadow: 0 6px 16px rgba(224, 6, 122, .2);
+}
+
+.button-primary:hover {
+  background: var(--pink-dark);
+  box-shadow: var(--shadow-pink);
 }
 
 .button-outline {
-  border: 1.5px solid #ded6df;
+  border: 1.5px solid #ddd3dc;
   background: white;
   color: var(--ink);
+}
+
+.button-outline:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: var(--shadow-sm);
 }
 
 .button-dark {
@@ -94,144 +172,359 @@ button, input, textarea {
   color: white;
 }
 
+.button-dark:hover {
+  background: #000;
+  box-shadow: 0 12px 26px rgba(23, 21, 27, .28);
+}
+
 .button-small {
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .button-tiny {
   padding: 7px 12px;
-  font-size: 11px;
+  font-size: 11.5px;
+  gap: 5px;
 }
 
 .eyebrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--pink);
-  font-weight: 900;
+  font-weight: 800;
   font-size: 12px;
-  letter-spacing: .4px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
 }
 
-/* Benefit Strip */
-.benefit-strip {
+/* -------------------------------------------------------------
+   Motion: scroll reveal (driven by the v-reveal directive)
+-------------------------------------------------------------- */
+/* !important only while revealing: the directive removes these classes once the
+   entrance has finished, so each card's own hover transitions take over again. */
+.reveal {
+  opacity: 0 !important;
+  transform: translateY(22px) !important;
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out) !important;
+  transition-delay: var(--reveal-delay, 0ms) !important;
+}
+
+.reveal.is-visible {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Page enter: content eases in on every Inertia visit */
+.english-coach-page > main {
+  animation: page-enter .6s var(--ease-out) both;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Lazy images fade in once decoded (class added by initImageFadeIn) */
+.english-coach-page img[loading="lazy"] {
+  opacity: 0;
+  transition: opacity .6s var(--ease-out), transform .7s var(--ease-out);
+}
+
+.english-coach-page img[loading="lazy"].is-loaded {
+  opacity: 1;
+}
+
+/* Generic cursor-spotlight surface (pair with v-spotlight) */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* package cards have a badge above their top edge: keep it visible */
+.package-card.spotlight {
+  overflow: visible;
+}
+
+.package-card.spotlight::after {
+  border-radius: inherit;
+}
+
+/* Soft hover lift used by cards */
+.lift {
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .25s;
+}
+
+.lift:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Icon tile: neutral surface + hairline border + soft depth (no tinted backgrounds) */
+.icon-chip {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f3f5 100%);
+  border: 1px solid #ebe4e9;
+  box-shadow: 0 1px 0 #fff inset, 0 1px 2px rgba(23, 21, 27, .06), 0 6px 14px -6px rgba(23, 21, 27, .14);
+  color: var(--ink);
+  font-size: 19px;
+  flex-shrink: 0;
+  transition: transform .4s var(--ease-spring), background .3s, color .3s, border-color .3s, box-shadow .3s;
+}
+
+.icon-chip svg {
+  color: var(--pink);
+}
+
+.icon-chip.is-dark {
+  background: linear-gradient(180deg, #2a2630 0%, var(--ink) 100%);
+  border-color: #000;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 8px 18px -8px rgba(23, 21, 27, .6);
+}
+
+.icon-chip.is-dark svg {
+  color: var(--yellow);
+}
+
+/* shared hover state for any card containing an icon tile */
+:is(.benefit-card, .package-card, .reason-card, .cred-item, .contact-card, .lift):hover .icon-chip {
+  transform: translateY(-2px) rotate(-6deg);
+  background: linear-gradient(180deg, #2a2630 0%, var(--ink) 100%);
+  border-color: #000;
+}
+
+:is(.benefit-card, .package-card, .reason-card, .cred-item, .contact-card, .lift):hover .icon-chip svg {
+  color: var(--yellow);
+}
+
+/* -------------------------------------------------------------
+   Benefits ("Why English Mama") — individual cards, no dividers
+-------------------------------------------------------------- */
+.benefits-section {
+  padding: 72px 0 80px;
+}
+
+.benefits-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.benefits-head h2 {
+  margin: 10px 0 0;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 900;
+  letter-spacing: -1.2px;
+  line-height: 1.1;
+}
+
+.benefits-head p {
+  margin: 0;
+  max-width: 400px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.benefit-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background: var(--pink-soft);
-  border-radius: 24px;
-  padding: 22px 12px;
-  margin-top: 15px;
-  margin-bottom: 70px;
+  gap: 16px;
 }
 
-.benefit-item {
+.benefit-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 5px 13px;
-  border-right: 1px solid #f3b9d7;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xs);
+  transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out), border-color .3s;
 }
 
-.benefit-item:last-child {
-  border: 0;
+/* gradient hairline that draws in on hover */
+.benefit-card::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--pink), var(--yellow));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s var(--ease-out);
 }
 
-.benefit-icon {
-  font-size: 27px;
+/* soft spotlight following the cursor (v-spotlight) */
+.benefit-card::after,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(224, 6, 122, .07), transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
 }
 
-.benefit-item h3 {
-  font-size: 13px;
-  margin: 0 0 3px;
+.benefit-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
 }
 
-.benefit-item p {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.35;
+.benefit-card:hover::before {
+  transform: scaleX(1);
+}
+
+.benefit-card:hover::after,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+.benefit-num {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #cfc6cc;
+  font-variant-numeric: tabular-nums;
+}
+
+.benefit-card h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.2px;
+}
+
+.benefit-card p {
   margin: 0;
-  max-width: 140px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
 }
 
-/* Learning Section */
+/* -------------------------------------------------------------
+   Learning Hub
+-------------------------------------------------------------- */
 .learning-section {
   display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 45px;
+  grid-template-columns: 280px 1fr;
+  gap: 48px;
   align-items: center;
-  padding-bottom: 90px;
+  padding-bottom: 96px;
+}
+
+/* grid items must be allowed to shrink, or the scrollable tab bar widens the page */
+.learning-intro,
+.learning-content {
+  min-width: 0;
 }
 
 .learning-intro h2 {
   font-size: 38px;
-  line-height: 1.05;
-  letter-spacing: -1.5px;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -1.2px;
   margin: 12px 0;
+}
+
+.learning-intro h2 span {
+  color: var(--pink);
 }
 
 .learning-intro p {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.65;
 }
 
 .learning-doodle {
-  margin-top: 35px;
+  margin-top: 32px;
   background: var(--yellow);
-  width: 160px;
-  height: 110px;
+  width: 170px;
+  height: 112px;
   border-radius: 60% 40% 55% 45%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: 40px;
+  gap: 10px;
+  font-size: 30px;
   transform: rotate(-7deg);
+  animation: doodle-wobble 6s ease-in-out infinite alternate;
+}
+
+@keyframes doodle-wobble {
+  to { transform: rotate(-3deg) translateY(-6px); border-radius: 45% 55% 40% 60%; }
 }
 
 .learning-doodle span {
   font-family: 'Patrick Hand', cursive;
-  font-size: 17px;
-  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.1;
 }
 
 .learning-tabs {
   display: flex;
-  gap: 8px;
-  background: #fff8fc;
-  padding: 7px;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 6px;
   border-radius: 50px;
   margin-bottom: 18px;
-  box-shadow: 0 5px 20px rgba(40, 20, 35, .05);
 }
 
 .learning-tabs button {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   border: 0;
   background: transparent;
+  color: var(--ink-2);
   border-radius: 40px;
-  padding: 12px 9px;
-  font-weight: 900;
-  font-size: 12px;
+  padding: 11px 9px;
+  font-weight: 800;
+  font-size: 12.5px;
   cursor: pointer;
-  transition: .2s;
+  transition: background-color .25s var(--ease-out), color .2s, box-shadow .25s;
 }
 
-.learning-tabs button span {
-  margin-right: 6px;
+.learning-tabs button:hover {
+  color: var(--pink);
 }
 
 .learning-tabs button.active {
   background: var(--pink);
   color: white;
-  box-shadow: 0 7px 16px rgba(242, 11, 131, .2);
+  box-shadow: 0 6px 16px rgba(224, 6, 122, .22);
 }
 
 .material-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
 
 .material-card {
@@ -239,146 +532,183 @@ button, input, textarea {
   border-radius: 18px;
   padding: 16px;
   background: white;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   display: grid;
-  grid-template-columns: 42px 1fr;
-  gap: 10px;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
   align-items: center;
-  transition: transform .2s;
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .25s;
+  animation: card-in .45s var(--ease-out) both;
 }
 
 .material-card:hover {
   transform: translateY(-4px);
+  box-shadow: var(--shadow);
+  border-color: var(--pink-line);
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
 }
 
 .pdf-icon {
-  width: 40px;
-  height: 46px;
+  width: 44px;
+  height: 48px;
   background: var(--pink-soft);
-  border-radius: 10px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   color: var(--pink);
-  font-size: 10px;
-  font-weight: 1000;
+  font-size: 20px;
 }
 
 .material-info h3 {
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.3;
   margin: 0;
 }
 
 .material-info p {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
   margin: 4px 0 0;
+}
+
+.material-info {
+  min-width: 0;
 }
 
 .material-bottom {
   grid-column: 1/-1;
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 5px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
 .material-bottom strong {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 900;
 }
 
-/* Services & Packages */
+/* -------------------------------------------------------------
+   Section titles & Services
+-------------------------------------------------------------- */
 .services-section {
-  padding: 30px 0 85px;
+  padding: 30px 0 90px;
 }
 
 .section-title {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
 .section-title.is-centered {
   text-align: center;
 }
 
+.section-title.is-centered p {
+  margin-inline: auto;
+}
+
 .section-title h2 {
-  font-size: 36px;
-  letter-spacing: -1.5px;
-  margin: 8px 0;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 900;
+  letter-spacing: -1.2px;
+  line-height: 1.12;
+  margin: 10px 0 10px;
 }
 
 .section-title p {
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--muted);
   margin: 0;
+  max-width: 620px;
 }
 
 .package-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 288px));
+  justify-content: center;
+  gap: 18px;
 }
 
 .package-card {
   position: relative;
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: 24px 18px 20px;
+  padding: 26px 20px 20px;
   background: white;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  transition: transform .25s;
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .25s;
 }
 
 .package-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--pink-line);
+}
+
+.package-card:hover .icon-chip {
+  transform: rotate(-8deg) scale(1.06);
 }
 
 .package-card.featured {
-  background: #fff8fc;
-  border: 2px solid #ffb1d7;
+  background: linear-gradient(180deg, #fff6fb 0%, #fff 60%);
+  border: 1.5px solid var(--pink);
+  box-shadow: var(--shadow);
 }
 
 .popular-label {
   position: absolute;
   top: -12px;
   left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--pink);
   color: white;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 30px;
-  font-size: 9px;
-  font-weight: 1000;
-  letter-spacing: .5px;
-}
-
-.package-icon {
-  font-size: 28px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .6px;
+  box-shadow: 0 6px 14px rgba(224, 6, 122, .3);
 }
 
 .package-card h3 {
   font-size: 17px;
-  margin: 10px 0 4px;
+  font-weight: 900;
+  margin: 14px 0 6px;
+  line-height: 1.25;
 }
 
 .package-card>p {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0;
 }
 
 .package-price {
-  font-size: 28px;
-  font-weight: 1000;
-  margin: 14px 0 8px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -.5px;
+  margin: 16px 0 8px;
 }
 
 .package-price small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   font-weight: 700;
+  letter-spacing: 0;
 }
 
 .package-card ul {
@@ -386,62 +716,97 @@ button, input, textarea {
   list-style: none;
   margin: 8px 0 18px;
   flex: 1;
+  width: 100%;
 }
 
 .package-card li {
-  font-size: 11px;
-  margin: 8px 0;
-  color: #57515b;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 9px 0;
+  color: var(--ink-2);
 }
 
-.package-card li::first-letter {
-  color: var(--pink);
+.package-card li svg {
+  color: var(--success);
+  margin-top: 1px;
 }
 
 .package-card .button {
   width: 100%;
-  font-size: 11px;
-  padding: 11px;
+  font-size: 12px;
+  padding: 12px;
 }
 
-/* Booking Banner */
+/* -------------------------------------------------------------
+   Booking Banner
+-------------------------------------------------------------- */
 .booking-banner {
-  margin-bottom: 70px;
+  margin-bottom: 80px;
   background: var(--yellow);
   border-radius: 28px;
-  padding: 24px 32px;
+  padding: 28px 36px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 18px 44px rgba(230, 184, 0, .25);
 }
 
-.booking-banner:after {
+.booking-banner::before,
+.booking-banner::after {
   content: "";
   position: absolute;
-  width: 240px;
-  height: 240px;
-  border: 2px dashed rgba(0, 0, 0, .12);
   border-radius: 50%;
+  pointer-events: none;
+}
+
+.booking-banner::after {
+  width: 260px;
+  height: 260px;
+  border: 2px dashed rgba(23, 21, 27, .14);
   right: 18%;
-  top: -130px;
+  top: -140px;
+  animation: slow-spin 40s linear infinite;
+}
+
+.booking-banner::before {
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 70%);
+  left: -60px;
+  bottom: -110px;
+}
+
+@keyframes slow-spin {
+  to { transform: rotate(360deg); }
 }
 
 .booking-illustration {
-  font-size: 60px;
-  transform: rotate(-9deg);
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--yellow);
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  transform: rotate(-8deg);
   position: relative;
   z-index: 1;
   flex-shrink: 0;
+  box-shadow: 0 12px 24px rgba(23, 21, 27, .25);
 }
 
-.booking-illustration span {
-  font-size: 20px;
-  color: var(--pink);
+.booking-illustration .spark {
   position: absolute;
-  right: -8px;
-  top: 0;
+  right: -10px;
+  top: -10px;
+  font-size: 18px;
+  color: var(--pink);
 }
 
 .booking-copy {
@@ -451,19 +816,22 @@ button, input, textarea {
 }
 
 .booking-copy .eyebrow {
-  color: #6e5700;
+  color: #5c4700;
 }
 
 .booking-copy h2 {
-  font-size: 24px;
-  margin: 4px 0;
+  font-size: 26px;
+  letter-spacing: -.5px;
+  margin: 6px 0;
   font-weight: 900;
 }
 
 .booking-copy p {
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.55;
   margin: 0;
   color: #3b3200;
+  max-width: 560px;
 }
 
 .booking-banner .button {
@@ -475,26 +843,25 @@ button, input, textarea {
 .meeting-tools {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   font-size: 12px;
-  font-weight: 1000;
+  font-weight: 800;
   position: relative;
   z-index: 1;
   flex-shrink: 0;
 }
 
-.meeting-tools span:first-child {
-  color: #1769dc;
-}
-
-.meeting-tools span:nth-child(2) {
-  color: #178b58;
+.meeting-tools span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
 }
 
 .meeting-tools small {
-  font-size: 9px;
-  font-weight: 600;
-  color: #6d5d1d;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5c4d10;
 }
 
 /* -------------------------------------------------------------
@@ -504,44 +871,36 @@ button, input, textarea {
   .package-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .benefit-strip {
+  .benefit-grid {
     grid-template-columns: repeat(3, 1fr);
-    row-gap: 15px;
-  }
-  .benefit-item:nth-child(3) {
-    border: 0;
   }
 }
 
 @media (max-width: 768px) {
   .section-wrap {
     width: calc(100% - 24px);
-    padding-inline: 0;
   }
 
-  /* Benefits */
-  .benefit-strip {
+  .benefits-section {
+    padding: 48px 0 56px;
+  }
+  .benefits-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .benefit-grid {
     grid-template-columns: 1fr 1fr;
-    margin-bottom: 45px;
-    padding: 16px 10px;
+    gap: 12px;
   }
-  .benefit-item {
-    justify-content: flex-start;
-    border-right: 0;
-    padding: 8px 6px;
-  }
-  .benefit-item:nth-child(odd) {
-    border-right: 1px solid #f3b9d7;
-  }
-  .benefit-item:last-child {
-    grid-column: 1 / -1;
+  .benefit-card {
+    padding: 20px 16px;
   }
 
-  /* Learning Section */
   .learning-section {
     grid-template-columns: 1fr;
     gap: 20px;
-    padding-bottom: 50px;
+    padding-bottom: 56px;
   }
   .learning-doodle {
     display: none;
@@ -555,42 +914,38 @@ button, input, textarea {
     display: none;
   }
   .learning-tabs button {
-    min-width: 105px;
-    font-size: 11px;
-    padding: 9px 6px;
+    min-width: 112px;
+    font-size: 12px;
+    padding: 10px 8px;
   }
   .material-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Packages */
   .services-section {
-    padding-bottom: 50px;
-  }
-  .section-title h2 {
-    font-size: 26px;
+    padding-bottom: 56px;
   }
   .package-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Booking Banner */
   .booking-banner {
-    padding: 20px 16px;
+    padding: 24px 18px;
     flex-direction: column;
     text-align: center;
     gap: 14px;
-    margin-bottom: 45px;
+    margin-bottom: 48px;
   }
-  .booking-illustration {
-    font-size: 44px;
+  .booking-copy p {
+    margin-inline: auto;
   }
   .booking-banner .button {
     width: 100%;
   }
   .meeting-tools {
     flex-direction: row;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 12px;
     justify-content: center;
   }
 }
@@ -599,20 +954,22 @@ button, input, textarea {
   .section-wrap {
     width: calc(100% - 20px);
   }
-  .benefit-strip {
+  .benefit-grid {
     grid-template-columns: 1fr;
-  }
-  .benefit-item:nth-child(odd) {
-    border-right: 0;
-    border-bottom: 1px solid #f3b9d7;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
-    scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

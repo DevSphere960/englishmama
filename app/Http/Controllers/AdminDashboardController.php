@@ -21,6 +21,11 @@ class AdminDashboardController extends Controller
     {
         $user = auth()->user();
 
+        // Students get their own dashboard; only coach/admin accounts see the management panel
+        if (! $user->isAdmin()) {
+            return app(StudentDashboardController::class)->index(request());
+        }
+
         $stats = [
             'totalBookings' => Booking::count(),
             'pendingBookings' => Booking::where('status', 'pending')->count(),

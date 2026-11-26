@@ -1,6 +1,14 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import {
+  PhChatsCircle as MessageCircle,
+  PhBriefcase as Briefcase,
+  PhHeadphones as Headphones,
+  PhPencilLine as PenLine,
+  PhEnvelopeSimple as Mail,
+} from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
+import BrandIcon from './BrandIcon.vue';
 
 defineProps({
   content: {
@@ -36,28 +44,28 @@ const skillBars = [
 
 const featureTiles = [
   {
-    icon: '💬',
+    icon: MessageCircle,
     title_pl: 'Konwersacje 1:1',
     title_en: '1-on-1 Speaking',
     desc_pl: 'Indywidualne sesje online skupione na swobodnym mówieniu bez lęku przed oceną.',
     desc_en: 'Personalized 1-on-1 sessions focused on natural speaking without fear of mistakes.',
   },
   {
-    icon: '💼',
+    icon: Briefcase,
     title_pl: 'Business English',
     title_en: 'Business English',
     desc_pl: 'Prowadzenie spotkań, prezentacji zarządowych i negocjacji w międzynarodowym zespole.',
     desc_en: 'Meetings, executive presentations, and negotiations in international environments.',
   },
   {
-    icon: '🎧',
+    icon: Headphones,
     title_pl: 'Akcent i Slang',
     title_en: 'Accent & UK Slang',
     desc_pl: 'Opanuj brytyjski rytm, redukcję dźwięków i autentyczne zwroty z ulic Londynu.',
     desc_en: 'Master British rhythm, glottal stops, and everyday authentic UK slang.',
   },
   {
-    icon: '✍️',
+    icon: PenLine,
     title_pl: 'Gramatyka w Życiu',
     title_en: 'Grammar in Action',
     desc_pl: 'Koniec z wkuwaniem tabel. Opanuj Present Perfect i False Friends intuicyjnie.',
@@ -75,7 +83,7 @@ const featureTiles = [
       ========================================================== -->
       <section class="creative-hero-strip">
         <!-- Left: Yellow Organic Blob with Cutout Coach & "Hi There!" Badge -->
-        <div class="blob-stage">
+        <div v-reveal class="blob-stage">
           <!-- Background Organic Decorative Black Contour Blob -->
           <div class="contour-deco-blob" aria-hidden="true">
             <svg viewBox="0 0 200 200" fill="none" class="contour-svg">
@@ -107,7 +115,7 @@ const featureTiles = [
           <!-- Handwritten Playful "Hi There!" Callout -->
           <div class="hi-there-callout">
             <span class="hi-text">Hi There!</span>
-            <span class="hi-sub">I'm Mama Asia ✌️</span>
+            <span class="hi-sub">I'm Mama Asia</span>
             <svg class="curved-arrow" viewBox="0 0 40 20" fill="none">
               <path d="M5,5 Q20,18 35,10" stroke="#17151b" stroke-width="2.5" stroke-linecap="round" />
               <path d="M30,5 L36,10 L30,14" stroke="#17151b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -116,7 +124,7 @@ const featureTiles = [
         </div>
 
         <!-- Right: Text Description, Social Badges & Direct CTAs -->
-        <div class="creative-copy-stage">
+        <div v-reveal="120" class="creative-copy-stage">
           <div class="creative-eyebrow-pill">
             <span class="sparkle-dot"></span>
             <span>{{ locale === 'pl' ? 'Indywidualny Coaching Językowy' : 'Personalized English Coaching' }}</span>
@@ -142,40 +150,40 @@ const featureTiles = [
               <a
                 href="https://instagram.com"
                 target="_blank"
-                rel="noreferrer"
-                class="social-tile insta-tile"
+                rel="noopener noreferrer"
+                class="social-tile"
                 aria-label="Instagram @englishmama.uk"
                 title="Instagram"
               >
-                <span>📷</span>
+                <BrandIcon name="instagram" />
               </a>
               <a
                 href="https://tiktok.com"
                 target="_blank"
-                rel="noreferrer"
-                class="social-tile tiktok-tile"
+                rel="noopener noreferrer"
+                class="social-tile"
                 aria-label="TikTok @englishmama"
                 title="TikTok"
               >
-                <span>🎵</span>
+                <BrandIcon name="tiktok" />
               </a>
               <a
                 href="https://wa.me/447700900077?text=Hi%20English%20Mama!"
                 target="_blank"
-                rel="noreferrer"
-                class="social-tile wa-tile"
+                rel="noopener noreferrer"
+                class="social-tile"
                 aria-label="WhatsApp Quick Chat"
                 title="WhatsApp"
               >
-                <span>💬</span>
+                <BrandIcon name="whatsapp" />
               </a>
               <a
                 href="mailto:hello@englishmama.co.uk"
-                class="social-tile mail-tile"
-                aria-label="Email Hello"
+                class="social-tile"
+                aria-label="Email hello@englishmama.co.uk"
                 title="Email"
               >
-                <span>✉️</span>
+                <Mail />
               </a>
             </div>
           </div>
@@ -183,15 +191,15 @@ const featureTiles = [
           <!-- Action Buttons -->
           <div class="creative-actions">
             <Link href="/booking" class="btn-creative btn-yellow-glow">
-              🗓️ {{ locale === 'pl' ? 'Umów bezpłatną konsultację (20 min)' : 'Book Free 20-min Trial' }}
+              {{ locale === 'pl' ? 'Umów bezpłatną konsultację (20 min)' : 'Book free 20-min trial' }}
             </Link>
             <a
               href="https://wa.me/447700900077?text=Hi%20Mama%20Asia!%20Chc%C4%99%20dowiedzie%C4%87%20si%C4%99%20wi%C4%99cej%20o%20lekcjach"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               class="btn-creative btn-white-outline"
             >
-              💬 {{ locale === 'pl' ? 'Napisz na WhatsApp' : 'WhatsApp Chat' }}
+              {{ locale === 'pl' ? 'Napisz na WhatsApp' : 'WhatsApp chat' }}
             </a>
           </div>
         </div>
@@ -203,9 +211,9 @@ const featureTiles = [
       ========================================================== -->
       <section class="skills-and-tiles-strip">
         <!-- Left Column: Skill Bars -->
-        <div class="skills-col">
+        <div v-reveal class="skills-col">
           <span class="sub-label">
-            {{ locale === 'pl' ? '🎯 Efekty Nauki' : '🎯 Proven Learning Outcomes' }}
+            {{ locale === 'pl' ? 'Efekty nauki' : 'Learning outcomes' }}
           </span>
           <h3 class="skills-title">
             {{ locale === 'pl' ? 'Co zyskasz na moich lekcjach?' : 'What My Coaching Includes' }}
@@ -216,7 +224,7 @@ const featureTiles = [
               : 'Practical, high-impact sessions designed to give you instant confidence in real-world professional and social scenarios.' }}
           </p>
 
-          <div class="skill-bars-list">
+          <div v-reveal class="skill-bars-list">
             <div v-for="(skill, idx) in skillBars" :key="idx" class="skill-bar-item">
               <div class="skill-meta">
                 <span class="skill-name">
@@ -225,7 +233,7 @@ const featureTiles = [
                 <span class="skill-percent">{{ skill.percent }}%</span>
               </div>
               <div class="skill-track">
-                <div class="skill-fill" :style="{ width: `${skill.percent}%` }"></div>
+                <div class="skill-fill" :style="{ '--w': `${skill.percent}%`, transitionDelay: `${idx * 120}ms` }"></div>
               </div>
             </div>
           </div>
@@ -237,10 +245,11 @@ const featureTiles = [
             <div
               v-for="(tile, idx) in featureTiles"
               :key="idx"
+              v-reveal="idx * 90"
               class="creative-feature-card"
             >
               <div class="card-icon-circle">
-                <span class="card-icon">{{ tile.icon }}</span>
+                <component :is="tile.icon" class="card-icon" />
               </div>
               <h4 class="card-title">
                 {{ locale === 'pl' ? tile.title_pl : tile.title_en }}
@@ -305,7 +314,7 @@ const featureTiles = [
   position: absolute;
   width: 340px;
   height: 340px;
-  background: #ffdb1a;
+  background: var(--yellow);
   border-radius: 46% 54% 65% 35% / 40% 45% 55% 60%;
   box-shadow: 0 16px 40px rgba(255, 219, 26, 0.35);
   z-index: 2;
@@ -335,10 +344,13 @@ const featureTiles = [
 }
 
 .blob-coach-img {
-  max-height: 380px;
+  max-height: 360px;
   width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.16));
+  object-fit: cover;
+  border-radius: 28px;
+  border: 6px solid #fff;
+  box-shadow: 0 24px 50px rgba(23, 21, 27, 0.18);
+  transform: rotate(2deg);
 }
 
 /* "Hi There!" Callout Badge */
@@ -366,9 +378,9 @@ const featureTiles = [
 }
 
 .hi-sub {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  color: #f20b83;
+  color: var(--pink);
   margin-top: 2px;
 }
 
@@ -390,9 +402,9 @@ const featureTiles = [
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #fff0f8;
-  border: 1px solid #ffd0e6;
-  color: #f20b83;
+  background: var(--pink-soft);
+  border: 1px solid var(--pink-line);
+  color: var(--pink);
   padding: 5px 14px;
   border-radius: 30px;
   font-size: 11px;
@@ -402,23 +414,30 @@ const featureTiles = [
 }
 
 .sparkle-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #f20b83;
+  background: var(--pink);
+  box-shadow: 0 0 0 0 rgba(224, 6, 122, .5);
+  animation: live-dot 2s ease-out infinite;
+}
+
+@keyframes live-dot {
+  70% { box-shadow: 0 0 0 7px rgba(224, 6, 122, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 6, 122, 0); }
 }
 
 .creative-main-title {
   font-size: clamp(28px, 3.2vw, 42px);
   line-height: 1.15;
-  font-weight: 1000;
+  font-weight: 900;
   color: #17151b;
   margin: 0 0 16px;
   letter-spacing: -0.5px;
 }
 
 .text-highlight-yellow {
-  background: linear-gradient(180deg, transparent 55%, #ffe600 55%);
+  background: linear-gradient(180deg, transparent 55%, var(--yellow) 55%);
   padding: 0 4px;
   display: inline-block;
 }
@@ -459,34 +478,24 @@ const featureTiles = [
 }
 
 .social-tile {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
   text-decoration: none;
-  transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform .3s var(--ease-spring), background-color .2s, color .2s, border-color .2s;
 }
 
 .social-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
-}
-
-.insta-tile {
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-}
-.tiktok-tile {
-  background: #17151b;
-  border: 1px solid #333;
-}
-.wa-tile {
-  background: #25d366;
-}
-.mail-tile {
-  background: #f20b83;
+  transform: translateY(-3px);
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
 }
 
 /* Action Buttons */
@@ -497,46 +506,52 @@ const featureTiles = [
 }
 
 .btn-creative {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 13px 22px;
-  font-weight: 900;
-  font-size: 13px;
+  font-weight: 800;
+  font-size: 14px;
   border-radius: 999px;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), background-color .2s, color .2s, border-color .2s;
   white-space: nowrap;
 }
 
 .btn-creative:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
 .btn-yellow-glow {
-  background: #ffdb1a;
-  color: #17151b;
-  border: 2px solid #17151b;
-  box-shadow: 0 6px 16px rgba(255, 219, 26, 0.35);
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 8px 20px rgba(23, 21, 27, 0.2);
+}
+
+.btn-yellow-glow svg {
+  color: var(--yellow);
 }
 
 .btn-yellow-glow:hover {
-  background: #ffcd00;
-  box-shadow: 0 10px 22px rgba(255, 205, 0, 0.45);
+  background: #000;
+  box-shadow: 0 14px 28px rgba(23, 21, 27, 0.3);
 }
 
 .btn-white-outline {
   background: white;
-  color: #17151b;
-  border: 2px solid #e5dbe2;
+  color: var(--ink);
+  border: 2px solid var(--line);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
 .btn-white-outline:hover {
-  border-color: #f20b83;
-  color: #f20b83;
+  border-color: var(--pink);
+  color: var(--pink);
 }
 
 /* -------------------------------------------------------------
@@ -558,9 +573,12 @@ const featureTiles = [
 }
 
 .sub-label {
-  font-size: 11px;
-  font-weight: 900;
-  color: #f20b83;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pink);
   text-transform: uppercase;
   letter-spacing: 0.8px;
   margin-bottom: 6px;
@@ -568,7 +586,7 @@ const featureTiles = [
 
 .skills-title {
   font-size: clamp(24px, 2.5vw, 32px);
-  font-weight: 1000;
+  font-weight: 900;
   color: #17151b;
   margin: 0 0 10px;
   line-height: 1.2;
@@ -618,10 +636,32 @@ const featureTiles = [
 }
 
 .skill-fill {
+  position: relative;
   height: 100%;
-  background: linear-gradient(90deg, #ffdb1a 0%, #ffa500 100%);
+  width: 0;
+  background: linear-gradient(90deg, var(--yellow) 0%, var(--pink) 100%);
   border-radius: 10px;
-  transition: width 1s ease-out;
+  transition: width 1.4s var(--ease-out);
+  overflow: hidden;
+}
+
+/* bars grow when scrolled into view (instantly if motion is reduced / no JS observer) */
+.skill-bars-list.is-visible .skill-fill,
+.skill-bars-list:not(.reveal) .skill-fill {
+  width: var(--w);
+}
+
+.skill-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-100%);
+  animation: bar-shine 2.6s ease-in-out 1.6s infinite;
+}
+
+@keyframes bar-shine {
+  to { transform: translateX(100%); }
 }
 
 /* 4 Feature Tiles Grid (Matches Screenshot) */
@@ -652,16 +692,24 @@ const featureTiles = [
 }
 
 .creative-feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
-  border-color: #ffd0e6;
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--pink-line);
+}
+
+.creative-feature-card:hover .card-icon-circle {
+  transform: rotate(-8deg) scale(1.08);
+  background: var(--pink);
+  color: #fff;
 }
 
 .card-icon-circle {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #17151b;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  color: var(--yellow);
+  transition: transform .35s var(--ease-spring), background-color .25s, color .25s;
+  background: var(--ink);
   display: grid;
   place-items: center;
   margin-bottom: 12px;
@@ -669,7 +717,7 @@ const featureTiles = [
 }
 
 .card-icon {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .card-title {

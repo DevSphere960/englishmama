@@ -1,6 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, onBeforeUnmount, defineAsyncComponent } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import {
+  PhPlay as Play,
+  PhX as X,
+} from '@phosphor-icons/vue';
 import SiteHeader from '../components/SiteHeader.vue';
 import HeroBanner from '../components/HeroBanner.vue';
 import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
@@ -9,14 +13,19 @@ import BenefitStrip from '../components/BenefitStrip.vue';
 import LearningHub from '../components/LearningHub.vue';
 import ServicesPackages from '../components/ServicesPackages.vue';
 import BookingBanner from '../components/BookingBanner.vue';
-import TestimonialsComments from '../components/TestimonialsComments.vue';
+import LazySection from '../components/LazySection.vue';
 import SiteFooter from '../components/SiteFooter.vue';
-import CartDrawer from '../components/CartDrawer.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
+import TopicMarquee from '../components/TopicMarquee.vue';
 import { useTranslations } from '../composables/useTranslations';
+import { categoryIcon, sizedImage, plain, imgFallback, PLACEHOLDER_IMAGE } from '../lib/ui';
 
 import '../../css/english-coach.css';
+
+// Not needed for first paint: split into their own chunks
+const CartDrawer = defineAsyncComponent(() => import('../components/CartDrawer.vue'));
+const TestimonialsComments = defineAsyncComponent(() => import('../components/TestimonialsComments.vue'));
 
 const props = defineProps({
   stories: {
@@ -50,15 +59,19 @@ const props = defineProps({
 });
 
 const { locale } = useTranslations();
+const L = (en, pl) => (locale.value === 'pl' ? pl : en);
 
 // Category Video Gallery active filter
 const selectedCatFilter = ref('all');
 
+// Only show categories that actually have videos (avoids empty "(0)" groups)
+const categoriesWithVideos = computed(() => props.categoryVideos.filter((c) => c.videos && c.videos.length));
+
 const filteredCategories = computed(() => {
   if (selectedCatFilter.value === 'all') {
-    return props.categoryVideos;
+    return categoriesWithVideos.value;
   }
-  return props.categoryVideos.filter(c => c.slug === selectedCatFilter.value);
+  return categoriesWithVideos.value.filter((c) => c.slug === selectedCatFilter.value);
 });
 
 // Modal state for playing short video trials
@@ -69,6 +82,27 @@ const openTrial = (video) => {
 const closeTrial = () => {
   activeTrialVideo.value = null;
 };
+
+const onKeydown = (e) => {
+  if (e.key === 'Escape') closeTrial();
+};
+
+watch(activeTrialVideo, (video) => {
+  if (typeof document === 'undefined') return;
+  document.body.style.overflow = video ? 'hidden' : '';
+  if (video) {
+    window.addEventListener('keydown', onKeydown);
+  } else {
+    window.removeEventListener('keydown', onKeydown);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = '';
+    window.removeEventListener('keydown', onKeydown);
+  }
+});
 </script>
 
 <template>
@@ -78,215 +112,199 @@ const closeTrial = () => {
     <SiteHeader />
 
     <main>
-      <!-- Hero with Coach Introduction, UK/PL Stickers, Intro Video Modal -->
       <HeroBanner :content="settings" />
 
-      <!-- Instagram Round Stories Carousel (Video & PDF, Trending badges) -->
-      <div class="section-wrap">
+      <TopicMarquee />
+
+      <!-- Instagram-style stories carousel -->
+      <div v-reveal class="section-wrap">
         <InstagramStoriesBar :stories="stories" />
       </div>
 
-      <!-- Yellow Creative Showcase Section (Client Reference: Fluid Yellow Blob + Hi There! + Skill Bars + 4 Minimalist Tiles) -->
       <YellowCreativeSection :content="settings" />
 
-      <!-- High-Energy Benefits tailored for Polish Students -->
       <BenefitStrip />
 
-      <!-- CATEGORY-WISE VIDEO GALLERY (User Requirement: 4 videos per category with thumbnails) -->
-      <section v-if="categoryVideos && categoryVideos.length > 0" class="section-wrap py-10">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+      <!-- Category-wise video gallery -->
+      <section v-if="categoriesWithVideos.length" class="section-wrap video-gallery">
+        <div v-reveal class="gallery-head">
           <div>
-            <span class="eyebrow">🎬 High-Speed Video Lessons · Oglądaj i Ucz Się</span>
-            <h2 class="text-3xl md:text-4xl font-black text-ink mt-1">
-              Video Lessons & Reels by Category
+            <span class="eyebrow">{{ L('Video lessons', 'Lekcje wideo') }}</span>
+            <h2 class="gallery-title">
+              {{ L('Short lessons by category', 'Krótkie lekcje według kategorii') }}
             </h2>
-            <p class="text-sm text-gray-600 mt-1 max-w-2xl">
-              Watch 4 short trial lessons in every category. Real UK slang, executive communication, and grammar tricks with Mama Asia.
+            <p class="gallery-sub">
+              {{ L(
+                'Watch free trial lessons in every category: real UK slang, executive communication and grammar tricks with Mama Asia.',
+                'Obejrzyj darmowe lekcje próbne w każdej kategorii: brytyjski slang, komunikacja w biznesie i triki gramatyczne z Mamą Asią.'
+              ) }}
             </p>
           </div>
-          <span class="text-xs font-bold bg-pink-100 text-pink-700 px-3 py-1.5 rounded-full whitespace-nowrap">
-            ⚡ Ultra-Fast Cloudflare Streaming
-          </span>
         </div>
 
         <!-- Category Selector Tabs -->
-        <div class="cat-video-filter-bar mb-8">
+        <div v-reveal class="cat-video-filter-bar" role="tablist">
           <button
             type="button"
+            role="tab"
             class="cat-filter-btn"
             :class="{ active: selectedCatFilter === 'all' }"
+            :aria-selected="selectedCatFilter === 'all'"
             @click="selectedCatFilter = 'all'"
           >
-            ✨ {{ locale === 'pl' ? 'Wszystkie Działy' : 'All Categories' }}
+            {{ L('All categories', 'Wszystkie działy') }}
           </button>
           <button
-            v-for="cat in categoryVideos"
+            v-for="cat in categoriesWithVideos"
             :key="cat.slug"
             type="button"
+            role="tab"
             class="cat-filter-btn"
             :class="{ active: selectedCatFilter === cat.slug }"
+            :aria-selected="selectedCatFilter === cat.slug"
             @click="selectedCatFilter = cat.slug"
           >
-            <span>{{ cat.icon }}</span> {{ locale === 'pl' && cat.title_pl ? cat.title_pl : cat.title }} ({{ cat.videos.length }})
+            {{ locale === 'pl' && cat.title_pl ? cat.title_pl : cat.title }}
+            <span class="count-pill">{{ cat.videos.length }}</span>
           </button>
         </div>
 
-        <!-- Category Groups: Each displaying 4 videos with thumbnails -->
-        <div class="space-y-12">
+        <!-- Category Groups -->
+        <div class="cat-groups">
           <div
             v-for="catGroup in filteredCategories"
             :key="catGroup.slug"
+            v-reveal
             class="cat-group-container"
           >
-            <!-- Category Group Header -->
             <div class="cat-group-header">
-              <div class="flex items-center gap-3">
-                <span class="cat-group-icon">{{ catGroup.icon }}</span>
+              <div class="cat-group-heading">
+                <span class="icon-chip is-dark"><component :is="categoryIcon(catGroup.slug)" /></span>
                 <div>
-                  <h3 class="text-xl font-black text-ink">
-                    {{ locale === 'pl' && catGroup.title_pl ? catGroup.title_pl : catGroup.title }}
-                  </h3>
-                  <p class="text-xs text-gray-600 mt-0.5">
-                    {{ locale === 'pl' && catGroup.desc_pl ? catGroup.desc_pl : catGroup.desc }}
-                  </p>
+                  <h3>{{ locale === 'pl' && catGroup.title_pl ? catGroup.title_pl : catGroup.title }}</h3>
+                  <p>{{ locale === 'pl' && catGroup.desc_pl ? catGroup.desc_pl : catGroup.desc }}</p>
                 </div>
               </div>
               <Link :href="`/category/${catGroup.slug}`" class="cat-view-all-link">
-                {{ locale === 'pl' ? 'Zobacz Dział' : 'Explore Category' }} →
+                {{ L('Explore category', 'Zobacz dział') }}
               </Link>
             </div>
 
-            <!-- 4 Videos Grid for this Category -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-4">
-              <div
-                v-for="video in catGroup.videos"
+            <div class="video-grid">
+              <article
+                v-for="(video, vIdx) in catGroup.videos"
                 :key="video.id"
-                class="home-video-card"
+                v-reveal="vIdx * 70"
+                v-spotlight
+                class="home-video-card spotlight"
               >
-                <!-- Video Thumbnail Wrap -->
-                <div class="home-video-thumb-wrap">
+                <button
+                  type="button"
+                  class="home-video-thumb-wrap"
+                  :aria-label="`${L('Play', 'Odtwórz')}: ${plain(video.title)}`"
+                  @click="openTrial(video)"
+                >
                   <img
-                    :src="video.thumbnail_url || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80'"
+                    :src="sizedImage(video.thumbnail_url, 480, PLACEHOLDER_IMAGE)"
                     :alt="video.title"
                     class="home-video-thumb"
+                    width="480"
+                    height="300"
+                    loading="lazy"
+                    decoding="async"
+                    @error="imgFallback"
                   />
-                  <div v-if="video.is_trending" class="home-video-trending-badge">
-                    🔥 TRENDING
-                  </div>
-                  <div class="home-video-duration-badge">
-                    ⏱ {{ video.duration || '0:40' }}
-                  </div>
-                  <button
-                    type="button"
-                    class="home-video-play-btn"
-                    aria-label="Play video trial"
-                    @click="openTrial(video)"
-                  >
-                    ▶
-                  </button>
-                </div>
+                  <span class="thumb-shade" aria-hidden="true"></span>
+                  <span v-if="video.is_trending" class="home-video-trending-badge">
+                    {{ L('Trending', 'Na czasie') }}
+                  </span>
+                  <span class="home-video-duration-badge">
+                    {{ video.duration || '0:40' }}
+                  </span>
+                  <span class="home-video-play-btn" aria-hidden="true"><Play /></span>
+                </button>
 
-                <!-- Video Card Content -->
-                <div class="p-3.5 flex flex-col flex-1">
-                  <div class="flex items-center gap-2 mb-1.5">
-                    <span class="text-[10px] font-black uppercase text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full">
-                      {{ video.category }}
-                    </span>
-                    <span class="text-[10px] text-gray-400">⚡ Cloudflare</span>
-                  </div>
-                  <h4 class="text-sm font-black text-ink line-clamp-1">
-                    {{ locale === 'pl' && video.title_pl ? video.title_pl : video.title }}
-                  </h4>
-                  <p v-if="video.caption" class="text-xs text-gray-600 mt-1 line-clamp-2 flex-1">
-                    {{ video.caption }}
-                  </p>
+                <div class="video-card-body">
+                  <span class="video-cat-tag">{{ video.category }}</span>
+                  <h4>{{ plain(locale === 'pl' && video.title_pl ? video.title_pl : video.title) }}</h4>
+                  <p v-if="video.caption">{{ plain(video.caption) }}</p>
 
-                  <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      class="button button-primary button-tiny text-xs flex-1"
-                      @click="openTrial(video)"
-                    >
-                      ▶ Watch Trial
+                  <div class="video-card-actions">
+                    <button type="button" class="button button-primary button-tiny" @click="openTrial(video)">
+                      {{ L('Watch trial', 'Oglądaj') }}
                     </button>
-                    <Link
-                      :href="`/category/${video.category}`"
-                      class="button button-outline button-tiny text-xs"
-                    >
-                      Details →
+                    <Link :href="`/category/${video.category}`" class="button button-outline button-tiny">
+                      {{ L('Details', 'Szczegóły') }}
                     </Link>
                   </div>
                 </div>
-              </div>
+              </article>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Interactive Learning Hub with Free PDFs & Audio -->
       <LearningHub :tabs="learningTabs" />
 
-      <!-- Services & Packages with Add-to-Cart Filter (Level, Category, Price) -->
       <ServicesPackages :packages="packages" />
 
-      <!-- Booking Free Consultation Call-to-Action -->
       <BookingBanner :content="settings" />
 
-      <!-- Student Reviews & Live Interactive Comment Section -->
-      <TestimonialsComments :initial-comments="comments" commentable-type="home" />
+      <LazySection min-height="900px">
+        <TestimonialsComments :initial-comments="comments" commentable-type="home" />
+      </LazySection>
     </main>
 
-    <!-- Short Video Trial Player Modal -->
-    <div
-      v-if="activeTrialVideo"
-      class="trial-modal-backdrop"
-      @click.self="closeTrial"
-    >
-      <div class="trial-modal-content">
-        <div class="trial-modal-header">
-          <div>
-            <span class="text-xs font-bold text-pink-600">⚡ Cloudflare Fast Streaming Trial</span>
-            <h4 class="text-base font-black text-ink mt-0.5">
-              {{ locale === 'pl' && activeTrialVideo.title_pl ? activeTrialVideo.title_pl : activeTrialVideo.title }}
-            </h4>
+    <!-- Short video trial player modal -->
+    <transition name="modal">
+      <div
+        v-if="activeTrialVideo"
+        class="trial-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="activeTrialVideo.title"
+        @click.self="closeTrial"
+      >
+        <div class="trial-modal-content">
+          <div class="trial-modal-header">
+            <div>
+              <span class="eyebrow">{{ L('Free trial lesson', 'Darmowa lekcja próbna') }}</span>
+              <h4>{{ plain(locale === 'pl' && activeTrialVideo.title_pl ? activeTrialVideo.title_pl : activeTrialVideo.title) }}</h4>
+            </div>
+            <button type="button" class="trial-close-btn" :aria-label="L('Close', 'Zamknij')" @click="closeTrial">
+              <X />
+            </button>
           </div>
-          <button
-            type="button"
-            class="trial-close-btn"
-            aria-label="Close trial modal"
-            @click="closeTrial"
-          >
-            ✕
-          </button>
-        </div>
 
-        <div class="trial-video-player-wrap">
-          <video
-            :src="activeTrialVideo.trial_video_url || activeTrialVideo.media_url || 'https://www.w3schools.com/html/mov_bbb.mp4'"
-            controls
-            autoplay
-            playsinline
-            class="trial-video-elem"
-          ></video>
-        </div>
+          <div class="trial-video-player-wrap">
+            <video
+              :src="activeTrialVideo.trial_video_url || activeTrialVideo.media_url || 'https://www.w3schools.com/html/mov_bbb.mp4'"
+              :poster="sizedImage(activeTrialVideo.thumbnail_url, 960)"
+              controls
+              autoplay
+              playsinline
+              preload="metadata"
+              class="trial-video-elem"
+            ></video>
+          </div>
 
-        <div class="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between flex-wrap gap-3">
-          <p class="text-xs text-gray-600 max-w-md">
-            🇬🇧 Enjoy this free sample lesson! Book a full 1-to-1 session with Mama Asia to master natural pronunciation and slang.
-          </p>
-          <div class="flex gap-2">
+          <div class="trial-modal-footer">
+            <p>
+              {{ L(
+                'Enjoyed this sample? Book a full 1-to-1 session with Mama Asia to master natural pronunciation and slang.',
+                'Podobała Ci się lekcja? Zarezerwuj pełną sesję 1:1 z Mamą Asią i opanuj naturalną wymowę oraz slang.'
+              ) }}
+            </p>
             <Link href="/booking" class="button button-primary button-small" @click="closeTrial">
-              Book Free Trial Session →
+              {{ L('Book free trial', 'Umów darmową lekcję') }}
             </Link>
           </div>
         </div>
       </div>
-    </div>
+    </transition>
 
-    <!-- Global Cart Slide-over Drawer with PayPal & Stripe Checkout -->
     <CartDrawer />
 
-    <!-- Floating WhatsApp Direct Chat Widget -->
     <WhatsAppBubble />
 
     <SiteFooter />
@@ -294,173 +312,322 @@ const closeTrial = () => {
 </template>
 
 <style scoped>
+.video-gallery {
+  padding: 8px 0 72px;
+}
+
+.gallery-head {
+  margin-bottom: 24px;
+}
+
+.gallery-title {
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 900;
+  letter-spacing: -1.2px;
+  line-height: 1.12;
+  margin: 10px 0 10px;
+}
+
+.gallery-sub {
+  margin: 0;
+  max-width: 640px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 /* Category Filter Bar */
 .cat-video-filter-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  background: #fff8fc;
-  border: 1px solid #f3d4e4;
-  border-radius: 20px;
-  padding: 8px;
+  margin-bottom: 28px;
 }
 
 .cat-filter-btn {
-  background: white;
-  border: 1px solid #ebd4e3;
-  border-radius: 30px;
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #4a414f;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  background: white;
+  border: 1.5px solid var(--line);
+  border-radius: 30px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color .25s var(--ease-out), color .2s, border-color .2s, box-shadow .25s;
 }
 
 .cat-filter-btn:hover {
-  border-color: #f20b83;
-  color: #f20b83;
+  border-color: var(--pink);
+  color: var(--pink);
 }
 
 .cat-filter-btn.active {
-  background: #f20b83;
+  background: var(--ink);
   color: white;
-  border-color: #f20b83;
-  box-shadow: 0 4px 14px rgba(242, 11, 131, 0.3);
+  border-color: var(--ink);
+  box-shadow: 0 8px 18px rgba(23, 21, 27, .18);
+}
+
+.count-pill {
+  font-size: 11px;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.cat-filter-btn.active .count-pill {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
 }
 
 /* Category Group Containers */
+.cat-groups {
+  display: grid;
+  gap: 28px;
+}
+
 .cat-group-container {
   background: white;
-  border: 1px solid #f0e2ec;
-  border-radius: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-sm);
 }
 
 .cat-group-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #f4e8f1;
-  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.cat-group-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #fff0f8;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  flex-shrink: 0;
+.cat-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cat-group-heading h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+}
+
+.cat-group-heading p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .cat-view-all-link {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 800;
-  color: #f20b83;
-  text-decoration: underline;
+  color: var(--pink);
   white-space: nowrap;
 }
 
-/* 4-Video Grid Cards */
+.cat-view-all-link svg {
+  transition: transform .25s var(--ease-out);
+}
+
+.cat-view-all-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* Video cards */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
 .home-video-card {
   background: white;
-  border: 1px solid #f0e5ed;
+  border: 1px solid var(--line);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
 }
 
 .home-video-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgba(242, 11, 131, 0.12);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
 }
 
 .home-video-thumb-wrap {
   position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #111;
+  background: #1d1a21;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .home-video-thumb {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  transition: transform .6s var(--ease-out);
+}
+
+.thumb-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .45));
 }
 
 .home-video-card:hover .home-video-thumb {
-  transform: scale(1.05);
+  transform: scale(1.06);
+}
+
+.home-video-trending-badge,
+.home-video-duration-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 20px;
+  padding: 4px 9px;
 }
 
 .home-video-trending-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+  top: 10px;
+  left: 10px;
+  background: var(--pink);
   color: white;
-  font-size: 9px;
-  font-weight: 900;
-  padding: 3px 8px;
-  border-radius: 10px;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
 }
 
 .home-video-duration-badge {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  background: rgba(0, 0, 0, 0.7);
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, .6);
   color: white;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 8px;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
 
 .home-video-play-btn {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: rgba(242, 11, 131, 0.9);
-  color: white;
-  border: none;
-  font-size: 18px;
+  background: rgba(255, 255, 255, .95);
+  color: var(--pink);
+  font-size: 20px;
   display: grid;
   place-items: center;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(242, 11, 131, 0.4);
-  transition: transform 0.2s, background 0.2s;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
+  transition: transform .35s var(--ease-spring), background-color .2s, color .2s;
 }
 
-.home-video-play-btn:hover {
+.home-video-play-btn svg {
+  fill: currentColor;
+  margin-left: 3px;
+}
+
+.home-video-play-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .7);
+  animation: ring-pulse 2.2s var(--ease-out) infinite;
+}
+
+@keyframes ring-pulse {
+  from { transform: scale(.9); opacity: 1; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+
+.home-video-card:hover .home-video-play-btn {
   transform: translate(-50%, -50%) scale(1.1);
-  background: #f20b83;
+  background: var(--pink);
+  color: #fff;
 }
 
-/* Modal Styles */
+.video-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.video-cat-tag {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--pink);
+  background: var(--pink-soft);
+  padding: 3px 9px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+
+.video-card-body h4 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.video-card-body p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.video-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.video-card-actions .button-primary {
+  flex: 1;
+}
+
+/* Modal */
 .trial-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(6px);
+  background: rgba(15, 12, 19, .82);
+  backdrop-filter: blur(8px);
   z-index: 9999;
   display: grid;
   place-items: center;
@@ -469,45 +636,139 @@ const closeTrial = () => {
 
 .trial-modal-content {
   background: white;
-  border-radius: 20px;
-  max-width: 680px;
+  border-radius: 22px;
+  max-width: 760px;
   width: 100%;
   overflow: hidden;
-  box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
 }
 
 .trial-modal-header {
-  padding: 14px 18px;
+  padding: 16px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee;
+  gap: 12px;
+}
+
+.trial-modal-header h4 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 900;
 }
 
 .trial-close-btn {
-  background: none;
-  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
   font-size: 18px;
-  font-weight: 800;
   cursor: pointer;
-  color: #666;
-  padding: 4px;
+  flex-shrink: 0;
+  transition: background-color .2s, transform .3s var(--ease-spring);
 }
 
 .trial-close-btn:hover {
-  color: #111;
+  background: var(--pink-soft);
+  color: var(--pink);
+  transform: rotate(90deg);
 }
 
 .trial-video-player-wrap {
   background: black;
-  position: relative;
-  width: 100%;
-  max-height: 400px;
 }
 
 .trial-video-elem {
   width: 100%;
-  max-height: 400px;
+  max-height: 440px;
   display: block;
+}
+
+.trial-modal-footer {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--surface);
+}
+
+.trial-modal-footer p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity .3s var(--ease-out);
+}
+
+.modal-enter-active .trial-modal-content,
+.modal-leave-active .trial-modal-content {
+  transition: transform .4s var(--ease-out);
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .trial-modal-content,
+.modal-leave-to .trial-modal-content {
+  transform: translateY(24px) scale(.97);
+}
+
+@media (max-width: 1050px) {
+  .video-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  /* Phones: one swipeable row per category instead of a very long stack */
+  .video-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    margin-inline: -16px;
+    padding: 4px 16px 10px;
+    scrollbar-width: none;
+  }
+
+  .video-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-video-card {
+    scroll-snap-align: start;
+  }
+
+  .cat-group-container {
+    padding: 18px 16px;
+  }
+
+  .cat-video-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+
+  .cat-filter-btn {
+    white-space: nowrap;
+  }
 }
 </style>

@@ -21,10 +21,10 @@ const dictionary: Record<string, Record<Locale, string>> = {
   'nav.stories': { en: 'Instagram Stories', pl: 'Relacje Instagram' },
   'nav.login': { en: 'Student Login', pl: 'Logowanie Ucznia' },
   'nav.dashboard': { en: 'Dashboard', pl: 'Panel Zarządzania' },
-  'nav.book_now': { en: 'Book a Lesson ↗', pl: 'Zarezerwuj Lekcję ↗' },
+  'nav.book_now': { en: 'Book a Lesson', pl: 'Zarezerwuj Lekcję' },
 
   // Hero Section
-  'hero.badge': { en: 'Speak English with Confidence! ✨ Tailored for Polish Students', pl: 'Mów po angielsku bez wstydu! ✨ Kurs stworzony dla Polaków' },
+  'hero.badge': { en: 'Speak English with Confidence! Tailored for Polish Students', pl: 'Mów po angielsku bez wstydu! Kurs stworzony dla Polaków' },
   'hero.title_part1': { en: 'Learn British English', pl: 'Ucz się angielskiego' },
   'hero.title_part2': { en: 'the fun & fearless way!', pl: 'z energią i bez stresu!' },
   'hero.lead': { en: '1-to-1 lessons, group speaking clubs & real-life immersion with a friendly UK-based English coach. Say goodbye to language anxiety!', pl: 'Lekcje 1-na-1, kluby konwersacyjne i autentyczny brytyjski angielski z uśmiechniętą trenerką z UK. Pokonaj barierę mówienia!' },
@@ -33,7 +33,7 @@ const dictionary: Record<string, Record<Locale, string>> = {
   'hero.point3': { en: 'Tailored for Polish natives', pl: 'Dla polskich nawyków' },
   'hero.book_cta': { en: 'Book Free 20-min Consultation →', pl: 'Zarezerwuj darmową konsultację 20 min →' },
   'hero.explore_stories': { en: '▷ Watch Instagram Stories', pl: '▷ Zobacz Relacje Instagram' },
-  'hero.subtext': { en: '✦ Small steps, huge confidence. Over 500+ happy Polish students in the UK and Poland.', pl: '✦ Małe kroki, wielka pewność siebie. Ponad 500 zadowolonych polskich uczniów w UK i Polsce.' },
+  'hero.subtext': { en: ' Small steps, huge confidence. Over 500+ happy Polish students in the UK and Poland.', pl: ' Małe kroki, wielka pewność siebie. Ponad 500 zadowolonych polskich uczniów w UK i Polsce.' },
   'hero.glow_title': { en: 'YOUR ENGLISH', pl: 'TWÓJ ANGIELSKI' },
   'hero.glow_sub': { en: 'Glow-up starts now!', pl: 'Rozbłyśnie już dziś!' },
 
@@ -77,15 +77,15 @@ const dictionary: Record<string, Record<Locale, string>> = {
   'services.filter_conversational': { en: 'Conversational', pl: 'Konwersacje' },
   'services.filter_business': { en: 'Business English', pl: 'Angielski Biznesowy' },
   'services.filter_level': { en: 'Filter by Level:', pl: 'Filtruj wg Poziomu:' },
-  'services.add_to_cart': { en: 'Add to Cart 🛒', pl: 'Dodaj do koszyka 🛒' },
-  'services.instant_buy': { en: 'Instant Checkout ⚡', pl: 'Kup Teraz ⚡' },
+  'services.add_to_cart': { en: 'Add to Cart', pl: 'Dodaj do koszyka' },
+  'services.instant_buy': { en: 'Instant Checkout', pl: 'Kup Teraz' },
   'services.view_details': { en: 'View Details & Stories →', pl: 'Szczegóły & Relacje →' },
 
   // Booking Banner
   'booking.eyebrow': { en: 'No Pressure. Just A Friendly Chat.', pl: 'Zero presji. Przyjacielska rozmowa.' },
   'booking.title': { en: 'Ready to speak fearless English?', pl: 'Gotowy/a na swobodne mówienie?' },
   'booking.desc': { en: 'Reserve a 20-minute free trial session to test your level, discuss your goals, and meet Mama Asia.', pl: 'Zarezerwuj darmową 20-minutową konsultację: sprawdzimy Twój poziom i zaplanujemy naukę.' },
-  'booking.btn': { en: 'Open Booking Calendar 🗓️', pl: 'Otwórz Kalendarz Rezerwacji 🗓️' },
+  'booking.btn': { en: 'Open Booking Calendar', pl: 'Otwórz Kalendarz Rezerwacji' },
 
   // Cart
   'cart.title': { en: 'Your Shopping Cart', pl: 'Twój Koszyk' },
@@ -96,9 +96,10 @@ const dictionary: Record<string, Record<Locale, string>> = {
   'cart.continue': { en: 'Continue Browsing', pl: 'Kontynuuj Przeglądanie' },
 
   // Footer & General
-  'footer.rights': { en: 'All rights reserved. Made with love for Polish learners.', pl: 'Wszelkie prawa zastrzeżone. Tworzone z sercem dla Polaków.' },
+  'footer.rights': { en: 'All rights reserved.', pl: 'Wszelkie prawa zastrzeżone.' },
+  'footer.credit': { en: 'Made with love by', pl: 'Stworzone z miłością przez' },
   'footer.whatsapp_cta': { en: 'Chat on WhatsApp', pl: 'Napisz na WhatsApp' },
-  'footer.tagline': { en: 'Learn • Speak • Achieve with Joy 🇬🇧🇵🇱', pl: 'Ucz się • Mów • Zdobywaj cele z uśmiechem 🇬🇧🇵🇱' },
+  'footer.tagline': { en: 'Learn • Speak • Achieve with Joy', pl: 'Ucz się • Mów • Zdobywaj cele z uśmiechem' },
 };
 
 export function useTranslations() {
