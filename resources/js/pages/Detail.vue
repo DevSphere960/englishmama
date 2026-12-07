@@ -12,7 +12,9 @@ import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
 import '../../css/english-coach.css';
 
-const CartDrawer = defineAsyncComponent(() => import('../components/CartDrawer.vue'));
+const CartDrawer = defineAsyncComponent(
+    () => import('../components/CartDrawer.vue'),
+);
 
 const props = defineProps({
     item: Object,
@@ -86,13 +88,17 @@ const handleFreeDownload = () => {
                 <InstagramStoriesBar
                     :stories="stories || []"
                     :current-category="item.category"
-                    :title="`Related Instagram Stories & Tips for ${locale === 'pl' && item.name_pl ? item.name_pl : item.name || item.title}`"
+                    :title="
+                        locale === 'pl'
+                            ? 'Powiązane relacje i porady'
+                            : 'Related stories & tips'
+                    "
                 />
             </section>
 
             <!-- Breadcrumbs navigation -->
             <nav
-                class="section-wrap mb-4 flex items-center gap-2 text-xs text-gray-500"
+                class="section-wrap detail-crumbs mb-4 flex items-center gap-2 text-xs text-gray-500"
             >
                 <Link href="/" class="text-gray-700 hover:underline">Home</Link>
                 <span>/</span>
@@ -207,9 +213,7 @@ const handleFreeDownload = () => {
                             class="detail-video-player"
                         ></video>
                         <div class="video-overlay-badge">
-                            <span
-                                >Free video preview</span
-                            >
+                            <span>Free video preview</span>
                         </div>
                         <div class="video-bottom-caption">
                             Sample audio & pronunciation lesson with Mama Asia
@@ -252,7 +256,9 @@ const handleFreeDownload = () => {
                     <div
                         class="mt-3 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600"
                     >
-                        <span class="font-bold text-brand">After purchase:</span>
+                        <span class="font-bold text-brand"
+                            >After purchase:</span
+                        >
                         <span
                             >Your receipt is saved in your account dashboard.
                             Questions? Message Mama Asia on WhatsApp.</span
@@ -458,7 +464,7 @@ const handleFreeDownload = () => {
                                         </h3>
                                     </div>
                                     <span
-                                        class="font-mono text-xs font-bold text-gray-400"
+                                        class="page-count font-mono text-xs font-bold text-gray-400"
                                         >Page 1 / 15</span
                                     >
                                 </div>
@@ -561,9 +567,7 @@ const handleFreeDownload = () => {
                                 <span class="locked-pill"
                                     >Receipt in your dashboard</span
                                 >
-                                <span class="locked-pill"
-                                    >Printable PDF</span
-                                >
+                                <span class="locked-pill">Printable PDF</span>
                             </div>
 
                             <div class="locked-cta-row mt-6">
@@ -587,8 +591,9 @@ const handleFreeDownload = () => {
                             </div>
 
                             <p class="mt-3 text-[11px] text-gray-500">
-                                Secure, encrypted checkout with PayPal and Stripe.
-                                Receipts are available in your dashboard.
+                                Secure, encrypted checkout with PayPal and
+                                Stripe. Receipts are available in your
+                                dashboard.
                             </p>
                         </div>
                     </div>
@@ -664,7 +669,28 @@ const handleFreeDownload = () => {
 
 <style scoped>
 .detail-main {
-  padding: 24px 0 40px;
+    padding: 24px 0 40px;
+}
+
+/* breadcrumbs: one line that scrolls instead of wrapping word by word */
+.detail-crumbs {
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+
+.detail-crumbs::-webkit-scrollbar {
+    display: none;
+}
+
+.detail-crumbs > * {
+    flex-shrink: 0;
+}
+
+.page-count {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .detail-hero-grid {
@@ -824,6 +850,23 @@ const handleFreeDownload = () => {
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+/* phones: icon + text on one row, button full width underneath */
+@media (max-width: 560px) {
+    .ask-mama-box {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .ask-mama-box > .flex-1 {
+        flex: 1 1 calc(100% - 64px);
+    }
+
+    .ask-mama-box > :last-child {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 .detail-cat-pill {

@@ -9,9 +9,8 @@
 
 @theme inline {
     --font-sans:
-        'Nunito', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     /* English Mama brand colours (also used as Tailwind utilities: text-ink, bg-brand…) */
     --color-ink: #17151b;

@@ -16,7 +16,7 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        abort_unless($user && method_exists($user, 'isAdmin') && $user->isAdmin(), 403);
+        abort_unless($user && $user->isAdmin(), 403);
 
         return $next($request);
     }

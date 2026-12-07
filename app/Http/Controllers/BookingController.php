@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Support\Availability;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'student_name' => 'required|string|max:100',
@@ -22,12 +24,21 @@ class BookingController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
+        // The slot must still be open (weekly availability, time off, other bookings)
+        if (! in_array($validated['time_slot'], Availability::openSlots($validated['booking_date']), true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sorry, that time is no longer available. Please pick another slot.',
+                'errors' => ['time_slot' => ['That time is no longer available.']],
+            ], 422);
+        }
+
         $booking = Booking::create([
             ...$validated,
             'status' => 'confirmed',
-            'meeting_link' => $validated['platform'] === 'zoom' 
-                ? 'https://zoom.us/j/demo-' . rand(100000000, 999999999) 
-                : 'https://meet.google.com/eng-mama-' . strtolower(bin2hex(random_bytes(2))),
+            'meeting_link' => $validated['platform'] === 'zoom'
+                ? 'https://zoom.us/j/demo-'.rand(100000000, 999999999)
+                : 'https://meet.google.com/eng-mama-'.strtolower(bin2hex(random_bytes(2))),
         ]);
 
         return response()->json([
@@ -37,29 +48,15 @@ class BookingController extends Controller
         ]);
     }
 
-    public function availableSlots(Request $request)
+    public function availableSlots(Request $request): JsonResponse
     {
         $date = $request->query('date', now()->format('Y-m-d'));
-        
-        $allSlots = [
-            '09:00 - 09:30',
-            '10:00 - 10:30',
-            '11:30 - 12:00',
-            '13:00 - 13:30',
-            '14:00 - 14:30',
-            '15:30 - 16:00',
-            '17:00 - 17:30',
-            '18:30 - 19:00',
-            '19:30 - 20:00',
-        ];
 
-        // Fetch already booked slots for this date
-        $booked = Booking::where('booking_date', $date)
-            ->whereIn('status', ['confirmed', 'pending'])
-            ->pluck('time_slot')
-            ->toArray();
-
-        $available = array_values(array_diff($allSlots, $booked));
+        try {
+            $available = Availability::openSlots($date);
+        } catch (\Throwable) {
+            $available = [];
+        }
 
         return response()->json([
             'date' => $date,

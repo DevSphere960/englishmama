@@ -5,62 +5,67 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Comment;
 use App\Models\LearningMaterial;
-use App\Models\Order;
 use App\Models\Package;
-use App\Models\SeoMeta; 
+use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
-use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    /* ---------- Content pages (each sidebar item is its own page) ---------- */
+
+    public function stories(): Response
     {
-        $user = auth()->user();
+        return Inertia::render('admin/Stories', [
+            'stories' => Story::orderBy('sort_order')->get(),
+        ]);
+    }
 
-        // Students get their own dashboard; only coach/admin accounts see the management panel
-        if (! $user->isAdmin()) {
-            return app(StudentDashboardController::class)->index(request());
-        }
+    public function worksheets(): Response
+    {
+        return Inertia::render('admin/Worksheets', [
+            'materials' => LearningMaterial::latest()->get(),
+        ]);
+    }
 
-        $stats = [
-            'totalBookings' => Booking::count(),
-            'pendingBookings' => Booking::where('status', 'pending')->count(),
-            'totalOrders' => Order::where('payment_status', 'completed')->count(),
-            'revenueGbp' => (float) Order::where('payment_status', 'completed')->sum('total'),
-            'totalStories' => Story::count(),
-            'totalComments' => Comment::count(),
-        ];
+    public function packages(): Response
+    {
+        return Inertia::render('admin/Packages', [
+            'packages' => Package::all(),
+        ]);
+    }
 
-        $stories = Story::orderBy('sort_order', 'asc')->get();
-        $packages = Package::all();
-        $materials = LearningMaterial::latest()->get();
-        $bookings = Booking::latest()->get();
-        $comments = Comment::latest()->get();
-        $seoMetas = SeoMeta::all();
-        $settings = SiteSetting::pluck('value', 'key');
-        $orders = Order::latest()->take(30)->get();
+    public function reviews(): Response
+    {
+        return Inertia::render('admin/Reviews', [
+            'comments' => Comment::latest()->get(),
+        ]);
+    }
 
-        return Inertia::render('Dashboard', [
-            'stats' => $stats,
-            'stories' => $stories,
-            'packages' => $packages,
-            'materials' => $materials,
-            'bookings' => $bookings,
-            'comments' => $comments,
-            'seoMetas' => $seoMetas,
-            'settings' => $settings,
-            'orders' => $orders,
+    public function seo(): Response
+    {
+        return Inertia::render('admin/Seo', [
+            'seoMetas' => SeoMeta::all(),
+        ]);
+    }
+
+    public function settings(): Response
+    {
+        return Inertia::render('admin/Settings', [
+            'settings' => SiteSetting::whereIn('key', ['meta_pixel_id', 'google_analytics_id', 'whatsapp_number', 'paypal_client_id', 'contact_email'])
+                ->pluck('value', 'key'),
         ]);
     }
 
     /**
      * Store or update Instagram Story
      */
-    public function storeStory(Request $request)
+    public function storeStory(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'id' => 'nullable|integer',
@@ -81,8 +86,8 @@ class AdminDashboardController extends Controller
             $validated['storage_provider'] = 'cloudflare';
         }
 
-        if (!empty($validated['id'])) {
-            $story = Story::findOrFail($validated['id']);
+        if (! empty($validated['id'])) {
+            $story = Story::whereKey($validated['id'])->firstOrFail();
             $story->update($validated);
         } else {
             $story = Story::create([
@@ -95,16 +100,17 @@ class AdminDashboardController extends Controller
         return redirect()->back()->with('success', 'Instagram Story saved successfully!');
     }
 
-    public function deleteStory(Story $story)
+    public function deleteStory(Story $story): RedirectResponse
     {
         $story->delete();
+
         return redirect()->back()->with('success', 'Story deleted!');
     }
 
     /**
      * Store or update Learning Material / Video Lecture with Cloudflare storage
      */
-    public function storeMaterial(Request $request)
+    public function storeMaterial(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'id' => 'nullable|integer',
@@ -128,14 +134,14 @@ class AdminDashboardController extends Controller
             $validated['storage_provider'] = 'cloudflare';
         }
 
-        if (!empty($validated['id'])) {
-            $material = LearningMaterial::findOrFail($validated['id']);
+        if (! empty($validated['id'])) {
+            $material = LearningMaterial::whereKey($validated['id'])->firstOrFail();
             $material->update($validated);
         } else {
             $slug = Str::slug($validated['title']);
             $count = LearningMaterial::where('slug', 'like', "{$slug}%")->count();
             if ($count > 0) {
-                $slug = "{$slug}-" . ($count + 1);
+                $slug = "{$slug}-".($count + 1);
             }
 
             LearningMaterial::create([
@@ -148,16 +154,17 @@ class AdminDashboardController extends Controller
         return redirect()->back()->with('success', 'Material / Video Lecture saved successfully!');
     }
 
-    public function deleteMaterial(LearningMaterial $material)
+    public function deleteMaterial(LearningMaterial $material): RedirectResponse
     {
         $material->delete();
+
         return redirect()->back()->with('success', 'Material deleted!');
     }
 
     /**
      * Update Package pricing & details
      */
-    public function updatePackage(Request $request, Package $package)
+    public function updatePackage(Request $request, Package $package): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string',
@@ -179,11 +186,12 @@ class AdminDashboardController extends Controller
     /**
      * Update Booking Status
      */
-    public function updateBookingStatus(Request $request, Booking $booking)
+    public function updateBookingStatus(Request $request, Booking $booking): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => 'required|string|in:pending,confirmed,completed,cancelled',
-            'meeting_link' => 'nullable|string',
+            'status' => 'sometimes|required|string|in:pending,confirmed,completed,cancelled',
+            'meeting_link' => 'sometimes|nullable|string|max:255',
+            'notes' => 'sometimes|nullable|string|max:1000',
         ]);
 
         $booking->update($validated);
@@ -194,7 +202,7 @@ class AdminDashboardController extends Controller
     /**
      * Moderate comment
      */
-    public function updateComment(Request $request, Comment $comment)
+    public function updateComment(Request $request, Comment $comment): RedirectResponse
     {
         $validated = $request->validate([
             'is_approved' => 'required|boolean',
@@ -205,16 +213,17 @@ class AdminDashboardController extends Controller
         return redirect()->back()->with('success', 'Comment updated!');
     }
 
-    public function deleteComment(Comment $comment)
+    public function deleteComment(Comment $comment): RedirectResponse
     {
         $comment->delete();
+
         return redirect()->back()->with('success', 'Comment deleted!');
     }
 
     /**
      * Update SEO Meta for a page
      */
-    public function updateSeo(Request $request)
+    public function updateSeo(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'page_key' => 'required|string',
@@ -237,12 +246,13 @@ class AdminDashboardController extends Controller
     /**
      * Update Site Settings (Analytics, Pixels, PayPal)
      */
-    public function updateSettings(Request $request)
+    public function updateSettings(Request $request): RedirectResponse
     {
-        $settings = $request->input('settings', []);
+        $allowed = ['meta_pixel_id', 'google_analytics_id', 'whatsapp_number', 'paypal_client_id', 'contact_email'];
+        $settings = array_intersect_key((array) $request->input('settings', []), array_flip($allowed));
 
         foreach ($settings as $key => $val) {
-            SiteSetting::set($key, $val);
+            SiteSetting::set($key, is_scalar($val) ? (string) $val : null);
         }
 
         return redirect()->back()->with('success', 'Settings updated successfully!');

@@ -5,7 +5,8 @@ const reducedMotion = (): boolean =>
     !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const finePointer = (): boolean =>
-    typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches;
+    typeof window !== 'undefined' &&
+    !!window.matchMedia?.('(pointer: fine)').matches;
 
 /**
  * v-spotlight — exposes the cursor position as --mx / --my on the element so CSS can
@@ -92,7 +93,10 @@ export const countUp: Directive<HTMLElement> = {
  * v-magnetic — the element leans slightly towards the cursor (desktop only).
  * Value = strength in px (default 8).
  */
-type MagneticEl = HTMLElement & { __magMove?: (e: PointerEvent) => void; __magLeave?: () => void };
+type MagneticEl = HTMLElement & {
+    __magMove?: (e: PointerEvent) => void;
+    __magLeave?: () => void;
+};
 
 export const magnetic: Directive<MagneticEl, number | undefined> = {
     mounted(el, binding) {
@@ -122,7 +126,8 @@ export const magnetic: Directive<MagneticEl, number | undefined> = {
     },
     beforeUnmount(el) {
         if (el.__magMove) el.removeEventListener('pointermove', el.__magMove);
-        if (el.__magLeave) el.removeEventListener('pointerleave', el.__magLeave);
+        if (el.__magLeave)
+            el.removeEventListener('pointerleave', el.__magLeave);
     },
     getSSRProps() {
         return {};

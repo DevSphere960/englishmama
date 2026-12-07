@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import {
     PhX,
     PhCheckCircle,
@@ -30,6 +30,66 @@ const orderSuccess = ref(null);
 const activeTab = ref('paypal'); // paypal or stripe
 const pendingPayPal = ref(null);
 const paypalSdkLoaded = ref(false);
+
+// Discount code: checked on the server, re-checked whenever the basket changes
+const couponInput = ref('');
+const appliedCoupon = ref(null);
+const couponError = ref('');
+const couponBusy = ref(false);
+const payable = computed(() =>
+    appliedCoupon.value ? appliedCoupon.value.total : totalPrice.value,
+);
+
+const applyCoupon = async (code = couponInput.value) => {
+    couponError.value = '';
+    if (!String(code).trim()) return;
+    couponBusy.value = true;
+    try {
+        const res = await fetch('/api/coupons/check', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN':
+                    document
+                        .querySelector('meta[name="csrf-token"]')
+                        ?.getAttribute('content') || '',
+            },
+            body: JSON.stringify({
+                code: String(code).trim(),
+                items: items.value,
+            }),
+        });
+        const data = await res.json();
+        if (res.ok && data.valid) {
+            appliedCoupon.value = data;
+            couponInput.value = data.code;
+        } else {
+            appliedCoupon.value = null;
+            couponError.value = data.message || 'This code is not valid.';
+        }
+    } catch {
+        couponError.value = 'Could not check the code. Please try again.';
+    } finally {
+        couponBusy.value = false;
+    }
+};
+
+const removeCoupon = () => {
+    appliedCoupon.value = null;
+    couponInput.value = '';
+    couponError.value = '';
+};
+
+watch(
+    items,
+    () => {
+        if (appliedCoupon.value && items.value.length)
+            applyCoupon(appliedCoupon.value.code);
+        if (!items.value.length) removeCoupon();
+    },
+    { deep: true },
+);
 
 const loadPayPalSdk = () => {
     if (typeof window === 'undefined') return;
@@ -96,6 +156,7 @@ const renderPayPalButton = () => {
                             items: items.value,
                             customer_name: customerName.value,
                             customer_email: customerEmail.value,
+                            coupon_code: appliedCoupon.value?.code || null,
                         }),
                     });
                     const data = await res.json();
@@ -103,6 +164,10 @@ const renderPayPalButton = () => {
                         pendingPayPal.value = data;
                         return data.paypal_order_id;
                     }
+                    alert(
+                        data.message ||
+                            'Could not start the PayPal payment. Please try again.',
+                    );
                     throw new Error('Failed to create PayPal order');
                 },
                 onApprove: async (data) => {
@@ -130,17 +195,23 @@ const renderPayPalButton = () => {
                             },
                         );
                         const captureData = await captureRes.json();
+                        if (!captureRes.ok || !captureData.success) {
+                            alert(
+                                captureData.message ||
+                                    'PayPal could not confirm the payment. You have not been charged.',
+                            );
+                            return;
+                        }
                         orderSuccess.value =
                             captureData.order || pendingPayPal.value;
                         pendingPayPal.value = null;
                         clearCart();
                     } catch (err) {
+                        // Network problem: keep the basket so the student can contact us with the order number
                         console.error('Capture error', err);
                         alert(
-                            'Payment was approved on PayPal! Saving confirmation...',
+                            'We could not confirm your payment. Please contact us with your order number before trying again.',
                         );
-                        orderSuccess.value = pendingPayPal.value;
-                        clearCart();
                     } finally {
                         isProcessing.value = false;
                     }
@@ -189,6 +260,7 @@ const startPayPalCheckoutDirect = async () => {
                 items: items.value,
                 customer_name: customerName.value,
                 customer_email: customerEmail.value,
+                coupon_code: appliedCoupon.value?.code || null,
             }),
         });
         const data = await res.json();
@@ -197,6 +269,8 @@ const startPayPalCheckoutDirect = async () => {
             if (data.approval_url) {
                 window.open(data.approval_url, '_blank');
             }
+        } else {
+            alert(data.message || 'Could not start the PayPal payment.');
         }
     } catch (err) {
         console.error(err);
@@ -225,13 +299,21 @@ const confirmPendingPayPal = async () => {
             }),
         });
         const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(
+                data.message ||
+                    'PayPal could not confirm the payment. You have not been charged.',
+            );
+            return;
+        }
         orderSuccess.value = data.order || pendingPayPal.value;
         pendingPayPal.value = null;
         clearCart();
     } catch (err) {
         console.error(err);
-        orderSuccess.value = pendingPayPal.value;
-        clearCart();
+        alert(
+            'We could not confirm your payment. Please contact us with your order number before trying again.',
+        );
     } finally {
         isProcessing.value = false;
     }
@@ -257,12 +339,15 @@ const checkoutStripe = async () => {
                 items: items.value,
                 customer_name: customerName.value,
                 customer_email: customerEmail.value,
+                coupon_code: appliedCoupon.value?.code || null,
             }),
         });
         const data = await res.json();
         if (data.success) {
             orderSuccess.value = data.order;
             clearCart();
+        } else {
+            alert(data.message || 'Payment error. Please try again.');
         }
     } catch (err) {
         console.error(err);
@@ -487,9 +572,50 @@ const checkoutStripe = async () => {
 
                 <!-- Drawer Footer -->
                 <div v-if="items.length > 0" class="cart-footer">
+                    <form class="cart-coupon" @submit.prevent="applyCoupon()">
+                        <label class="sr-only" for="cart-coupon-input"
+                            >Discount code</label
+                        >
+                        <input
+                            id="cart-coupon-input"
+                            v-model="couponInput"
+                            type="text"
+                            placeholder="Discount code"
+                            autocomplete="off"
+                            :disabled="!!appliedCoupon"
+                        />
+                        <button
+                            v-if="!appliedCoupon"
+                            type="submit"
+                            :disabled="couponBusy || !couponInput.trim()"
+                        >
+                            {{ couponBusy ? '…' : 'Apply' }}
+                        </button>
+                        <button v-else type="button" @click="removeCoupon">
+                            Remove
+                        </button>
+                    </form>
+                    <p
+                        v-if="couponError"
+                        class="cart-coupon-msg error"
+                        role="alert"
+                    >
+                        {{ couponError }}
+                    </p>
+                    <div v-if="appliedCoupon" class="cart-discount-row">
+                        <span
+                            >{{ appliedCoupon.code }} ·
+                            {{ appliedCoupon.label }}</span
+                        >
+                        <span
+                            >−£{{
+                                Number(appliedCoupon.discount).toFixed(2)
+                            }}</span
+                        >
+                    </div>
                     <div class="cart-total-row">
                         <span>{{ t('cart.total') }}</span>
-                        <strong>£{{ totalPrice.toFixed(2) }} GBP</strong>
+                        <strong>£{{ payable.toFixed(2) }} GBP</strong>
                     </div>
 
                     <!-- PayPal Checkout Section -->
@@ -509,7 +635,7 @@ const checkoutStripe = async () => {
                             >
                             <span v-else
                                 >Checkout with PayPal (£{{
-                                    totalPrice.toFixed(2)
+                                    payable.toFixed(2)
                                 }})</span
                             >
                         </button>
@@ -526,7 +652,7 @@ const checkoutStripe = async () => {
                             <span v-if="isProcessing">Processing Card...</span>
                             <span v-else
                                 >{{ t('cart.checkout_stripe') }} (£{{
-                                    totalPrice.toFixed(2)
+                                    payable.toFixed(2)
                                 }})</span
                             >
                         </button>
@@ -753,6 +879,61 @@ const checkoutStripe = async () => {
     padding: 18px 22px;
     border-top: 1px solid #f0e5ed;
     background: #ffffff;
+}
+
+.cart-coupon {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.cart-coupon input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1.5px solid #e6dfe4;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.cart-coupon input:focus {
+    outline: none;
+    border-color: #e0067a;
+}
+
+.cart-coupon button {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #17151b;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.cart-coupon button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cart-coupon-msg.error {
+    margin: 0 0 8px;
+    color: #b42318;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.cart-discount-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    color: #137a44;
+    font-size: 13.5px;
+    font-weight: 800;
 }
 
 .cart-total-row {

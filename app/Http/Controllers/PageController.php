@@ -8,25 +8,25 @@ use App\Models\Package;
 use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class PageController extends Controller
 {
-    public function about()
+    public function about(): Response
     {
         $seo = SeoMeta::where('page_key', 'about')->first();
         $settings = SiteSetting::pluck('value', 'key');
-        $stories = Story::where('is_active', true)->take(6)->get();
 
         return Inertia::render('About', [
             'seo' => $seo,
             'settings' => $settings,
-            'stories' => $stories,
         ]);
     }
 
-    public function services()
+    public function services(): Response
     {
         $packages = Package::where('is_active', true)->get();
         $materials = LearningMaterial::where('is_active', true)->get();
@@ -43,7 +43,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function booking()
+    public function booking(): Response
     {
         $seo = SeoMeta::where('page_key', 'booking')->first();
         $settings = SiteSetting::pluck('value', 'key');
@@ -56,7 +56,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function contact()
+    public function contact(): Response
     {
         $seo = SeoMeta::where('page_key', 'contact')->first();
         $settings = SiteSetting::pluck('value', 'key');
@@ -67,16 +67,16 @@ class PageController extends Controller
         ]);
     }
 
-    public function category($slug)
+    public function category(string $slug): Response
     {
-        $seoKey = 'category-' . $slug;
+        $seoKey = 'category-'.$slug;
         $seo = SeoMeta::where('page_key', $seoKey)->first() ?? SeoMeta::where('page_key', 'services')->first();
 
         // Round stories specifically for this category or all
         $stories = Story::where('is_active', true)
             ->where(function ($query) use ($slug) {
                 $query->where('category', $slug)
-                      ->orWhere('category', 'all');
+                    ->orWhere('category', 'all');
             })
             ->orderBy('is_trending', 'desc')
             ->orderBy('sort_order', 'asc')
@@ -85,6 +85,8 @@ class PageController extends Controller
         $packages = Package::where('is_active', true)
             ->where('category', 'like', "%{$slug}%")
             ->get();
+
+        $videoPage = $this->categoryVideos($slug, 0);
 
         $materials = LearningMaterial::where('is_active', true)
             ->where('category', $slug)
@@ -95,6 +97,9 @@ class PageController extends Controller
         return Inertia::render('Category', [
             'categorySlug' => $slug,
             'stories' => $stories,
+            'videos' => $videoPage['videos'],
+            'videosHasMore' => $videoPage['hasMore'],
+            'videosTotal' => Story::where('type', 'video')->where('is_active', true)->where('category', $slug)->count(),
             'packages' => $packages,
             'materials' => $materials,
             'seo' => $seo,
@@ -102,22 +107,56 @@ class PageController extends Controller
         ]);
     }
 
-    public function packageDetail($slug)
+    private const VIDEOS_PER_PAGE = 4;
+
+    /**
+     * One page of video lessons for a category page: this category's videos
+     * first, then lessons from the other categories ("View more lessons").
+     *
+     * @return array{videos: \Illuminate\Database\Eloquent\Collection<int, Story>, hasMore: bool}
+     */
+    private function categoryVideos(string $slug, int $offset): array
+    {
+        $rows = Story::where('type', 'video')
+            ->where('is_active', true)
+            ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$slug])
+            ->orderByDesc('is_trending')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->skip($offset)
+            ->take(self::VIDEOS_PER_PAGE + 1)
+            ->get();
+
+        return [
+            'videos' => $rows->take(self::VIDEOS_PER_PAGE)->values(),
+            'hasMore' => $rows->count() > self::VIDEOS_PER_PAGE,
+        ];
+    }
+
+    /** JSON endpoint behind the "View more lessons" button. */
+    public function categoryVideosMore(Request $request, string $slug): JsonResponse
+    {
+        $offset = max(0, (int) $request->query('offset', 0));
+
+        return response()->json($this->categoryVideos($slug, $offset));
+    }
+
+    public function packageDetail(string $slug): Response
     {
         $package = Package::where('slug', $slug)->first();
-        if (!$package) {
+        if (! $package) {
             $material = LearningMaterial::where('slug', $slug)->first();
             if ($material) {
                 return $this->materialDetail($slug);
             }
             abort(404);
         }
-        
+
         // Stories for this package category (round instagram stories on detail page)
         $stories = Story::where('is_active', true)
             ->where(function ($query) use ($package) {
                 $query->where('category', $package->category)
-                      ->orWhere('category', 'all');
+                    ->orWhere('category', 'all');
             })
             ->orderBy('is_trending', 'desc')
             ->get();
@@ -128,12 +167,12 @@ class PageController extends Controller
             ->latest()
             ->get();
 
-        $seo = SeoMeta::where('page_key', 'package-' . $slug)->first() ?? (object) [
-            'meta_title' => $package->name . ' | English Mama Coaching',
-            'meta_title_pl' => ($package->name_pl ?: $package->name) . ' | English Mama',
+        $seo = SeoMeta::where('page_key', 'package-'.$slug)->first() ?? (object) [
+            'meta_title' => $package->name.' | English Mama Coaching',
+            'meta_title_pl' => ($package->name_pl ?: $package->name).' | English Mama',
             'meta_description' => $package->description,
             'meta_description_pl' => $package->description_pl ?: $package->description,
-            'keywords' => 'english lesson, ' . $package->category . ', english coaching uk',
+            'keywords' => 'english lesson, '.$package->category.', english coaching uk',
             'og_image' => $package->image_url,
         ];
 
@@ -151,7 +190,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function materialDetail($slug)
+    public function materialDetail(string $slug): Response
     {
         $material = LearningMaterial::where('slug', $slug)->firstOrFail();
 
@@ -159,7 +198,7 @@ class PageController extends Controller
         $stories = Story::where('is_active', true)
             ->where(function ($query) use ($material) {
                 $query->where('category', $material->category)
-                      ->orWhere('category', 'all');
+                    ->orWhere('category', 'all');
             })
             ->orderBy('is_trending', 'desc')
             ->get();
@@ -170,12 +209,12 @@ class PageController extends Controller
             ->latest()
             ->get();
 
-        $seo = SeoMeta::where('page_key', 'material-' . $slug)->first() ?? (object) [
-            'meta_title' => $material->title . ' | English Mama Worksheets',
-            'meta_title_pl' => ($material->title_pl ?: $material->title) . ' | English Mama',
+        $seo = SeoMeta::where('page_key', 'material-'.$slug)->first() ?? (object) [
+            'meta_title' => $material->title.' | English Mama Worksheets',
+            'meta_title_pl' => ($material->title_pl ?: $material->title).' | English Mama',
             'meta_description' => $material->description,
             'meta_description_pl' => $material->description_pl ?: $material->description,
-            'keywords' => 'english worksheet, ' . $material->category . ', pdf workbook uk',
+            'keywords' => 'english worksheet, '.$material->category.', pdf workbook uk',
             'og_image' => $material->preview_image,
         ];
 

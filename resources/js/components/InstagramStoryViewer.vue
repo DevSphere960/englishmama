@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import {
     PhSpeakerSlash,
     PhSpeakerHigh,
@@ -27,34 +27,44 @@ const { t, locale } = useTranslations();
 const currentIndex = ref(props.initialIndex);
 const progress = ref(0);
 const isPaused = ref(false);
-const isMuted = ref(false);
+// Browsers only autoplay video without sound; the speaker button turns sound on.
+const isMuted = ref(true);
+const isLoading = ref(false);
+const failed = ref(false);
 const videoRef = ref(null);
 let timer = null;
+let skipTimer = null;
 
 const currentStory = () => props.stories[currentIndex.value];
+const isVideo = () => currentStory()?.type === 'video';
 
-const startStoryTimer = () => {
+/** PDF stories (and videos whose length is unknown) advance on a timer. */
+const startTimer = (duration) => {
     clearInterval(timer);
-    progress.value = 0;
-
-    const duration = currentStory()?.type === 'video' ? 15000 : 7000;
     const interval = 50;
     const step = (interval / duration) * 100;
-
     timer = setInterval(() => {
         if (!isPaused.value) {
-            progress.value += step;
-            if (progress.value >= 100) {
-                nextStory();
-            }
+            progress.value = Math.min(100, progress.value + step);
+            if (progress.value >= 100) nextStory();
         }
     }, interval);
+};
+
+const resetStory = () => {
+    clearInterval(timer);
+    clearTimeout(skipTimer);
+    progress.value = 0;
+    isPaused.value = false;
+    failed.value = false;
+    isLoading.value = isVideo();
+    if (!isVideo()) startTimer(7000);
 };
 
 const nextStory = () => {
     if (currentIndex.value < props.stories.length - 1) {
         currentIndex.value++;
-        startStoryTimer();
+        resetStory();
     } else {
         emit('close');
     }
@@ -63,15 +73,60 @@ const nextStory = () => {
 const prevStory = () => {
     if (currentIndex.value > 0) {
         currentIndex.value--;
-        startStoryTimer();
+        resetStory();
     }
 };
 
+/* ---------- Video events: progress follows the real video ---------- */
+const playVideo = async () => {
+    const v = videoRef.value;
+    if (!v) return;
+    v.muted = isMuted.value;
+    try {
+        await v.play();
+    } catch (err) {
+        // Sound not allowed yet: retry muted
+        if (err?.name === 'NotAllowedError' && !v.muted) {
+            isMuted.value = true;
+            v.muted = true;
+            try {
+                await v.play();
+            } catch {
+                /* still blocked: the user can tap play */
+                isPaused.value = true;
+            }
+        }
+    }
+};
+
+const onLoaded = () => {
+    isLoading.value = false;
+    const v = videoRef.value;
+    if (v && !Number.isFinite(v.duration)) startTimer(15000);
+    if (!isPaused.value) playVideo();
+};
+
+const onTimeUpdate = () => {
+    const v = videoRef.value;
+    if (v && Number.isFinite(v.duration) && v.duration > 0) {
+        progress.value = (v.currentTime / v.duration) * 100;
+    }
+};
+
+const onVideoError = () => {
+    isLoading.value = false;
+    failed.value = true;
+    // Show the message briefly, then move on
+    skipTimer = setTimeout(nextStory, 4000);
+};
+
 const togglePause = () => {
+    if (failed.value) return;
     isPaused.value = !isPaused.value;
-    if (videoRef.value) {
-        if (isPaused.value) videoRef.value.pause();
-        else videoRef.value.play();
+    const v = videoRef.value;
+    if (v) {
+        if (isPaused.value) v.pause();
+        else playVideo();
     }
 };
 
@@ -79,23 +134,21 @@ const toggleMute = () => {
     isMuted.value = !isMuted.value;
     if (videoRef.value) {
         videoRef.value.muted = isMuted.value;
+        if (!isMuted.value && videoRef.value.paused && !isPaused.value)
+            playVideo();
     }
 };
 
-watch(
-    () => currentIndex.value,
-    () => {
-        progress.value = 0;
-    },
-);
-
 onMounted(() => {
-    startStoryTimer();
+    document.body.style.overflow = 'hidden';
+    resetStory();
     window.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
+    document.body.style.overflow = '';
     clearInterval(timer);
+    clearTimeout(skipTimer);
     window.removeEventListener('keydown', handleKeydown);
 });
 
@@ -108,158 +161,204 @@ const handleKeydown = (e) => {
 </script>
 
 <template>
-    <div class="story-modal-overlay" @click.self="$emit('close')">
-        <div class="story-modal-card">
-            <!-- Top Progress Bars -->
-            <div class="story-progress-strip">
-                <div
-                    v-for="(story, idx) in stories"
-                    :key="story.id"
-                    class="progress-track"
-                >
+    <!-- Rendered on <body>: the stories section is animated with a CSS transform,
+         which would otherwise trap this full-screen overlay inside it. -->
+    <Teleport to="body">
+        <div
+            class="story-modal-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Story"
+            @click.self="$emit('close')"
+        >
+            <div class="story-modal-card">
+                <!-- Top Progress Bars -->
+                <div class="story-progress-strip">
                     <div
-                        class="progress-fill"
-                        :style="{
-                            width:
-                                idx < currentIndex
-                                    ? '100%'
-                                    : idx === currentIndex
-                                      ? `${progress}%`
-                                      : '0%',
-                        }"
-                    ></div>
-                </div>
-            </div>
-
-            <!-- Story Header -->
-            <div class="story-header-bar">
-                <div class="story-author-info">
-                    <img
-                        src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80"
-                        alt="English Mama"
-                        class="author-avatar"
-                    />
-                    <div>
-                        <strong>English Mama </strong>
-                        <small
-                            >{{ currentStory()?.category?.toUpperCase() }} ·
-                            {{
-                                currentStory()?.type === 'video'
-                                    ? 'Reel'
-                                    : 'PDF Guide'
-                            }}</small
-                        >
+                        v-for="(story, idx) in stories"
+                        :key="story.id"
+                        class="progress-track"
+                    >
+                        <div
+                            class="progress-fill"
+                            :style="{
+                                width:
+                                    idx < currentIndex
+                                        ? '100%'
+                                        : idx === currentIndex
+                                          ? `${progress}%`
+                                          : '0%',
+                            }"
+                        ></div>
                     </div>
                 </div>
-                <div class="story-header-actions">
-                    <button
-                        v-if="currentStory()?.type === 'video'"
-                        class="action-btn"
-                        type="button"
-                        @click="toggleMute"
-                    >
-                        <PhSpeakerSlash v-if="isMuted" weight="fill" />
-                        <PhSpeakerHigh v-else weight="fill" />
-                    </button>
-                    <button
-                        class="action-btn"
-                        type="button"
-                        @click="togglePause"
-                    >
-                        <PhPlay v-if="isPaused" weight="fill" />
-                        <PhPause v-else weight="fill" />
-                    </button>
-                    <button
-                        class="action-btn close-btn"
-                        type="button"
-                        @click="$emit('close')"
-                    >
-                        <PhX weight="bold" />
-                    </button>
+
+                <!-- Story Header -->
+                <div class="story-header-bar">
+                    <div class="story-author-info">
+                        <img
+                            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80"
+                            alt="English Mama"
+                            class="author-avatar"
+                        />
+                        <div>
+                            <strong>English Mama </strong>
+                            <small
+                                >{{ currentStory()?.category?.toUpperCase() }} ·
+                                {{
+                                    currentStory()?.type === 'video'
+                                        ? 'Reel'
+                                        : 'PDF Guide'
+                                }}</small
+                            >
+                        </div>
+                    </div>
+                    <div class="story-header-actions">
+                        <button
+                            v-if="currentStory()?.type === 'video'"
+                            class="action-btn"
+                            type="button"
+                            :aria-label="isMuted ? 'Turn sound on' : 'Mute'"
+                            @click.stop="toggleMute"
+                        >
+                            <PhSpeakerSlash v-if="isMuted" weight="fill" />
+                            <PhSpeakerHigh v-else weight="fill" />
+                        </button>
+                        <button
+                            class="action-btn"
+                            type="button"
+                            @click="togglePause"
+                        >
+                            <PhPlay v-if="isPaused" weight="fill" />
+                            <PhPause v-else weight="fill" />
+                        </button>
+                        <button
+                            class="action-btn close-btn"
+                            type="button"
+                            @click="$emit('close')"
+                        >
+                            <PhX weight="bold" />
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Left / Right Click Nav Zones -->
-            <div class="nav-zone nav-left" @click="prevStory"></div>
-            <div class="nav-zone nav-right" @click="nextStory"></div>
+                <!-- Left / Right Click Nav Zones -->
+                <div class="nav-zone nav-left" @click="prevStory"></div>
+                <div class="nav-zone nav-right" @click="nextStory"></div>
 
-            <!-- Main Story Media Content -->
-            <div class="story-body" @click="togglePause">
-                <!-- Video Story -->
-                <template v-if="currentStory()?.type === 'video'">
-                    <video
-                        ref="videoRef"
-                        :src="currentStory()?.media_url"
-                        autoplay
-                        playsinline
-                        loop
-                        :muted="isMuted"
-                        class="story-video"
-                    ></video>
-                </template>
+                <!-- Main Story Media Content -->
+                <div class="story-body" @click="togglePause">
+                    <!-- Video Story -->
+                    <template v-if="currentStory()?.type === 'video'">
+                        <video
+                            :key="currentStory()?.id"
+                            ref="videoRef"
+                            :src="
+                                currentStory()?.media_url ||
+                                currentStory()?.trial_video_url
+                            "
+                            :poster="currentStory()?.thumbnail_url || undefined"
+                            autoplay
+                            muted
+                            playsinline
+                            preload="auto"
+                            class="story-video"
+                            @loadedmetadata="onLoaded"
+                            @timeupdate="onTimeUpdate"
+                            @waiting="isLoading = true"
+                            @playing="isLoading = false"
+                            @ended="nextStory"
+                            @error="onVideoError"
+                        ></video>
+                        <div
+                            v-if="isLoading && !failed"
+                            class="story-state"
+                            aria-live="polite"
+                        >
+                            <span
+                                class="story-spinner"
+                                aria-hidden="true"
+                            ></span>
+                            <span>Loading video…</span>
+                        </div>
+                        <div v-if="failed" class="story-state" role="alert">
+                            <strong
+                                >This video can't be played right now</strong
+                            >
+                            <span>Skipping to the next story…</span>
+                        </div>
+                        <div
+                            v-else-if="isPaused && !isLoading"
+                            class="story-state paused"
+                            aria-hidden="true"
+                        >
+                            <PhPlay weight="fill" />
+                        </div>
+                    </template>
 
-                <!-- PDF Story -->
-                <template v-else>
-                    <div class="story-pdf-card">
-                        <div class="pdf-stamp">PDF GUIDE</div>
-                        <div class="pdf-icon-huge"><PhFilePdf /></div>
-                        <h3>
+                    <!-- PDF Story -->
+                    <template v-else>
+                        <div class="story-pdf-card">
+                            <div class="pdf-stamp">PDF GUIDE</div>
+                            <div class="pdf-icon-huge"><PhFilePdf /></div>
+                            <h3>
+                                {{
+                                    locale === 'pl' && currentStory()?.title_pl
+                                        ? currentStory()?.title_pl
+                                        : currentStory()?.title
+                                }}
+                            </h3>
+                            <p>{{ currentStory()?.caption }}</p>
+                            <a
+                                :href="currentStory()?.media_url"
+                                target="_blank"
+                                download
+                                class="pdf-download-btn"
+                                @click.stop
+                            >
+                                Download PDF Worksheet
+                            </a>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Bottom Caption & Actions -->
+                <div class="story-footer">
+                    <div class="story-caption-box">
+                        <span
+                            v-if="currentStory()?.is_trending"
+                            class="trending-tag"
+                            >TRENDING STORY</span
+                        >
+                        <h4>
                             {{
                                 locale === 'pl' && currentStory()?.title_pl
                                     ? currentStory()?.title_pl
                                     : currentStory()?.title
                             }}
-                        </h3>
+                        </h4>
                         <p>{{ currentStory()?.caption }}</p>
+                    </div>
+                    <div class="story-cta-row">
                         <a
-                            :href="currentStory()?.media_url"
-                            target="_blank"
-                            download
-                            class="pdf-download-btn"
-                            @click.stop
+                            href="#booking"
+                            class="story-cta-btn"
+                            @click="$emit('close')"
                         >
-                            Download PDF Worksheet
+                            Book Free Trial
+                        </a>
+                        <a
+                            href="#services"
+                            class="story-cta-outline"
+                            @click="$emit('close')"
+                        >
+                            View Lessons
                         </a>
                     </div>
-                </template>
-            </div>
-
-            <!-- Bottom Caption & Actions -->
-            <div class="story-footer">
-                <div class="story-caption-box">
-                    <span
-                        v-if="currentStory()?.is_trending"
-                        class="trending-tag"
-                        >TRENDING STORY</span
-                    >
-                    <h4>
-                        {{
-                            locale === 'pl' && currentStory()?.title_pl
-                                ? currentStory()?.title_pl
-                                : currentStory()?.title
-                        }}
-                    </h4>
-                    <p>{{ currentStory()?.caption }}</p>
-                </div>
-                <div class="story-cta-row">
-                    <a
-                        href="#booking"
-                        class="story-cta-btn"
-                        @click="$emit('close')"
-                    >
-                        Book Free Trial
-                    </a>
-                    <a
-                        href="#services"
-                        class="story-cta-outline"
-                        @click="$emit('close')"
-                    >
-                        View Lessons
-                    </a>
                 </div>
             </div>
         </div>
-    </div>
+    </Teleport>
 </template>
 
 <style scoped>
@@ -528,5 +627,52 @@ const handleKeydown = (e) => {
     border-radius: 30px;
     text-align: center;
     text-decoration: none;
+}
+
+.story-state {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    color: #fff;
+    font-size: 14px;
+    background: rgba(17, 14, 20, 0.45);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.story-state strong {
+    font-size: 16px;
+}
+
+.story-state.paused {
+    background: transparent;
+    font-size: 56px;
+    opacity: 0.85;
+}
+
+.story-spinner {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffd21f;
+    animation: story-spin 0.8s linear infinite;
+}
+
+@keyframes story-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .story-spinner {
+        animation-duration: 2s;
+    }
 }
 </style>

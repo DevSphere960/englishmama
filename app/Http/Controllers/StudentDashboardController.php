@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\LearningMaterial;
+use App\Models\MessageRecipient;
 use App\Models\Order;
 use App\Models\Package;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,9 +17,14 @@ class StudentDashboardController extends Controller
     /**
      * A student's own space: only their bookings and orders (matched by account or email).
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $user = $request->user();
+
+        if ($user->isAdmin()) {
+            return redirect('/coach');
+        }
+
         $email = strtolower($user->email);
 
         $bookings = Booking::whereRaw('LOWER(student_email) = ?', [$email])
@@ -51,6 +58,26 @@ class StudentDashboardController extends Controller
                 ->take(4)
                 ->get(['id', 'slug', 'title', 'title_pl', 'category', 'level', 'type']),
             'packages' => Package::where('is_active', true)->orderByDesc('featured')->take(3)->get(),
+            'messages' => MessageRecipient::with('message:id,subject,body,created_at')
+                ->whereRaw('LOWER(email) = ?', [$email])
+                ->latest()->take(10)->get()
+                ->map(fn ($r) => [
+                    'id' => $r->id,
+                    'subject' => $r->message?->subject,
+                    'body' => $r->message?->body,
+                    'sent_at' => $r->created_at?->toIso8601String(),
+                    'read' => $r->read_at !== null,
+                ]),
         ]);
+    }
+
+    /** A student marks one of their own coach messages as read. */
+    public function markRead(Request $request, MessageRecipient $recipient): RedirectResponse
+    {
+        abort_unless(strtolower($recipient->email) === strtolower($request->user()->email), 403);
+
+        $recipient->update(['read_at' => $recipient->read_at ?? now()]);
+
+        return back();
     }
 }

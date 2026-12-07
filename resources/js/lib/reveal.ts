@@ -28,7 +28,10 @@ const getObserver = (): IntersectionObserver | null => {
 
                         // Hand control back to the element's own transitions/hover
                         // effects once the entrance animation has finished.
-                        const delay = parseInt(el.style.getPropertyValue('--reveal-delay') || '0', 10);
+                        const delay = parseInt(
+                            el.style.getPropertyValue('--reveal-delay') || '0',
+                            10,
+                        );
                         window.setTimeout(() => {
                             el.classList.remove('reveal', 'is-visible');
                             el.style.removeProperty('--reveal-delay');

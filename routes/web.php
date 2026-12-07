@@ -1,16 +1,31 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingsController;
+use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Controllers\Admin\CouponsController;
+use App\Http\Controllers\Admin\MessagesController;
+use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\RevenueController;
+use App\Http\Controllers\Admin\StudentsController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\StudentDashboardController;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 // Public Core Pages
 Route::get('/', [HomeController::class, 'index'])->name('home');
+// Alternative home designs (Home Style 2-3). The chosen style is remembered in a cookie
+// so the header, footer and inner pages keep the same look while browsing.
+// The old preview designs were merged into the one final homepage
+Route::redirect('/home-2', '/', 301);
+Route::redirect('/home-3', '/', 301);
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/booking', [PageController::class, 'booking'])->name('booking');
@@ -18,6 +33,7 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 
 // Category & Detail Pages (with Instagram Stories Bar & Comments)
 Route::get('/category/{slug}', [PageController::class, 'category'])->name('category');
+Route::get('/category/{slug}/videos', [PageController::class, 'categoryVideosMore'])->name('category.videos');
 Route::get('/package/{slug}', [PageController::class, 'packageDetail'])->name('package.detail');
 Route::get('/material/{slug}', [PageController::class, 'materialDetail'])->name('material.detail');
 Route::get('/materials/{slug}', [PageController::class, 'materialDetail']);
@@ -31,17 +47,67 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 // Public Interactive APIs
 Route::post('/api/booking', [BookingController::class, 'store'])->name('api.booking.store');
 Route::get('/api/booking/available-slots', [BookingController::class, 'availableSlots'])->name('api.booking.slots');
-Route::post('/api/comments', [CommentController::class, 'store'])->name('api.comments.store');
-Route::post('/api/comments/{comment}/like', [CommentController::class, 'like'])->name('api.comments.like');
+Route::post('/api/comments', [CommentController::class, 'store'])->middleware('throttle:6,1')->name('api.comments.store');
+Route::post('/api/comments/{comment}/like', [CommentController::class, 'like'])->middleware('throttle:30,1')->name('api.comments.like');
 
 // Payment Gateway APIs (PayPal & Stripe)
 Route::post('/api/checkout/paypal/create', [CheckoutController::class, 'paypalCreate'])->name('api.checkout.paypal.create');
 Route::post('/api/checkout/paypal/capture', [CheckoutController::class, 'paypalCapture'])->name('api.checkout.paypal.capture');
+Route::post('/api/enquiries', [EnquiryController::class, 'store'])->middleware('throttle:6,1')->name('api.enquiries.store');
+Route::post('/api/coupons/check', [CheckoutController::class, 'checkCoupon'])->middleware('throttle:20,1')->name('api.coupons.check');
 Route::post('/api/checkout/stripe', [CheckoutController::class, 'stripeCheckout'])->name('api.checkout.stripe');
 
-// Authenticated Admin Dashboard & Management Routes
+// Signed-in area. Coach and student dashboards live at different URLs:
+//   /coach/...  coach/admin studio      /student  student space
+// /dashboard (login redirect, header links) sends each person to their own.
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', function () {
+        return redirect(auth()->user()->isAdmin() ? '/coach' : '/student');
+    })->name('dashboard');
+
+    Route::get('/student', [StudentDashboardController::class, 'index'])->name('student.dashboard');
+    // Students mark a coach message as read
+    Route::post('/student/messages/{recipient}/read', [StudentDashboardController::class, 'markRead'])->name('student.messages.read');
+});
+
+// Content, pricing, bookings, orders, SEO and payment keys: coach/admin only
+Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
+
+    // Coach dashboard pages
+    Route::get('/coach', [OverviewController::class, 'index'])->name('coach.home');
+    Route::get('/coach/calendar', [CalendarController::class, 'index'])->name('admin.calendar');
+    Route::post('/coach/calendar/lessons', [CalendarController::class, 'store'])->name('admin.calendar.store');
+    Route::put('/coach/calendar/availability', [CalendarController::class, 'updateWeekly'])->name('admin.calendar.weekly');
+    Route::post('/coach/calendar/time-off', [CalendarController::class, 'block'])->name('admin.calendar.block');
+    Route::delete('/coach/calendar/time-off/{blocked}', [CalendarController::class, 'unblock'])->name('admin.calendar.unblock');
+
+    Route::get('/coach/enquiries', [EnquiryController::class, 'index'])->name('admin.enquiries');
+    Route::put('/coach/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('admin.enquiries.update');
+    Route::delete('/coach/enquiries/{enquiry}', [EnquiryController::class, 'destroy'])->name('admin.enquiries.delete');
+    Route::get('/coach/bookings', [BookingsController::class, 'index'])->name('admin.bookings');
+
+    Route::get('/coach/students', [StudentsController::class, 'index'])->name('admin.students');
+    Route::get('/coach/students/{email}', [StudentsController::class, 'show'])->where('email', '[^/]+')->name('admin.students.show');
+    Route::put('/coach/students/{email}', [StudentsController::class, 'update'])->where('email', '[^/]+')->name('admin.students.update');
+    Route::post('/coach/students/{email}/notes', [StudentsController::class, 'storeNote'])->where('email', '[^/]+')->name('admin.students.notes.store');
+    Route::delete('/coach/notes/{note}', [StudentsController::class, 'deleteNote'])->name('admin.students.notes.delete');
+
+    Route::get('/coach/revenue', [RevenueController::class, 'index'])->name('admin.revenue');
+    Route::get('/coach/revenue/export', [RevenueController::class, 'export'])->name('admin.revenue.export');
+
+    Route::get('/coach/coupons', [CouponsController::class, 'index'])->name('admin.coupons');
+    Route::post('/coach/coupons', [CouponsController::class, 'store'])->name('admin.coupons.store');
+    Route::delete('/coach/coupons/{coupon}', [CouponsController::class, 'destroy'])->name('admin.coupons.delete');
+
+    Route::get('/coach/messages', [MessagesController::class, 'index'])->name('admin.messages');
+    Route::post('/coach/messages', [MessagesController::class, 'store'])->name('admin.messages.store');
+
+    Route::get('/coach/stories', [AdminDashboardController::class, 'stories'])->name('admin.stories');
+    Route::get('/coach/worksheets', [AdminDashboardController::class, 'worksheets'])->name('admin.worksheets');
+    Route::get('/coach/packages', [AdminDashboardController::class, 'packages'])->name('admin.packages');
+    Route::get('/coach/reviews', [AdminDashboardController::class, 'reviews'])->name('admin.reviews');
+    Route::get('/coach/seo', [AdminDashboardController::class, 'seo'])->name('admin.seo');
+    Route::get('/coach/settings', [AdminDashboardController::class, 'settings'])->name('admin.settings');
 
     // Admin Content Management
     Route::post('/admin/stories', [AdminDashboardController::class, 'storeStory'])->name('admin.stories.store');

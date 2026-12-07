@@ -16,14 +16,27 @@ defineProps<{
         <div class="split-left-hero">
             <!-- Top brand bar -->
             <div class="hero-top-nav">
-                <Link href="/" class="auth-brand" aria-label="English Mama Home">
+                <Link
+                    href="/"
+                    class="auth-brand"
+                    aria-label="English Mama Home"
+                >
                     <span class="auth-brand-sub">English</span>
-                    <strong class="auth-brand-main">Mama<span class="auth-brand-dot">.</span></strong>
-                    <span class="auth-flags">🇬🇧🇵🇱</span>
+                    <strong class="auth-brand-main"
+                        >Mama<span class="auth-brand-dot">.</span></strong
+                    >
                 </Link>
 
-                <button class="auth-lang-btn" type="button" @click="toggleLocale">
-                    {{ locale === 'en' ? '🇵🇱 Switch to Polski' : '🇬🇧 Switch to English' }}
+                <button
+                    class="auth-lang-btn"
+                    type="button"
+                    @click="toggleLocale"
+                >
+                    {{
+                        locale === 'en'
+                            ? 'Switch to Polski'
+                            : 'Switch to English'
+                    }}
                 </button>
             </div>
 
@@ -32,15 +45,13 @@ defineProps<{
                 <div class="hero-glow-blob"></div>
 
                 <!-- Floating stickers matching homepage -->
-                <div class="auth-sticker sticker-1">
-                    Let's<br>Speak! <b>♡</b>
-                </div>
+                <div class="auth-sticker sticker-1">Let's<br />Speak!</div>
                 <div class="auth-sticker sticker-2">
-                    🇬🇧 UK London Flow<br>
-                    <small>🇵🇱 Polish Heart</small>
+                    UK London Flow<br />
+                    <small>Polish Heart</small>
                 </div>
                 <div class="auth-sticker sticker-3">
-                    ☕ Cuppa Tea &<br>Zero Stress!
+                    Cuppa Tea &<br />Zero Stress!
                 </div>
 
                 <!-- Coach Image -->
@@ -52,14 +63,18 @@ defineProps<{
 
                 <div class="auth-floating-badge">
                     <span>OVER 500+ STUDENTS</span>
-                    <strong>Speaking Fearless English! 💬</strong>
+                    <strong>Speaking Fearless English! </strong>
                     <div class="stars-gold">★★★★★ <span>(5.0 Rated)</span></div>
                 </div>
             </div>
 
             <!-- Bottom Student Quote -->
             <div class="hero-bottom-quote">
-                <p>“Przez lata bałam się mówić po angielsku w pracy w Londynie. Z English Mama przełamałam barierę z uśmiechem w zaledwie kilka tygodni!”</p>
+                <p>
+                    “Przez lata bałam się mówić po angielsku w pracy w Londynie.
+                    Z English Mama przełamałam barierę z uśmiechem w zaledwie
+                    kilka tygodni!”
+                </p>
                 <small>— Ania K., Warszawa & London Expats Community</small>
             </div>
         </div>
@@ -72,24 +87,28 @@ defineProps<{
                     <Link href="/" class="auth-brand">
                         <span>English</span>
                         <strong class="text-pink-600">Mama.</strong>
-                        <span>🇬🇧🇵🇱</span>
                     </Link>
                 </div>
 
                 <!-- Form Heading -->
                 <div class="form-header-text">
-                    <span class="auth-eyebrow">Student & Coach Portal ✨</span>
+                    <span class="auth-eyebrow">Student & Coach Portal</span>
                     <h1 v-if="title" class="auth-form-title">{{ title }}</h1>
-                    <p v-if="description" class="auth-form-desc">{{ description }}</p>
+                    <p v-if="description" class="auth-form-desc">
+                        {{ description }}
+                    </p>
                 </div>
 
                 <!-- Main Form (Slot) -->
                 <slot />
 
                 <!-- Back to Homepage Link -->
-                <div class="mt-8 text-center pt-4 border-t border-gray-100">
-                    <Link href="/" class="text-xs font-bold text-gray-500 hover:text-pink-600 transition flex items-center justify-center gap-1">
-                        ← Back to English Mama Website
+                <div class="mt-8 border-t border-gray-100 pt-4 text-center">
+                    <Link
+                        href="/"
+                        class="flex items-center justify-center gap-1 text-xs font-bold text-gray-500 transition hover:text-pink-600"
+                    >
+                        Back to English Mama Website
                     </Link>
                 </div>
             </div>
@@ -192,8 +211,12 @@ defineProps<{
 }
 
 @keyframes blob-float {
-    0% { transform: rotate(-8deg) scale(0.98); }
-    100% { transform: rotate(-3deg) scale(1.04); }
+    0% {
+        transform: rotate(-8deg) scale(0.98);
+    }
+    100% {
+        transform: rotate(-3deg) scale(1.04);
+    }
 }
 
 .auth-coach-img {
@@ -328,14 +351,14 @@ defineProps<{
 }
 
 .auth-eyebrow {
-  display: inline-block;
-  background: #fff0f8;
-  color: #f20b83;
-  font-size: 11px;
-  font-weight: 900;
-  padding: 4px 12px;
-  border-radius: 20px;
-  margin-bottom: 8px;
+    display: inline-block;
+    background: #fff0f8;
+    color: #f20b83;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
 }
 
 .auth-form-title {
@@ -352,7 +375,7 @@ defineProps<{
     margin: 0;
 }
 
-@media(max-width: 1024px) {
+@media (max-width: 1024px) {
     .split-auth-container {
         grid-template-columns: 1fr;
     }

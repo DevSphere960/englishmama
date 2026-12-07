@@ -2,13 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Package extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'slug',
         'name',
@@ -41,7 +39,8 @@ class Package extends Model
         'is_active' => 'boolean',
     ];
 
-    public function comments()
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class, 'commentable_id')
             ->where('commentable_type', 'package')

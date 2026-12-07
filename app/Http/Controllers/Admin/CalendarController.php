@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\BlockedSlot;
+use App\Models\Booking;
+use App\Support\Availability;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class CalendarController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $view = $request->query('view') === 'month' ? 'month' : 'week';
+
+        try {
+            $anchor = Carbon::parse($request->query('date', now()->toDateString()))->startOfDay();
+        } catch (\Throwable) {
+            $anchor = now()->startOfDay();
+        }
+
+        // Month view shows whole weeks (Mon–Sun) around the month
+        [$from, $to] = $view === 'month'
+            ? [$anchor->copy()->startOfMonth()->startOfWeek(), $anchor->copy()->endOfMonth()->endOfWeek()]
+            : [$anchor->copy()->startOfWeek(), $anchor->copy()->endOfWeek()];
+
+        return Inertia::render('admin/Calendar', [
+            'view' => $view,
+            'anchor' => $anchor->toDateString(),
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'bookings' => Booking::whereDate('booking_date', '>=', $from->toDateString())
+                ->whereDate('booking_date', '<=', $to->toDateString())
+                ->orderBy('booking_date')->orderBy('time_slot')->get(),
+            'blocked' => BlockedSlot::whereDate('date', '>=', $from->toDateString())
+                ->whereDate('date', '<=', $to->toDateString())->orderBy('date')->get(),
+            'upcomingTimeOff' => BlockedSlot::whereDate('date', '>=', now()->toDateString())->orderBy('date')->take(20)->get(),
+            'slots' => Availability::SLOTS,
+            'weekly' => Availability::weekly(),
+        ]);
+    }
+
+    /** Coach adds a lesson by hand (phone / WhatsApp bookings). */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'student_name' => 'required|string|max:100',
+            'student_email' => 'required|email|max:150',
+            'student_phone' => 'nullable|string|max:40',
+            'booking_date' => 'required|date',
+            'time_slot' => ['required', 'string', Rule::in(Availability::SLOTS)],
+            'lesson_type' => 'required|string|max:50',
+            'platform' => 'required|string|in:zoom,google_meet,whatsapp',
+            'english_level' => 'nullable|string|max:50',
+            'meeting_link' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        Booking::create([
+            ...$validated,
+            'english_level' => $validated['english_level'] ?? 'Intermediate (B1-B2)',
+            'timezone' => 'UK (GMT)',
+            'status' => 'confirmed',
+        ]);
+
+        return back()->with('success', 'Lesson added to the calendar.');
+    }
+
+    public function updateWeekly(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'weekly' => 'required|array',
+            'weekly.*' => 'array',
+            'weekly.*.*' => ['string', Rule::in(Availability::SLOTS)],
+        ]);
+
+        Availability::saveWeekly($validated['weekly']);
+
+        return back()->with('success', 'Weekly availability saved.');
+    }
+
+    public function block(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'until' => 'nullable|date|after_or_equal:date',
+            'time_slot' => ['nullable', 'string', Rule::in(Availability::SLOTS)],
+            'reason' => 'nullable|string|max:120',
+        ]);
+
+        // A date range blocks whole days; a single slot only applies to one day
+        $start = Carbon::parse($validated['date']);
+        $end = empty($validated['time_slot']) && ! empty($validated['until']) ? Carbon::parse($validated['until']) : $start->copy();
+
+        $slot = $validated['time_slot'] ?? null;
+
+        for ($d = $start->copy(); $d->lte($end) && $start->diffInDays($d) < 92; $d->addDay()) {
+            $exists = BlockedSlot::whereDate('date', $d->toDateString())
+                ->where(fn ($q) => $slot === null ? $q->whereNull('time_slot') : $q->where('time_slot', $slot))
+                ->exists();
+
+            if (! $exists) {
+                BlockedSlot::create(['date' => $d->toDateString(), 'time_slot' => $slot, 'reason' => $validated['reason'] ?? null]);
+            }
+        }
+
+        return back()->with('success', 'Time off saved. Students can no longer book it.');
+    }
+
+    public function unblock(BlockedSlot $blocked): RedirectResponse
+    {
+        $blocked->delete();
+
+        return back()->with('success', 'Time off removed.');
+    }
+}

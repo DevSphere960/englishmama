@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:60',
@@ -37,7 +38,7 @@ class CommentController extends Controller
         ]);
     }
 
-    public function like(Comment $comment)
+    public function like(Comment $comment): JsonResponse
     {
         $comment->increment('likes');
 

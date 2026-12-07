@@ -8,12 +8,15 @@ use App\Models\Package;
 use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function index()
+    /** Most videos shown at once in "Short lessons by category". */
+    private const MAX_VIDEOS = 12;
+
+    public function index(): Response
     {
         $stories = Story::where('is_active', true)
             ->orderBy('sort_order', 'asc')
@@ -54,6 +57,13 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
+        // "Short lessons by category": at most 12 videos, trending first.
+        // "All" shows the 12 trending videos; a category filter shows that category's 12.
+        $videoQuery = fn () => Story::where('type', 'video')->where('is_active', true)
+            ->orderByDesc('is_trending')->orderBy('sort_order')->orderByDesc('id');
+        $videos = fn (string $category) => $videoQuery()->where('category', $category)->take(self::MAX_VIDEOS)->get();
+        $trendingVideos = $videoQuery()->take(self::MAX_VIDEOS)->get();
+
         $categoryVideos = [
             [
                 'slug' => 'conversational',
@@ -62,7 +72,7 @@ class HomeController extends Controller
                 'icon' => '💬',
                 'desc' => 'Overcome your speaking fear with natural British phrasing and zero awkward silences.',
                 'desc_pl' => 'Przełam barierę językową i rozmawiaj swobodnie bez stresu.',
-                'videos' => Story::where('category', 'conversational')->where('type', 'video')->where('is_active', true)->take(4)->get(),
+                'videos' => $videos('conversational'),
             ],
             [
                 'slug' => 'business',
@@ -71,7 +81,7 @@ class HomeController extends Controller
                 'icon' => '💼',
                 'desc' => 'Lead boardroom meetings, ace corporate tech interviews and write persuasive emails.',
                 'desc_pl' => 'Pewność siebie na spotkaniach w korporacji, rozmowach rekrutacyjnych i w mailach.',
-                'videos' => Story::where('category', 'business')->where('type', 'video')->where('is_active', true)->take(4)->get(),
+                'videos' => $videos('business'),
             ],
             [
                 'slug' => 'grammar',
@@ -80,7 +90,7 @@ class HomeController extends Controller
                 'icon' => '✍️',
                 'desc' => 'Untangle English tenses and tricky pitfalls designed specifically for Polish minds.',
                 'desc_pl' => 'Proste wyjaśnienie czasów i pułapek językowych dopasowane do polskich nawyków.',
-                'videos' => Story::where('category', 'grammar')->where('type', 'video')->where('is_active', true)->take(4)->get(),
+                'videos' => $videos('grammar'),
             ],
             [
                 'slug' => 'listening',
@@ -89,7 +99,7 @@ class HomeController extends Controller
                 'icon' => '🎧',
                 'desc' => 'Train your ears to understand rapid connected speech at the station, pub and office.',
                 'desc_pl' => 'Trenuj ucho, aby rozumieć szybką mowę w metrze, w pracy i w rozmowie na żywo.',
-                'videos' => Story::where('category', 'listening')->where('type', 'video')->where('is_active', true)->take(4)->get(),
+                'videos' => $videos('listening'),
             ],
             [
                 'slug' => 'roleplays',
@@ -98,7 +108,7 @@ class HomeController extends Controller
                 'icon' => '🎭',
                 'desc' => 'Navigate airports, cafes, hotels, doctor appointments and emergencies like a London local.',
                 'desc_pl' => 'Praktyczne scenki sytuacyjne: lotnisko, kawiarnia, hotel i wizyta u lekarza.',
-                'videos' => Story::where('category', 'roleplays')->where('type', 'video')->where('is_active', true)->take(4)->get(),
+                'videos' => $videos('roleplays'),
             ],
         ];
 
@@ -109,6 +119,7 @@ class HomeController extends Controller
             'stories' => $stories,
             'packages' => $packages,
             'categoryVideos' => $categoryVideos,
+            'trendingVideos' => $trendingVideos,
             'learningTabs' => $groupedMaterials,
             'comments' => $comments,
             'seo' => $seo,

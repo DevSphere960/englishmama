@@ -11,9 +11,26 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
+            // Self-hosted at build time (no render-blocking Google Fonts @import).
+            // latin-ext is required for Polish characters (ą, ę, ł, ś, ż, ź).
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Nunito', {
+                    weights: [400, 600, 700, 800, 900],
+                    subsets: ['latin', 'latin-ext'],
+                    preload: [
+                        { weight: 400, style: 'normal' },
+                        { weight: 900, style: 'normal' },
+                    ],
+                }),
+                bunny('Playfair Display', {
+                    weights: [700, 900],
+                    subsets: ['latin', 'latin-ext'],
+                    preload: false,
+                }),
+                bunny('Patrick Hand', {
+                    weights: [400],
+                    subsets: ['latin', 'latin-ext'],
+                    preload: false,
                 }),
             ],
         }),
@@ -27,9 +44,10 @@ export default defineConfig({
                 },
             },
         }),
-        wayfinder({
-            formVariants: true,
-        }),
+        // wayfinder({
+        //     formVariants: true,
+        //     command: '',
+        // }),
     ]),
     server: {
         host: '0.0.0.0',

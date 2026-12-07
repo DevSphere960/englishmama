@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Comment;
+use App\Models\LearningMaterial;
 use App\Models\Package;
 use App\Models\Story;
 use App\Models\User;
@@ -29,7 +29,9 @@ test('about page renders successfully', function () {
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page
         ->component('About')
-        ->has('stories')
+        ->has('settings')
+        // the "Daily bite-sized boosts" stories strip was removed from About
+        ->missing('stories')
     );
 });
 
@@ -77,7 +79,7 @@ test('category page renders with round instagram stories for that category', fun
 test('package detail page renders with media, stories, and comments', function () {
     $pkg = Package::first();
 
-    $response = $this->get('/package/' . $pkg->slug);
+    $response = $this->get('/package/'.$pkg->slug);
 
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page
@@ -170,23 +172,23 @@ test('stripe checkout api creates completed order', function () {
 test('dashboard is accessible by authenticated users with management data', function () {
     $user = User::factory()->create(['role' => 'admin']);
 
-    $response = $this->actingAs($user)->get('/dashboard');
+    $response = $this->actingAs($user)->get('/coach');
 
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page
-        ->component('Dashboard')
-        ->has('stats')
-        ->has('stories')
-        ->has('packages')
-        ->has('bookings')
-        ->has('seoMetas')
+        ->component('admin/Overview')
+        ->has('kpis')
+        ->has('trend', 30)
+        ->has('today')
+        ->has('upcoming')
+        ->has('recentOrders')
     );
 });
 
 test('material detail page renders with freemium preview, stories, and comments', function () {
-    $mat = \App\Models\LearningMaterial::first();
+    $mat = LearningMaterial::first();
 
-    $response = $this->get('/material/' . $mat->slug);
+    $response = $this->get('/material/'.$mat->slug);
 
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page
@@ -196,4 +198,48 @@ test('material detail page renders with freemium preview, stories, and comments'
         ->has('stories')
         ->has('comments')
     );
+});
+
+test('the final homepage design: old preview URLs redirect and short lessons are capped at 12', function () {
+    $this->get('/home-2')->assertRedirect('/');
+    $this->get('/home-3')->assertRedirect('/');
+
+    // more than 12 trending videos in one category
+    foreach (range(1, 15) as $i) {
+        Story::create(['title' => "Extra {$i}", 'category' => 'grammar', 'type' => 'video', 'media_url' => '/videos/demo-story.mp4', 'is_trending' => true, 'is_active' => true]);
+    }
+
+    $this->get('/')
+        ->assertSee('em-site', false)
+        ->assertInertia(fn ($page) => $page
+            ->component('Home')
+            ->has('trendingVideos', 12)
+            ->where('trendingVideos.0.is_trending', true)
+            ->where('categoryVideos', fn ($cats) => collect($cats)->every(fn ($c) => count($c['videos']) <= 12))
+            ->missing('homeStyle')
+            ->missing('siteStyle'));
+});
+
+test('demo stories no longer point at the blocked w3schools video', function () {
+    expect(Story::where('media_url', 'like', '%w3schools%')->count())->toBe(0)
+        ->and(file_exists(public_path('videos/demo-story.mp4')))->toBeTrue();
+});
+
+test('category page shows 4 video lessons and "View more lessons" loads the next 4', function () {
+    $this->get('/category/conversational')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Category')
+            ->has('videos', 4)
+            ->where('videosHasMore', true)
+            ->where('videosTotal', Story::where('type', 'video')->where('is_active', true)->where('category', 'conversational')->count())
+            ->where('videos.0.category', 'conversational'));
+
+    $more = $this->getJson('/category/conversational/videos?offset=4')->assertOk();
+    expect($more->json('videos'))->toHaveCount(4)
+        ->and(collect($more->json('videos'))->pluck('category'))->not->toContain('conversational');
+
+    $this->getJson('/category/conversational/videos?offset=999')
+        ->assertOk()
+        ->assertJson(['videos' => [], 'hasMore' => false]);
 });

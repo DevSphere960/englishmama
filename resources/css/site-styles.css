@@ -1,0 +1,418 @@
+/* =============================================================
+   English Mama: final site design ("Sunflower")
+
+   Agreed with the client on 2026-11-29: every page uses the Sunflower
+   design (pink + yellow in equal measure), except the navbar, which keeps
+   the original homepage design. <html> always has the `em-site` class
+   (app.blade.php); prefixing selectors with `html.em-site` lets these rules
+   beat the components' scoped styles without !important.
+============================================================= */
+
+html.em-site {
+    --sun-brown: #6b3e12;
+    --sun-orange: #f08c00;
+    --sun-cream: #fffaf0;
+    --surface: #fff8e6;
+    --line: #f1e4c3;
+    --pink-soft: #fff1c2;
+    --pink-line: #f6d77a;
+}
+
+html.em-site body,
+html.em-site .english-coach-page {
+    background: var(--sun-cream);
+}
+
+html.em-site ::selection {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+/* pink buttons and yellow icon tiles keep the two colours side by side
+   (page content and footer only: the navbar keeps its original icons) */
+html.em-site :is(main, .site-footer) .icon-chip {
+    background: var(--yellow-soft);
+    border-color: #f6dc7a;
+}
+
+/* Header: the final design keeps the original homepage navbar, so give the
+   header and mobile drawer back the original colour tokens. */
+html.em-site :is(.site-header, .drawer, .drawer-backdrop) {
+    --surface: #fbf8fa;
+    --line: #efe6ec;
+    --pink-soft: #fff0f7;
+    --pink-line: #fbd3e6;
+}
+
+/* Inner page hero */
+html.em-site .page-hero {
+    background: linear-gradient(105deg, #ffe3f0 0 50%, #fff3b8 50%);
+    border-bottom: 4px solid;
+    border-image: linear-gradient(90deg, var(--pink) 50%, var(--yellow) 50%) 1;
+}
+
+html.em-site .page-hero .orb-pink {
+    background: rgba(224, 6, 122, 0.35);
+}
+
+html.em-site .page-hero .orb-yellow {
+    background: rgba(255, 210, 31, 0.7);
+}
+
+html.em-site .page-hero p {
+    color: var(--ink-2);
+}
+
+/* Marquee */
+html.em-site .marquee {
+    background: var(--sun-cream);
+}
+
+html.em-site .marquee-item::after {
+    border-radius: 50%;
+}
+
+html.em-site .marquee-item:nth-child(odd)::after {
+    background: var(--pink);
+}
+
+html.em-site .marquee-item:nth-child(even)::after {
+    background: var(--yellow);
+}
+
+/* Trending Lessons & PDFs */
+html.em-site .insta-stories-container {
+    background:
+        radial-gradient(
+            400px 200px at 0% 100%,
+            rgba(224, 6, 122, 0.12),
+            transparent 70%
+        ),
+        radial-gradient(
+            400px 200px at 100% 0%,
+            rgba(255, 210, 31, 0.35),
+            transparent 70%
+        ),
+        #fff;
+    border: 2px dashed #f1cf6a;
+    border-radius: 32px;
+}
+
+html.em-site .insta-gradient-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+html.em-site .story-ring {
+    background: linear-gradient(
+        45deg,
+        var(--yellow) 0 50%,
+        var(--pink) 50% 100%
+    );
+}
+
+html.em-site .story-ring.is-trending::before {
+    background: conic-gradient(var(--yellow) 0 50%, var(--pink) 50% 100%);
+}
+
+/* Coaching built around how you learn */
+html.em-site .benefit-card {
+    border: 0;
+    border-radius: 30px 30px 30px 8px;
+    background: #fff;
+    box-shadow:
+        0 2px 0 #f1e4c3,
+        0 14px 30px -18px rgba(107, 62, 18, 0.35);
+}
+
+html.em-site .benefit-card:nth-child(even) {
+    border-radius: 30px 30px 8px 30px;
+}
+
+html.em-site .benefit-card::before {
+    background: linear-gradient(90deg, var(--pink), var(--yellow));
+}
+
+/* odd cards bloom yellow, even cards bloom pink */
+html.em-site .benefit-card:nth-child(odd):hover {
+    background: var(--yellow);
+}
+
+html.em-site .benefit-card:nth-child(odd):hover p {
+    color: #3d2a12;
+}
+
+html.em-site .benefit-card:nth-child(even):hover {
+    background: var(--pink);
+    color: #fff;
+}
+
+html.em-site .benefit-card:nth-child(even):hover p {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+html.em-site .benefit-num {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+html.em-site .benefit-card:nth-child(even) .benefit-num {
+    background: var(--pink);
+    color: #fff;
+}
+
+html.em-site .benefit-card:nth-child(even):hover .benefit-num {
+    background: #fff;
+    color: var(--pink);
+}
+
+/* Short lessons by category */
+html.em-site .cat-filter-btn:hover {
+    border-color: var(--pink);
+    color: var(--pink);
+}
+
+html.em-site .cat-filter-btn.active {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--ink);
+    box-shadow: 0 8px 18px rgba(230, 160, 0, 0.3);
+}
+
+html.em-site .cat-filter-btn.active .count-pill {
+    background: var(--ink);
+    color: var(--yellow);
+}
+
+html.em-site .cat-group-container {
+    border: 0;
+    border-left: 6px solid var(--yellow);
+    border-radius: 8px 28px 28px 8px;
+}
+
+html.em-site .cat-group-container:nth-child(even) {
+    border-left-color: var(--pink);
+}
+
+html.em-site .video-cat-tag {
+    background: var(--yellow-soft);
+    color: #8a5a00;
+}
+
+html.em-site .home-video-card:hover .home-video-play-btn {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+/* English Mama Learning Hub */
+html.em-site .learning-section {
+    margin-bottom: 90px;
+    padding: 48px;
+    border-radius: 40px;
+    background:
+        radial-gradient(
+            500px 260px at 100% 100%,
+            rgba(255, 210, 31, 0.35),
+            transparent 70%
+        ),
+        radial-gradient(
+            500px 260px at 0% 0%,
+            rgba(255, 255, 255, 0.14),
+            transparent 70%
+        ),
+        var(--pink);
+    color: #fff;
+}
+
+html.em-site .learning-intro h2 span,
+html.em-site .learning-intro .eyebrow {
+    color: var(--yellow);
+}
+
+html.em-site .learning-intro p {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+html.em-site .learning-doodle {
+    color: var(--ink);
+}
+
+html.em-site .learning-tabs {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: transparent;
+}
+
+html.em-site .learning-tabs button {
+    color: #fff;
+}
+
+html.em-site .learning-tabs button.active {
+    background: var(--yellow);
+    color: var(--ink);
+    box-shadow: none;
+}
+
+html.em-site .learning-tabs button:hover {
+    color: var(--yellow);
+}
+
+html.em-site .learning-tabs button.active:hover {
+    color: var(--ink);
+}
+
+html.em-site .material-card {
+    border-color: transparent;
+    color: var(--ink);
+}
+
+html.em-site .pdf-icon {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+/* Lessons & Packages */
+html.em-site .package-card {
+    border-radius: 28px;
+    border-color: var(--line);
+}
+
+html.em-site .package-card.featured {
+    background: linear-gradient(180deg, #fff3b8 0%, #fff 70%);
+    border: 2px solid var(--yellow);
+}
+
+html.em-site .package-card li svg {
+    color: var(--pink);
+}
+
+/* Booking banner */
+html.em-site .booking-banner {
+    background: linear-gradient(100deg, var(--yellow) 0 62%, #ffc400);
+    border-left: 10px solid var(--pink);
+}
+
+html.em-site .booking-illustration {
+    background: var(--pink);
+    color: #fff;
+}
+
+html.em-site .booking-illustration .spark {
+    color: var(--yellow);
+}
+
+/* Real progress, real smiles: original homepage layout and review card;
+   only the left rating card uses the Sunflower (pink) design */
+html.em-site .rating-panel {
+    background: var(--pink);
+}
+
+html.em-site .rating-panel::before {
+    background: radial-gradient(
+        circle,
+        rgba(255, 210, 31, 0.6),
+        transparent 70%
+    );
+}
+
+/* Footer */
+html.em-site .site-footer {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+html.em-site .site-footer::before {
+    background: linear-gradient(175deg, transparent 48%, var(--yellow) 50%);
+}
+
+html.em-site .site-footer .brand-sub-light,
+html.em-site .site-footer .footer-col h3 {
+    color: var(--ink);
+}
+
+html.em-site .site-footer .brand-main-light {
+    color: var(--pink);
+}
+
+html.em-site .site-footer .brand-dot {
+    color: var(--ink);
+}
+
+html.em-site .site-footer .footer-tagline {
+    color: var(--sun-brown);
+}
+
+html.em-site
+    .site-footer
+    :is(
+        .footer-desc,
+        .footer-link,
+        .contact-link,
+        .copyright-text,
+        .footer-lang-btn,
+        .back-top-link
+    ) {
+    color: #3d2a12;
+}
+
+html.em-site .site-footer :is(.footer-link, .contact-link):hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html.em-site .site-footer .social-badge {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+}
+
+html.em-site .site-footer .social-badge:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+html.em-site .site-footer .whatsapp-pill {
+    background: var(--whatsapp);
+    border-color: var(--whatsapp);
+    color: #fff;
+}
+
+html.em-site .site-footer .trial-pill {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+}
+
+html.em-site .site-footer .trial-pill:hover {
+    background: var(--ink);
+}
+
+/* bottom bar turns pink across the full width */
+html.em-site .site-footer {
+    padding-bottom: 0;
+}
+
+html.em-site .site-footer .footer-bottom {
+    width: 100%;
+    padding: 18px max(16px, calc((100% - 1200px) / 2));
+    border-top: 0;
+    background: var(--pink);
+}
+
+html.em-site
+    .site-footer
+    .footer-bottom
+    :is(.copyright-text, .footer-lang-btn, .back-top-link, .credit a) {
+    color: #fff;
+}
+
+html.em-site .site-footer .credit {
+    border-left-color: rgba(255, 255, 255, 0.4);
+}

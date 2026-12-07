@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
 use App\Models\Order;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -13,9 +15,27 @@ class CheckoutController extends Controller
     /**
      * Get PayPal Base URL based on mode
      */
+    /**
+     * Simulated payments (no real PayPal/Stripe call) are only allowed while
+     * developing locally or running the test suite, never on a live server.
+     */
+    protected function simulatedPaymentsAllowed(): bool
+    {
+        return app()->environment(['local', 'testing']);
+    }
+
+    protected function paymentNotConfigured(string $provider): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => "{$provider} payments are not set up yet. Please contact us to book.",
+        ], 503);
+    }
+
     protected function getPayPalBaseUrl(): string
     {
-        $mode = config('services.paypal.mode', env('PAYPAL_MODE', 'sandbox'));
+        $mode = config('services.paypal.mode', 'sandbox');
+
         return $mode === 'live'
             ? 'https://api-m.paypal.com'
             : 'https://api-m.sandbox.paypal.com';
@@ -26,8 +46,8 @@ class CheckoutController extends Controller
      */
     protected function getPayPalAccessToken(): ?string
     {
-        $clientId = config('services.paypal.client_id', env('PAYPAL_CLIENT_ID'));
-        $secret = config('services.paypal.secret', env('PAYPAL_CLIENT_SECRET'));
+        $clientId = config('services.paypal.client_id');
+        $secret = config('services.paypal.secret');
 
         if (empty($clientId) || empty($secret)) {
             return null;
@@ -35,9 +55,8 @@ class CheckoutController extends Controller
 
         try {
             $response = Http::asForm()
-                ->withoutVerifying()
                 ->withBasicAuth($clientId, $secret)
-                ->post($this->getPayPalBaseUrl() . '/v1/oauth2/token', [
+                ->post($this->getPayPalBaseUrl().'/v1/oauth2/token', [
                     'grant_type' => 'client_credentials',
                 ]);
 
@@ -45,18 +64,67 @@ class CheckoutController extends Controller
                 return $response->json('access_token');
             }
 
-            Log::error('PayPal token error: ' . $response->body());
+            Log::error('PayPal token error: '.$response->body());
         } catch (\Throwable $e) {
-            Log::error('PayPal token exception: ' . $e->getMessage());
+            Log::error('PayPal token exception: '.$e->getMessage());
         }
 
         return null;
     }
 
     /**
+     * Basket subtotal and a valid coupon's discount, worked out on the server.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array{subtotal: float, discount: float, coupon: ?Coupon, error: ?string}
+     */
+    protected function pricing(array $items, ?string $code): array
+    {
+        $subtotal = round((float) collect($items)->sum(fn ($item) => (float) ($item['price'] ?? 0) * ($item['quantity'] ?? 1)), 2);
+
+        if (trim((string) $code) === '') {
+            return ['subtotal' => $subtotal, 'discount' => 0.0, 'coupon' => null, 'error' => null];
+        }
+
+        $coupon = Coupon::findByCode($code);
+        $error = $coupon ? $coupon->problemFor($subtotal) : 'This code is not valid.';
+
+        return [
+            'subtotal' => $subtotal,
+            'discount' => $error ? 0.0 : $coupon->discountFor($subtotal),
+            'coupon' => $error ? null : $coupon,
+            'error' => $error,
+        ];
+    }
+
+    /** Cart: check a discount code before paying. */
+    public function checkCoupon(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|max:30',
+            'items' => 'required|array',
+        ]);
+
+        $p = $this->pricing($validated['items'], $validated['code']);
+
+        if ($p['error']) {
+            return response()->json(['valid' => false, 'message' => $p['error']], 422);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'code' => $p['coupon']->code,
+            'label' => $p['coupon']->label(),
+            'subtotal' => $p['subtotal'],
+            'discount' => $p['discount'],
+            'total' => round(max($p['subtotal'] - $p['discount'], 0), 2),
+        ]);
+    }
+
+    /**
      * Create PayPal Order (API)
      */
-    public function paypalCreate(Request $request)
+    public function paypalCreate(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'items' => 'required|array',
@@ -64,16 +132,20 @@ class CheckoutController extends Controller
             'customer_email' => 'required|email',
         ]);
 
-        $subtotal = collect($validated['items'])->sum(function ($item) {
-            return (float)$item['price'] * ($item['quantity'] ?? 1);
-        });
+        $p = $this->pricing($validated['items'], $request->input('coupon_code'));
+        if ($p['error']) {
+            return response()->json(['success' => false, 'message' => $p['error']], 422);
+        }
+        $subtotal = $p['subtotal'];
+        $discount = $p['discount'];
+        $total = round($subtotal - $discount, 2);
 
         // Ensure minimum amount
-        if ($subtotal <= 0) {
-            $subtotal = 1.00;
+        if ($total <= 0) {
+            $total = 1.00;
         }
 
-        $orderNumber = 'EM-' . strtoupper(Str::random(8));
+        $orderNumber = 'EM-'.strtoupper(Str::random(8));
 
         // Create pending order record in database
         $order = Order::create([
@@ -84,7 +156,9 @@ class CheckoutController extends Controller
             'payment_method' => 'paypal',
             'items' => $validated['items'],
             'subtotal' => $subtotal,
-            'total' => $subtotal,
+            'discount' => $discount,
+            'coupon_code' => $p['coupon']?->code,
+            'total' => $total,
             'currency' => 'GBP',
             'payment_status' => 'pending',
         ]);
@@ -94,8 +168,7 @@ class CheckoutController extends Controller
         if ($token) {
             try {
                 $response = Http::withToken($token)
-                    ->withoutVerifying()
-                    ->post($this->getPayPalBaseUrl() . '/v2/checkout/orders', [
+                    ->post($this->getPayPalBaseUrl().'/v2/checkout/orders', [
                         'intent' => 'CAPTURE',
                         'purchase_units' => [
                             [
@@ -103,7 +176,7 @@ class CheckoutController extends Controller
                                 'description' => 'English Mama - Lesson Package Booking',
                                 'amount' => [
                                     'currency_code' => 'GBP',
-                                    'value' => number_format($subtotal, 2, '.', ''),
+                                    'value' => number_format($total, 2, '.', ''),
                                 ],
                             ],
                         ],
@@ -120,7 +193,7 @@ class CheckoutController extends Controller
                 if ($response->successful()) {
                     $paypalOrder = $response->json();
                     $paypalOrderId = $paypalOrder['id'];
-                    $approveLink = collect($paypalOrder['links'] ?? [])
+                    $approveLink = collect((array) ($paypalOrder['links'] ?? []))
                         ->firstWhere('rel', 'approve')['href'] ?? null;
 
                     return response()->json([
@@ -129,26 +202,33 @@ class CheckoutController extends Controller
                         'order_number' => $orderNumber,
                         'paypal_order_id' => $paypalOrderId,
                         'approval_url' => $approveLink,
-                        'amount' => $subtotal,
+                        'amount' => $total,
                         'currency' => 'GBP',
                     ]);
                 }
 
-                Log::error('PayPal Order create error: ' . $response->body());
+                Log::error('PayPal Order create error: '.$response->body());
             } catch (\Throwable $e) {
-                Log::error('PayPal Order create exception: ' . $e->getMessage());
+                Log::error('PayPal Order create exception: '.$e->getMessage());
             }
         }
 
-        // Fallback for simulation / sandbox
-        $paypalOrderId = 'PAYPAL-' . strtoupper(Str::random(12));
+        // Simulated PayPal order: local development and tests only
+        if (! $this->simulatedPaymentsAllowed()) {
+            $order->update(['payment_status' => 'failed']);
+
+            return $this->paymentNotConfigured('PayPal');
+        }
+
+        $paypalOrderId = 'PAYPAL-'.strtoupper(Str::random(12));
+
         return response()->json([
             'success' => true,
             'order_id' => $order->id,
             'order_number' => $orderNumber,
             'paypal_order_id' => $paypalOrderId,
-            'approval_url' => 'https://www.sandbox.paypal.com/checkoutnow?token=' . $paypalOrderId,
-            'amount' => $subtotal,
+            'approval_url' => 'https://www.sandbox.paypal.com/checkoutnow?token='.$paypalOrderId,
+            'amount' => $total,
             'currency' => 'GBP',
         ]);
     }
@@ -156,7 +236,7 @@ class CheckoutController extends Controller
     /**
      * Capture / Confirm PayPal Order
      */
-    public function paypalCapture(Request $request)
+    public function paypalCapture(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'order_number' => 'required|string',
@@ -164,34 +244,57 @@ class CheckoutController extends Controller
         ]);
 
         $order = Order::where('order_number', $validated['order_number'])->first();
+        if (! $order) {
+            return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
         $paypalOrderId = $validated['paypal_order_id'] ?? null;
-        $transactionId = $paypalOrderId;
+        $simulated = $paypalOrderId === null || str_starts_with($paypalOrderId, 'PAYPAL-');
+        $transactionId = null;
 
-        $token = $this->getPayPalAccessToken();
+        if ($simulated) {
+            // Simulated order ids never touch PayPal: local development and tests only
+            if (! $this->simulatedPaymentsAllowed()) {
+                return $this->paymentNotConfigured('PayPal');
+            }
+            $transactionId = $paypalOrderId ?: 'TXN-'.Str::random(10);
+        } else {
+            // Real PayPal order: only mark the order paid after PayPal confirms the capture
+            $token = $this->getPayPalAccessToken();
+            if (! $token) {
+                return $this->paymentNotConfigured('PayPal');
+            }
 
-        if ($token && $paypalOrderId && !str_starts_with($paypalOrderId, 'PAYPAL-')) {
             try {
                 $response = Http::withToken($token)
-                    ->withoutVerifying()
                     ->withHeaders(['Content-Type' => 'application/json'])
-                    ->post($this->getPayPalBaseUrl() . "/v2/checkout/orders/{$paypalOrderId}/capture");
+                    ->post($this->getPayPalBaseUrl()."/v2/checkout/orders/{$paypalOrderId}/capture");
 
-                if ($response->successful()) {
-                    $captureData = $response->json();
-                    $transactionId = $captureData['purchase_units'][0]['payments']['captures'][0]['id'] ?? $paypalOrderId;
+                if ($response->successful() && $response->json('status') === 'COMPLETED') {
+                    $transactionId = $response->json('purchase_units.0.payments.captures.0.id') ?? $paypalOrderId;
                 } else {
-                    Log::error('PayPal capture error: ' . $response->body());
+                    Log::error('PayPal capture error: '.$response->body());
                 }
             } catch (\Throwable $e) {
-                Log::error('PayPal capture exception: ' . $e->getMessage());
+                Log::error('PayPal capture exception: '.$e->getMessage());
+            }
+
+            if ($transactionId === null) {
+                $order->update(['payment_status' => 'failed']);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'PayPal could not confirm the payment. You have not been charged.',
+                ], 402);
             }
         }
 
-        if ($order) {
+        if ($order->payment_status !== 'completed') {
             $order->update([
-                'transaction_id' => $transactionId ?: ('TXN-' . Str::random(10)),
+                'transaction_id' => $transactionId,
                 'payment_status' => 'completed',
             ]);
+            $this->countCouponUse($order);
         }
 
         return response()->json([
@@ -204,23 +307,33 @@ class CheckoutController extends Controller
     /**
      * Stripe Checkout Integration
      */
-    public function stripeCheckout(Request $request)
+    public function stripeCheckout(Request $request): JsonResponse
     {
+        // Stripe is not integrated yet: this records a simulated payment, so it
+        // only runs while developing locally or in tests.
+        if (! $this->simulatedPaymentsAllowed()) {
+            return $this->paymentNotConfigured('Card');
+        }
+
         $validated = $request->validate([
             'items' => 'required|array',
             'customer_name' => 'required|string',
             'customer_email' => 'required|email',
         ]);
 
-        $subtotal = collect($validated['items'])->sum(function ($item) {
-            return (float)$item['price'] * ($item['quantity'] ?? 1);
-        });
+        $p = $this->pricing($validated['items'], $request->input('coupon_code'));
+        if ($p['error']) {
+            return response()->json(['success' => false, 'message' => $p['error']], 422);
+        }
+        $subtotal = $p['subtotal'];
+        $discount = $p['discount'];
+        $total = round($subtotal - $discount, 2);
 
-        if ($subtotal <= 0) {
-            $subtotal = 1.00;
+        if ($total <= 0) {
+            $total = 1.00;
         }
 
-        $orderNumber = 'EM-' . strtoupper(Str::random(8));
+        $orderNumber = 'EM-'.strtoupper(Str::random(8));
 
         $order = Order::create([
             'order_number' => $orderNumber,
@@ -228,18 +341,29 @@ class CheckoutController extends Controller
             'customer_name' => $validated['customer_name'],
             'customer_email' => $validated['customer_email'],
             'payment_method' => 'stripe',
-            'transaction_id' => 'ch_' . Str::random(16),
+            'transaction_id' => 'ch_'.Str::random(16),
             'items' => $validated['items'],
             'subtotal' => $subtotal,
-            'total' => $subtotal,
+            'discount' => $discount,
+            'coupon_code' => $p['coupon']?->code,
+            'total' => $total,
             'currency' => 'GBP',
             'payment_status' => 'completed',
         ]);
+
+        $this->countCouponUse($order);
 
         return response()->json([
             'success' => true,
             'message' => 'Payment processed successfully via Stripe!',
             'order' => $order,
         ]);
+    }
+
+    protected function countCouponUse(Order $order): void
+    {
+        if ($order->coupon_code) {
+            Coupon::where('code', $order->coupon_code)->increment('used_count');
+        }
     }
 }
