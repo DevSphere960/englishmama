@@ -299,7 +299,7 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     inset: 0;
     width: 100%;
     height: 100%;
-    fill: rgba(107, 62, 18, 0.14);
+    fill: rgba(23, 21, 27, 0.08);
 }
 
 .sun-inner {
@@ -331,7 +331,7 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     height: 18px;
     border-radius: 50%;
     background:
-        radial-gradient(circle, #6b3e12 0 35%, transparent 36%),
+        radial-gradient(circle, #e0067a 0 35%, transparent 36%),
         conic-gradient(
             from 0deg,
             #ffd21f 0 10%,
@@ -480,13 +480,11 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     aspect-ratio: 1;
     border-radius: 50%;
     overflow: hidden;
-    border: 8px solid #6b3e12;
-    outline: 3px dashed rgba(255, 210, 31, 0.9);
-    outline-offset: -14px;
+    border: 7px solid #ffffff;
     box-shadow:
-        inset 0 0 0 3px #3d2208,
-        0 10px 30px rgba(60, 30, 0, 0.35);
-    background: #6b3e12;
+        0 0 0 5px var(--pink),
+        0 14px 32px rgba(224, 6, 122, 0.28);
+    background: #ffffff;
 }
 
 .flower-track,

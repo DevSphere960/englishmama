@@ -1,30 +1,37 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { PhPencilSimple, PhTrash } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 
-defineProps<{ stories: Array<Record<string, any>> }>();
+const props = defineProps<{
+    stories: Array<Record<string, any>>;
+    categories?: Array<Record<string, any>>;
+}>();
 
-const CATEGORIES: Record<string, string> = {
-    conversational: 'Conversational',
-    business: 'Business English',
-    grammar: 'Grammar & slang',
-    listening: 'Listening',
-    roleplays: 'Role-plays',
-    all: 'All categories',
-};
+const categoryOptions = computed(() => {
+    const map: Record<string, string> = {};
+    for (const c of props.categories || []) {
+        map[c.slug] = c.name;
+    }
+    map.all = 'All categories';
+    return map;
+});
+const customCategoryMode = ref(false);
 
 const blank = () => ({
     id: null as number | null,
     title: '',
     title_pl: '',
-    category: 'conversational',
+    category: props.categories?.[0]?.slug || 'all',
     type: 'video',
-    storage_provider: 'cloudflare',
+    storage_provider: 'local',
     media_url: '',
+    media_file: null as File | null,
     trial_video_url: '',
+    trial_video_file: null as File | null,
     thumbnail_url: '',
+    thumbnail_file: null as File | null,
     duration: '0:30',
     is_trending: true,
     caption: '',
@@ -37,6 +44,7 @@ const edit = (s?: Record<string, any>) => {
     form.clearErrors();
     form.defaults(blank());
     form.reset();
+    customCategoryMode.value = false;
     if (s)
         Object.assign(
             form,
@@ -52,6 +60,7 @@ const edit = (s?: Record<string, any>) => {
 
 const save = () =>
     form.post('/admin/stories', {
+        forceFormData: true,
         preserveScroll: true,
         onSuccess: () => (open.value = false),
     });
@@ -139,7 +148,7 @@ const remove = (s: Record<string, any>) => {
                                 }}</span
                             >
                         </td>
-                        <td>{{ CATEGORIES[s.category] || s.category }}</td>
+                        <td>{{ categoryOptions[s.category] || s.category }}</td>
                         <td class="a-dim">
                             <span
                                 v-if="s.is_trending"
@@ -181,10 +190,10 @@ const remove = (s: Record<string, any>) => {
         wide
         @close="open = false"
     >
-        <p class="a-hint" style="margin: 0 0 14px">
-            Tip: upload videos to Cloudflare R2 or Stream (free tier) and paste
-            the public link. A 30-second teaser lets students preview before
-            buying.
+        <p class="a-sub">
+            Upload real video files (MP4/WebM) or PDFs directly, or paste a
+            Cloudflare / external link. You can pick any category or create a
+            new one on the fly.
         </p>
         <form id="story-form" class="a-form" @submit.prevent="save">
             <div class="a-row">
@@ -217,20 +226,36 @@ const remove = (s: Record<string, any>) => {
                     </select>
                 </div>
                 <div class="a-field">
-                    <label class="a-label" for="st-cat">Category</label
-                    ><select
+                    <label class="a-label" for="st-cat">Category</label>
+                    <select
+                        v-if="!customCategoryMode"
                         id="st-cat"
                         v-model="form.category"
                         class="a-input"
                     >
                         <option
-                            v-for="(l, k) in CATEGORIES"
+                            v-for="(l, k) in categoryOptions"
                             :key="k"
                             :value="k"
                         >
                             {{ l }}
                         </option>
                     </select>
+                    <input
+                        v-else
+                        id="st-cat"
+                        v-model="form.category"
+                        class="a-input"
+                        placeholder="Type new category name"
+                    />
+                    <button
+                        type="button"
+                        class="a-hint"
+                        style="background:none;border:0;padding:0;color:var(--a-pink);cursor:pointer;text-align:left;"
+                        @click="customCategoryMode = !customCategoryMode"
+                    >
+                        {{ customCategoryMode ? '← Pick existing category' : '+ Type new category' }}
+                    </button>
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="st-dur">Duration</label
@@ -242,31 +267,57 @@ const remove = (s: Record<string, any>) => {
                     />
                 </div>
             </div>
-            <div class="a-field">
-                <label class="a-label" for="st-media">Video / file link *</label
-                ><input
-                    id="st-media"
-                    v-model="form.media_url"
-                    class="a-input"
-                    placeholder="https://pub-….r2.dev/video.mp4"
-                    required
-                /><span v-if="form.errors.media_url" class="a-error">{{
-                    form.errors.media_url
-                }}</span>
+            <div class="a-row">
+                <div class="a-field">
+                    <label class="a-label" for="st-media-file"
+                        >Upload real Video / PDF file</label
+                    ><input
+                        id="st-media-file"
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime,application/pdf"
+                        class="a-input"
+                        @change="
+                            (e: Event) =>
+                                (form.media_file =
+                                    (e.target as HTMLInputElement).files?.[0] ??
+                                    null)
+                        "
+                    />
+                    <span class="a-hint">Up to 100MB MP4, WebM, MOV or PDF.</span>
+                </div>
+                <div class="a-field">
+                    <label class="a-label" for="st-media"
+                        >Or paste Video / file URL</label
+                    ><input
+                        id="st-media"
+                        v-model="form.media_url"
+                        class="a-input"
+                        placeholder="https://... or /storage/..."
+                    /><span v-if="form.errors.media_url" class="a-error">{{
+                        form.errors.media_url
+                    }}</span>
+                </div>
             </div>
             <div class="a-row">
                 <div class="a-field">
-                    <label class="a-label" for="st-trial"
-                        >Teaser video link</label
+                    <label class="a-label" for="st-thumb-file"
+                        >Upload thumbnail image</label
                     ><input
-                        id="st-trial"
-                        v-model="form.trial_video_url"
+                        id="st-thumb-file"
+                        type="file"
+                        accept="image/*"
                         class="a-input"
+                        @change="
+                            (e: Event) =>
+                                (form.thumbnail_file =
+                                    (e.target as HTMLInputElement).files?.[0] ??
+                                    null)
+                        "
                     />
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="st-thumb"
-                        >Thumbnail image link</label
+                        >Or thumbnail image URL</label
                     ><input
                         id="st-thumb"
                         v-model="form.thumbnail_url"
@@ -276,17 +327,13 @@ const remove = (s: Record<string, any>) => {
             </div>
             <div class="a-row">
                 <div class="a-field">
-                    <label class="a-label" for="st-store">Stored on</label
-                    ><select
-                        id="st-store"
-                        v-model="form.storage_provider"
+                    <label class="a-label" for="st-trial"
+                        >Teaser video link (optional)</label
+                    ><input
+                        id="st-trial"
+                        v-model="form.trial_video_url"
                         class="a-input"
-                    >
-                        <option value="cloudflare">
-                            Cloudflare R2 / Stream
-                        </option>
-                        <option value="custom">Other link</option>
-                    </select>
+                    />
                 </div>
                 <div class="a-field" style="align-content: end">
                     <label class="a-check"

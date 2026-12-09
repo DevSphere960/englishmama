@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import {
     PhFilePdf as FileText,
@@ -18,7 +18,19 @@ const props = defineProps({
 
 const { t, locale } = useTranslations();
 const { addToCart } = useCart();
-const activeTab = ref('listening');
+const activeTab = ref(props.tabs?.[0]?.id || '');
+watch(
+    () => props.tabs,
+    (newTabs) => {
+        if (
+            newTabs?.length &&
+            !newTabs.some((t) => t.id === activeTab.value)
+        ) {
+            activeTab.value = newTabs[0].id;
+        }
+    },
+    { immediate: true },
+);
 const selectedTab = computed(
     () => props.tabs.find((tab) => tab.id === activeTab.value) || props.tabs[0],
 );
@@ -47,7 +59,7 @@ const handleMaterialAction = (material) => {
 </script>
 
 <template>
-    <section id="learning" class="learning-section section-wrap">
+    <section v-if="tabs && tabs.length" id="learning" class="learning-section section-wrap">
         <div v-reveal class="learning-intro">
             <span class="eyebrow">{{ t('hub.eyebrow') }}</span>
             <h2>
@@ -126,11 +138,12 @@ const handleMaterialAction = (material) => {
                     >
                         <strong>
                             {{
-                                material.price === 'Free' || material.price == 0
-                                    ? 'Free'
-                                    : typeof material.price === 'number'
-                                      ? `£${material.price.toFixed(2)}`
-                                      : material.price
+                                material.price === 'Free' ||
+                                Number(material.price) <= 0
+                                    ? locale === 'pl'
+                                        ? 'Darmowe'
+                                        : 'Free'
+                                    : `£${Number(material.price).toFixed(2)}`
                             }}
                         </strong>
                         <div class="flex gap-1">

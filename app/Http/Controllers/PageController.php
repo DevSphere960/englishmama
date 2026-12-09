@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\LearningMaterial;
 use App\Models\Package;
@@ -93,9 +94,11 @@ class PageController extends Controller
             ->get();
 
         $settings = SiteSetting::pluck('value', 'key');
+        $category = Category::where('slug', $slug)->first();
 
         return Inertia::render('Category', [
             'categorySlug' => $slug,
+            'category' => $category,
             'stories' => $stories,
             'videos' => $videoPage['videos'],
             'videosHasMore' => $videoPage['hasMore'],

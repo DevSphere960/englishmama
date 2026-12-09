@@ -1,11 +1,40 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import { PhEnvelopeSimple as Mail } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import { categoryIcon, categoryLinks } from '../lib/ui';
 import BrandIcon from './BrandIcon.vue';
 
 const { t, locale, toggleLocale } = useTranslations();
+const page = usePage();
+
+const dynamicCategories = computed(() => {
+    const list = page.props.navCategories;
+    return Array.isArray(list) && list.length ? list : categoryLinks;
+});
+const siteSettings = computed(() => page.props.siteSettings || {});
+const brandSub = computed(() => siteSettings.value.brand_sub || 'English');
+const brandMain = computed(() => siteSettings.value.brand_main || 'Mama');
+const siteLogo = computed(() => siteSettings.value.site_logo || '');
+const contactEmail = computed(
+    () => siteSettings.value.contact_email || 'hello@englishmama.co.uk',
+);
+const contactPhone = computed(
+    () => siteSettings.value.phone || '+44 7700 900077',
+);
+const whatsappNum = computed(() =>
+    String(siteSettings.value.whatsapp_number || '447700900077').replace(
+        /\D/g,
+        '',
+    ),
+);
+const instagramUrl = computed(
+    () => siteSettings.value.instagram_url || 'https://instagram.com',
+);
+const tiktokUrl = computed(
+    () => siteSettings.value.tiktok_url || 'https://tiktok.com',
+);
 
 const navLinks = [
     { labelKey: 'nav.home', href: '/' },
@@ -28,14 +57,24 @@ const year = new Date().getFullYear();
                     prefetch
                     class="brand brand-light"
                     href="/"
-                    aria-label="English Mama Home"
+                    :aria-label="`${brandSub} ${brandMain} Home`"
                 >
-                    <span class="brand-sub-light">English</span>
-                    <strong class="brand-main-light"
-                        >Mama<span class="brand-dot">.</span></strong
-                    >
+                    <img
+                        v-if="siteLogo"
+                        :src="siteLogo"
+                        :alt="`${brandSub} ${brandMain}`"
+                        style="height: 44px; width: auto; object-fit: contain; margin-bottom: 6px; border-radius: 10px;"
+                    />
+                    <template v-else>
+                        <span class="brand-sub-light">{{ brandSub }}</span>
+                        <strong class="brand-main-light"
+                            >{{ brandMain }}<span class="brand-dot">.</span></strong
+                        >
+                    </template>
                 </Link>
-                <p class="footer-tagline">{{ t('footer.tagline') }}</p>
+                <p class="footer-tagline">
+                    {{ siteSettings.tagline || t('footer.tagline') }}
+                </p>
                 <p class="footer-desc">
                     {{
                         locale === 'pl'
@@ -46,7 +85,7 @@ const year = new Date().getFullYear();
 
                 <div class="footer-social-strip">
                     <a
-                        href="https://instagram.com"
+                        :href="instagramUrl"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="social-badge"
@@ -55,7 +94,7 @@ const year = new Date().getFullYear();
                         <BrandIcon name="instagram" />
                     </a>
                     <a
-                        href="https://tiktok.com"
+                        :href="tiktokUrl"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="social-badge"
@@ -64,7 +103,7 @@ const year = new Date().getFullYear();
                         <BrandIcon name="tiktok" />
                     </a>
                     <a
-                        href="https://wa.me/447700900077?text=Hi%20English%20Mama!"
+                        :href="`https://wa.me/${whatsappNum}?text=Hi%20English%20Mama!`"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="social-badge"
@@ -73,7 +112,7 @@ const year = new Date().getFullYear();
                         <BrandIcon name="whatsapp" />
                     </a>
                     <a
-                        href="mailto:hello@englishmama.co.uk"
+                        :href="`mailto:${contactEmail}`"
                         class="social-badge"
                         aria-label="Email"
                     >
@@ -109,12 +148,16 @@ const year = new Date().getFullYear();
                 <div class="footer-links-list">
                     <Link
                         prefetch
-                        v-for="cat in categoryLinks"
+                        v-for="cat in dynamicCategories"
                         :key="cat.slug"
                         :href="`/category/${cat.slug}`"
                         class="footer-link"
                     >
-                        {{ locale === 'pl' ? cat.name_pl : cat.name }}
+                        {{
+                            locale === 'pl' && cat.name_pl
+                                ? cat.name_pl
+                                : cat.name
+                        }}
                     </Link>
                 </div>
             </div>
@@ -122,17 +165,17 @@ const year = new Date().getFullYear();
             <div class="footer-col footer-contact-col">
                 <h3>{{ locale === 'pl' ? 'Kontakt' : 'Get in touch' }}</h3>
                 <div class="footer-contact-list">
+                    <a :href="`mailto:${contactEmail}`" class="contact-link">
+                        {{ contactEmail }}
+                    </a>
                     <a
-                        href="mailto:hello@englishmama.co.uk"
+                        :href="`tel:${contactPhone.replace(/\s+/g, '')}`"
                         class="contact-link"
                     >
-                        hello@englishmama.co.uk
-                    </a>
-                    <a href="tel:+447700900077" class="contact-link">
-                        +44 7700 900077 (UK)
+                        {{ contactPhone }}
                     </a>
                     <a
-                        href="https://wa.me/447700900077?text=Hi%20English%20Mama!"
+                        :href="`https://wa.me/${whatsappNum}?text=Hi%20English%20Mama!`"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="whatsapp-pill"

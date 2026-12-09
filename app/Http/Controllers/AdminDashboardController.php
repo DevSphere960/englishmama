@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\LearningMaterial;
 use App\Models\Package;
@@ -11,6 +12,7 @@ use App\Models\SiteSetting;
 use App\Models\Story;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,10 +21,74 @@ class AdminDashboardController extends Controller
 {
     /* ---------- Content pages (each sidebar item is its own page) ---------- */
 
+    public function categories(): Response
+    {
+        return Inertia::render('admin/Categories', [
+            'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
+        ]);
+    }
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'id' => 'nullable|integer',
+            'name' => 'required|string|max:100',
+            'name_pl' => 'nullable|string|max:100',
+            'slug' => 'nullable|string|max:100',
+            'icon' => 'nullable|string|max:30',
+            'description' => 'nullable|string|max:500',
+            'description_pl' => 'nullable|string|max:500',
+            'sort_order' => 'nullable|integer',
+            'is_active' => 'boolean',
+        ]);
+
+        $slug = Str::slug($validated['slug'] ?: $validated['name']);
+        if ($slug === '') {
+            $slug = 'category-'.time();
+        }
+
+        if (! empty($validated['id'])) {
+            $category = Category::whereKey($validated['id'])->firstOrFail();
+            $existing = Category::where('slug', $slug)->where('id', '!=', $category->id)->exists();
+            if ($existing) {
+                $slug .= '-'.$category->id;
+            }
+            $category->update([
+                ...$validated,
+                'slug' => $slug,
+                'sort_order' => $validated['sort_order'] ?? 0,
+                'is_active' => $validated['is_active'] ?? true,
+            ]);
+        } else {
+            $base = $slug;
+            $i = 2;
+            while (Category::where('slug', $slug)->exists()) {
+                $slug = "{$base}-{$i}";
+                $i++;
+            }
+            Category::create([
+                ...$validated,
+                'slug' => $slug,
+                'sort_order' => $validated['sort_order'] ?? (Category::max('sort_order') + 1),
+                'is_active' => $validated['is_active'] ?? true,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Category saved successfully!');
+    }
+
+    public function deleteCategory(Category $category): RedirectResponse
+    {
+        $category->delete();
+
+        return redirect()->back()->with('success', 'Category deleted!');
+    }
+
     public function stories(): Response
     {
         return Inertia::render('admin/Stories', [
-            'stories' => Story::orderBy('sort_order')->get(),
+            'stories' => Story::orderBy('sort_order')->orderByDesc('id')->get(),
+            'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 
@@ -30,6 +96,7 @@ class AdminDashboardController extends Controller
     {
         return Inertia::render('admin/Worksheets', [
             'materials' => LearningMaterial::latest()->get(),
+            'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 
@@ -57,13 +124,55 @@ class AdminDashboardController extends Controller
     public function settings(): Response
     {
         return Inertia::render('admin/Settings', [
-            'settings' => SiteSetting::whereIn('key', ['meta_pixel_id', 'google_analytics_id', 'whatsapp_number', 'paypal_client_id', 'contact_email'])
-                ->pluck('value', 'key'),
+            'settings' => SiteSetting::whereIn('key', [
+                'site_logo',
+                'brand_sub',
+                'brand_main',
+                'tagline',
+                'phone',
+                'instagram_url',
+                'tiktok_url',
+                'meta_pixel_id',
+                'google_analytics_id',
+                'whatsapp_number',
+                'paypal_client_id',
+                'contact_email',
+            ])->pluck('value', 'key'),
         ]);
     }
 
     /**
-     * Store or update Instagram Story
+     * Ensure a category exists in the dynamic categories table when coach types a new one.
+     */
+    protected function ensureCategoryExists(string $categoryInput): string
+    {
+        $trimmed = trim($categoryInput);
+        if ($trimmed === '' || $trimmed === 'all') {
+            return 'all';
+        }
+
+        $slug = Str::slug($trimmed);
+        if ($slug === '') {
+            return $trimmed;
+        }
+
+        $existing = Category::where('slug', $slug)->first();
+        if (! $existing) {
+            Category::create([
+                'slug' => $slug,
+                'name' => Str::title(str_replace('-', ' ', $trimmed)),
+                'name_pl' => Str::title(str_replace('-', ' ', $trimmed)),
+                'icon' => '📚',
+                'sort_order' => (int) Category::max('sort_order') + 1,
+                'is_active' => true,
+            ]);
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Store or update Instagram Story / Real Video
      */
     public function storeStory(Request $request): RedirectResponse
     {
@@ -71,33 +180,62 @@ class AdminDashboardController extends Controller
             'id' => 'nullable|integer',
             'title' => 'required|string|max:150',
             'title_pl' => 'nullable|string|max:150',
-            'category' => 'required|string|max:50',
+            'category' => 'required|string|max:100',
             'type' => 'required|string|in:video,pdf',
-            'media_url' => 'required|string',
+            'media_url' => 'nullable|string',
+            'media_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v,application/pdf|max:102400',
             'trial_video_url' => 'nullable|string',
-            'storage_provider' => 'nullable|string|in:cloudflare,custom',
+            'trial_video_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:102400',
+            'storage_provider' => 'nullable|string|in:cloudflare,custom,local',
             'thumbnail_url' => 'nullable|string',
+            'thumbnail_file' => 'nullable|image|max:10240',
             'duration' => 'nullable|string',
             'is_trending' => 'boolean',
             'caption' => 'nullable|string',
         ]);
 
-        if (empty($validated['storage_provider'])) {
-            $validated['storage_provider'] = 'cloudflare';
+        if ($request->hasFile('media_file')) {
+            $path = $request->file('media_file')->store('stories/media', 'public');
+            $validated['media_url'] = Storage::url($path);
+            $validated['storage_provider'] = 'local';
         }
+
+        if ($request->hasFile('trial_video_file')) {
+            $path = $request->file('trial_video_file')->store('stories/trials', 'public');
+            $validated['trial_video_url'] = Storage::url($path);
+        } elseif (empty($validated['trial_video_url']) && $validated['type'] === 'video' && ! empty($validated['media_url'])) {
+            $validated['trial_video_url'] = $validated['media_url'];
+        }
+
+        if ($request->hasFile('thumbnail_file')) {
+            $path = $request->file('thumbnail_file')->store('stories/thumbnails', 'public');
+            $validated['thumbnail_url'] = Storage::url($path);
+        }
+
+        if (empty($validated['media_url'])) {
+            return redirect()->back()->withErrors(['media_url' => 'Please upload a video/PDF file or paste a media URL.'])->withInput();
+        }
+
+        if (empty($validated['storage_provider'])) {
+            $validated['storage_provider'] = 'local';
+        }
+
+        $validated['category'] = $this->ensureCategoryExists($validated['category']);
+
+        unset($validated['media_file'], $validated['trial_video_file'], $validated['thumbnail_file']);
 
         if (! empty($validated['id'])) {
             $story = Story::whereKey($validated['id'])->firstOrFail();
             $story->update($validated);
         } else {
-            $story = Story::create([
+            Story::create([
                 ...$validated,
-                'sort_order' => Story::max('sort_order') + 1,
+                'sort_order' => (int) Story::max('sort_order') + 1,
                 'is_active' => true,
             ]);
         }
 
-        return redirect()->back()->with('success', 'Instagram Story saved successfully!');
+        return redirect()->back()->with('success', 'Story / video saved successfully!');
     }
 
     public function deleteStory(Story $story): RedirectResponse
@@ -108,7 +246,7 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Store or update Learning Material / Video Lecture with Cloudflare storage
+     * Store or update Learning Material / Digital PDF / Video Lecture
      */
     public function storeMaterial(Request $request): RedirectResponse
     {
@@ -116,13 +254,16 @@ class AdminDashboardController extends Controller
             'id' => 'nullable|integer',
             'title' => 'required|string|max:150',
             'title_pl' => 'nullable|string|max:150',
-            'category' => 'required|string|max:50',
+            'category' => 'required|string|max:100',
             'level' => 'required|string|max:50',
             'type' => 'required|string|max:50',
             'price' => 'required|numeric|min:0',
             'file_url' => 'nullable|string',
+            'pdf_file' => 'nullable|file|mimes:pdf,zip,mp3,mp4,webm,mov|max:102400',
             'trial_video_url' => 'nullable|string',
+            'trial_video_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:102400',
             'preview_image' => 'nullable|string',
+            'preview_image_file' => 'nullable|image|max:10240',
             'description' => 'required|string',
             'description_pl' => 'nullable|string',
             'free_preview_text' => 'nullable|string',
@@ -130,9 +271,29 @@ class AdminDashboardController extends Controller
             'storage_provider' => 'nullable|string',
         ]);
 
-        if (empty($validated['storage_provider'])) {
-            $validated['storage_provider'] = 'cloudflare';
+        if ($request->hasFile('pdf_file')) {
+            $path = $request->file('pdf_file')->store('materials/files', 'public');
+            $validated['file_url'] = Storage::url($path);
+            $validated['storage_provider'] = 'local';
         }
+
+        if ($request->hasFile('trial_video_file')) {
+            $path = $request->file('trial_video_file')->store('materials/trials', 'public');
+            $validated['trial_video_url'] = Storage::url($path);
+        }
+
+        if ($request->hasFile('preview_image_file')) {
+            $path = $request->file('preview_image_file')->store('materials/previews', 'public');
+            $validated['preview_image'] = Storage::url($path);
+        }
+
+        if (empty($validated['storage_provider'])) {
+            $validated['storage_provider'] = 'local';
+        }
+
+        $validated['category'] = $this->ensureCategoryExists($validated['category']);
+
+        unset($validated['pdf_file'], $validated['trial_video_file'], $validated['preview_image_file']);
 
         if (! empty($validated['id'])) {
             $material = LearningMaterial::whereKey($validated['id'])->firstOrFail();
@@ -151,7 +312,7 @@ class AdminDashboardController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Material / Video Lecture saved successfully!');
+        return redirect()->back()->with('success', 'Material / Digital Product saved successfully!');
     }
 
     public function deleteMaterial(LearningMaterial $material): RedirectResponse
@@ -244,11 +405,35 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Update Site Settings (Analytics, Pixels, PayPal)
+     * Update Site Settings (Branding, Logo, Contact, Analytics, Pixels, PayPal)
      */
     public function updateSettings(Request $request): RedirectResponse
     {
-        $allowed = ['meta_pixel_id', 'google_analytics_id', 'whatsapp_number', 'paypal_client_id', 'contact_email'];
+        $request->validate([
+            'logo_file' => 'nullable|image|max:5120',
+            'remove_logo' => 'nullable|boolean',
+        ]);
+
+        if ($request->boolean('remove_logo')) {
+            SiteSetting::set('site_logo', '');
+        } elseif ($request->hasFile('logo_file')) {
+            $path = $request->file('logo_file')->store('branding', 'public');
+            SiteSetting::set('site_logo', Storage::url($path), 'branding');
+        }
+
+        $allowed = [
+            'brand_sub',
+            'brand_main',
+            'tagline',
+            'phone',
+            'instagram_url',
+            'tiktok_url',
+            'meta_pixel_id',
+            'google_analytics_id',
+            'whatsapp_number',
+            'paypal_client_id',
+            'contact_email',
+        ];
         $settings = array_intersect_key((array) $request->input('settings', []), array_flip($allowed));
 
         foreach ($settings as $key => $val) {

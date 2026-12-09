@@ -74,13 +74,13 @@ const closeStory = () => {
                             :src="
                                 sizedImage(
                                     story.thumbnail_url,
-                                    160,
+                                    240,
                                     PLACEHOLDER_IMAGE,
                                 )
                             "
                             :alt="story.title"
-                            width="80"
-                            height="80"
+                            width="110"
+                            height="110"
                             loading="lazy"
                             decoding="async"
                             @error="imgFallback"
@@ -227,8 +227,8 @@ const closeStory = () => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 90px;
-    flex: 0 0 90px;
+    width: 124px;
+    flex: 0 0 124px;
     cursor: pointer;
     transition: transform 0.35s var(--ease-spring);
     user-select: none;
@@ -248,10 +248,10 @@ const closeStory = () => {
 }
 
 .story-ring {
-    width: 76px;
-    height: 76px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
-    padding: 3px;
+    padding: 4px;
     background: linear-gradient(
         45deg,
         var(--yellow) 0%,
@@ -392,6 +392,17 @@ const closeStory = () => {
         flex-direction: column;
         align-items: flex-start;
         gap: 6px;
+    }
+
+    .story-bubble-wrap {
+        width: 106px;
+        flex: 0 0 106px;
+    }
+
+    .story-ring {
+        width: 96px;
+        height: 96px;
+        padding: 3.5px;
     }
 }
 </style>

@@ -11,6 +11,7 @@ import { PhPlay as Play, PhX as X } from '@phosphor-icons/vue';
 import SiteHeader from '../components/SiteHeader.vue';
 import HeroSunflower from '../components/heroes/HeroSunflower.vue';
 import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
+import AboutStorySection from '../components/AboutStorySection.vue';
 import YellowCreativeSection from '../components/YellowCreativeSection.vue';
 import BenefitStrip from '../components/BenefitStrip.vue';
 import LearningHub from '../components/LearningHub.vue';
@@ -148,6 +149,8 @@ onBeforeUnmount(() => {
             <div v-reveal class="section-wrap">
                 <InstagramStoriesBar :stories="stories" />
             </div>
+
+            <AboutStorySection v-reveal />
 
             <YellowCreativeSection :content="settings" />
 

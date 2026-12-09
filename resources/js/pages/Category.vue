@@ -42,6 +42,7 @@ const CartDrawer = defineAsyncComponent(
 
 const props = defineProps({
     categorySlug: String,
+    category: { type: Object, default: null },
     stories: Array,
     videos: { type: Array, default: () => [] },
     videosHasMore: { type: Boolean, default: false },
@@ -104,8 +105,24 @@ const categoryMeta = {
     },
 };
 
-const cat = computed(
-    () =>
+const cat = computed(() => {
+    if (props.category) {
+        return {
+            title: props.category.name,
+            title_pl: props.category.name_pl || props.category.name,
+            hl: '',
+            hl_pl: '',
+            desc:
+                props.category.description ||
+                'Focused learning materials and live lessons with English Mama.',
+            desc_pl:
+                props.category.description_pl ||
+                props.category.description ||
+                'Dedykowane materiały i lekcje na żywo z English Mama.',
+        };
+    }
+
+    return (
         categoryMeta[props.categorySlug] || {
             title: props.categorySlug
                 ? `${props.categorySlug.charAt(0).toUpperCase()}${props.categorySlug.slice(1)}`
@@ -115,8 +132,9 @@ const cat = computed(
             hl_pl: '',
             desc: 'Focused learning materials and live lessons with English Mama.',
             desc_pl: 'Dedykowane materiały i lekcje na żywo z English Mama.',
-        },
-);
+        }
+    );
+});
 
 // Video lessons: 4 at first, "View more lessons" loads the next 4 from the server
 const videoList = ref([...props.videos]);

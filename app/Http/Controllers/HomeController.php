@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\LearningMaterial;
 use App\Models\Package;
@@ -25,32 +26,38 @@ class HomeController extends Controller
         $packages = Package::where('is_active', true)->get();
 
         $rawMaterials = LearningMaterial::where('is_active', true)->get();
-        $groupedMaterials = [
-            [
-                'id' => 'listening',
-                'label' => 'Listening',
-                'icon' => '🎧',
-                'materials' => $rawMaterials->where('category', 'listening')->values(),
-            ],
-            [
-                'id' => 'vocabulary',
-                'label' => 'Vocabulary',
-                'icon' => '📚',
-                'materials' => $rawMaterials->where('category', 'vocabulary')->values(),
-            ],
-            [
-                'id' => 'roleplays',
-                'label' => 'Role-plays',
-                'icon' => '🎭',
-                'materials' => $rawMaterials->where('category', 'roleplays')->values(),
-            ],
-            [
-                'id' => 'grammar',
-                'label' => 'Grammar',
-                'icon' => '✍️',
-                'materials' => $rawMaterials->where('category', 'grammar')->values(),
-            ],
-        ];
+        $dbCategories = Category::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        // Build Learning Hub tabs dynamically from DB categories + any extra material categories
+        $groupedMaterials = [];
+        $seenMaterialCats = [];
+        foreach ($dbCategories as $cat) {
+            $items = $rawMaterials->where('category', $cat->slug)->values();
+            if ($items->isNotEmpty()) {
+                $groupedMaterials[] = [
+                    'id' => $cat->slug,
+                    'label' => $cat->name,
+                    'label_pl' => $cat->name_pl,
+                    'icon' => $cat->icon ?: '📚',
+                    'materials' => $items,
+                ];
+                $seenMaterialCats[] = $cat->slug;
+            }
+        }
+        foreach ($rawMaterials->groupBy('category') as $catSlug => $items) {
+            if ($catSlug && ! in_array($catSlug, $seenMaterialCats, true)) {
+                $groupedMaterials[] = [
+                    'id' => $catSlug,
+                    'label' => ucfirst(str_replace('-', ' ', $catSlug)),
+                    'label_pl' => ucfirst(str_replace('-', ' ', $catSlug)),
+                    'icon' => '📚',
+                    'materials' => $items->values(),
+                ];
+            }
+        }
 
         $comments = Comment::where('is_approved', true)
             ->latest()
@@ -64,53 +71,34 @@ class HomeController extends Controller
         $videos = fn (string $category) => $videoQuery()->where('category', $category)->take(self::MAX_VIDEOS)->get();
         $trendingVideos = $videoQuery()->take(self::MAX_VIDEOS)->get();
 
-        $categoryVideos = [
-            [
-                'slug' => 'conversational',
-                'title' => 'Conversational English & Real Slang',
-                'title_pl' => 'Swobodne Konwersacje & Prawdziwy Slang',
-                'icon' => '💬',
-                'desc' => 'Overcome your speaking fear with natural British phrasing and zero awkward silences.',
-                'desc_pl' => 'Przełam barierę językową i rozmawiaj swobodnie bez stresu.',
-                'videos' => $videos('conversational'),
-            ],
-            [
-                'slug' => 'business',
-                'title' => 'Business, Tech & Career English',
-                'title_pl' => 'Angielski w Biznesie, IT i Pracy',
-                'icon' => '💼',
-                'desc' => 'Lead boardroom meetings, ace corporate tech interviews and write persuasive emails.',
-                'desc_pl' => 'Pewność siebie na spotkaniach w korporacji, rozmowach rekrutacyjnych i w mailach.',
-                'videos' => $videos('business'),
-            ],
-            [
-                'slug' => 'grammar',
-                'title' => 'Grammar Traps & Polish False Friends',
-                'title_pl' => 'Gramatyka bez Bólu & Fałszywi Przyjaciele',
-                'icon' => '✍️',
-                'desc' => 'Untangle English tenses and tricky pitfalls designed specifically for Polish minds.',
-                'desc_pl' => 'Proste wyjaśnienie czasów i pułapek językowych dopasowane do polskich nawyków.',
-                'videos' => $videos('grammar'),
-            ],
-            [
-                'slug' => 'listening',
-                'title' => 'British Accent & Rapid Listening Hub',
-                'title_pl' => 'Rozumienie ze Słuchu & Akcent Brytyjski',
-                'icon' => '🎧',
-                'desc' => 'Train your ears to understand rapid connected speech at the station, pub and office.',
-                'desc_pl' => 'Trenuj ucho, aby rozumieć szybką mowę w metrze, w pracy i w rozmowie na żywo.',
-                'videos' => $videos('listening'),
-            ],
-            [
-                'slug' => 'roleplays',
-                'title' => 'Travel & Real-Life UK Roleplays',
-                'title_pl' => 'Podróże, Lotniska & Scenki z Życia w UK',
-                'icon' => '🎭',
-                'desc' => 'Navigate airports, cafes, hotels, doctor appointments and emergencies like a London local.',
-                'desc_pl' => 'Praktyczne scenki sytuacyjne: lotnisko, kawiarnia, hotel i wizyta u lekarza.',
-                'videos' => $videos('roleplays'),
-            ],
-        ];
+        $categoryVideos = [];
+        $seenVideoCats = [];
+        foreach ($dbCategories as $cat) {
+            $catVids = $videos($cat->slug);
+            $categoryVideos[] = [
+                'slug' => $cat->slug,
+                'title' => $cat->name,
+                'title_pl' => $cat->name_pl ?: $cat->name,
+                'icon' => $cat->icon ?: '🎬',
+                'desc' => $cat->description ?: '',
+                'desc_pl' => $cat->description_pl ?: ($cat->description ?: ''),
+                'videos' => $catVids,
+            ];
+            $seenVideoCats[] = $cat->slug;
+        }
+        foreach ($trendingVideos->pluck('category')->merge(Story::where('type', 'video')->where('is_active', true)->distinct()->pluck('category'))->unique() as $extraSlug) {
+            if ($extraSlug && $extraSlug !== 'all' && ! in_array($extraSlug, $seenVideoCats, true)) {
+                $categoryVideos[] = [
+                    'slug' => $extraSlug,
+                    'title' => ucfirst(str_replace('-', ' ', $extraSlug)),
+                    'title_pl' => ucfirst(str_replace('-', ' ', $extraSlug)),
+                    'icon' => '🎬',
+                    'desc' => '',
+                    'desc_pl' => '',
+                    'videos' => $videos($extraSlug),
+                ];
+            }
+        }
 
         $seo = SeoMeta::where('page_key', 'home')->first();
         $settings = SiteSetting::pluck('value', 'key');

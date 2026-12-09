@@ -1,33 +1,40 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { PhArrowSquareOut, PhPencilSimple, PhTrash } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import { money } from '@/lib/admin';
 
-defineProps<{ materials: Array<Record<string, any>> }>();
+const props = defineProps<{
+    materials: Array<Record<string, any>>;
+    categories?: Array<Record<string, any>>;
+}>();
 
-const CATEGORIES: Record<string, string> = {
-    vocabulary: 'Vocabulary',
-    listening: 'Listening',
-    grammar: 'Grammar',
-    roleplays: 'Role-plays',
-    business: 'Business',
-};
+const categoryOptions = computed(() => {
+    const map: Record<string, string> = {};
+    for (const c of props.categories || []) {
+        map[c.slug] = c.name;
+    }
+    return map;
+});
+const customCategoryMode = ref(false);
 const LEVELS = ['A1–A2', 'A2–B1', 'B1–B2', 'B2–C1', 'All levels'];
 
 const blank = () => ({
     id: null as number | null,
     title: '',
     title_pl: '',
-    category: 'vocabulary',
+    category: props.categories?.[0]?.slug || 'vocabulary',
     level: 'B1–B2',
     type: 'PDF',
     price: 4.99 as number | string,
-    storage_provider: 'cloudflare',
+    storage_provider: 'local',
     file_url: '',
+    pdf_file: null as File | null,
     trial_video_url: '',
+    trial_video_file: null as File | null,
     preview_image: '',
+    preview_image_file: null as File | null,
     description: '',
     description_pl: '',
     free_preview_text: '',
@@ -41,6 +48,7 @@ const edit = (m?: Record<string, any>) => {
     form.clearErrors();
     form.defaults(blank());
     form.reset();
+    customCategoryMode.value = false;
     if (m)
         Object.assign(
             form,
@@ -56,6 +64,7 @@ const edit = (m?: Record<string, any>) => {
 
 const save = () =>
     form.post('/admin/materials', {
+        forceFormData: true,
         preserveScroll: true,
         onSuccess: () => (open.value = false),
     });
@@ -121,7 +130,7 @@ const remove = (m: Record<string, any>) => {
                                 {{ m.description }}
                             </div>
                         </td>
-                        <td>{{ CATEGORIES[m.category] || m.category }}</td>
+                        <td>{{ categoryOptions[m.category] || m.category }}</td>
                         <td>
                             <span class="a-pill">{{ m.level }}</span>
                         </td>
@@ -197,20 +206,36 @@ const remove = (m: Record<string, any>) => {
             </div>
             <div class="a-row three">
                 <div class="a-field">
-                    <label class="a-label" for="mt-cat">Category</label
-                    ><select
+                    <label class="a-label" for="mt-cat">Category</label>
+                    <select
+                        v-if="!customCategoryMode"
                         id="mt-cat"
                         v-model="form.category"
                         class="a-input"
                     >
                         <option
-                            v-for="(l, k) in CATEGORIES"
+                            v-for="(l, k) in categoryOptions"
                             :key="k"
                             :value="k"
                         >
                             {{ l }}
                         </option>
                     </select>
+                    <input
+                        v-else
+                        id="mt-cat"
+                        v-model="form.category"
+                        class="a-input"
+                        placeholder="Type new category name"
+                    />
+                    <button
+                        type="button"
+                        class="a-hint"
+                        style="background:none;border:0;padding:0;color:var(--a-pink);cursor:pointer;text-align:left;"
+                        @click="customCategoryMode = !customCategoryMode"
+                    >
+                        {{ customCategoryMode ? '← Pick existing category' : '+ Type new category' }}
+                    </button>
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="mt-lvl">Level</label
@@ -235,21 +260,64 @@ const remove = (m: Record<string, any>) => {
             </div>
             <div class="a-row">
                 <div class="a-field">
-                    <label class="a-label" for="mt-file">Full PDF link</label
+                    <label class="a-label" for="mt-pdf-file"
+                        >Upload PDF / digital product file</label
+                    ><input
+                        id="mt-pdf-file"
+                        type="file"
+                        accept=".pdf,.zip,.mp3,.mp4,.webm,.mov"
+                        class="a-input"
+                        @change="
+                            (e: Event) =>
+                                (form.pdf_file =
+                                    (e.target as HTMLInputElement).files?.[0] ??
+                                    null)
+                        "
+                    />
+                    <span class="a-hint">PDF, ZIP, Audio or Video (up to 100MB).</span>
+                </div>
+                <div class="a-field">
+                    <label class="a-label" for="mt-file"
+                        >Or paste Full PDF link</label
                     ><input
                         id="mt-file"
                         v-model="form.file_url"
                         class="a-input"
-                        placeholder="https://pub-….r2.dev/worksheet.pdf"
+                        placeholder="https://... or /storage/..."
+                    />
+                </div>
+            </div>
+            <div class="a-row">
+                <div class="a-field">
+                    <label class="a-label" for="mt-img-file"
+                        >Upload cover / preview image</label
+                    ><input
+                        id="mt-img-file"
+                        type="file"
+                        accept="image/*"
+                        class="a-input"
+                        @change="
+                            (e: Event) =>
+                                (form.preview_image_file =
+                                    (e.target as HTMLInputElement).files?.[0] ??
+                                    null)
+                        "
                     />
                 </div>
                 <div class="a-field">
-                    <label class="a-label" for="mt-trial"
-                        >Teaser video link</label
+                    <label class="a-label" for="mt-trial-file"
+                        >Upload teaser video (optional)</label
                     ><input
-                        id="mt-trial"
-                        v-model="form.trial_video_url"
+                        id="mt-trial-file"
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime"
                         class="a-input"
+                        @change="
+                            (e: Event) =>
+                                (form.trial_video_file =
+                                    (e.target as HTMLInputElement).files?.[0] ??
+                                    null)
+                        "
                     />
                 </div>
             </div>

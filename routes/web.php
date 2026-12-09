@@ -102,6 +102,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/messages', [MessagesController::class, 'index'])->name('admin.messages');
     Route::post('/coach/messages', [MessagesController::class, 'store'])->name('admin.messages.store');
 
+    Route::get('/coach/categories', [AdminDashboardController::class, 'categories'])->name('admin.categories');
     Route::get('/coach/stories', [AdminDashboardController::class, 'stories'])->name('admin.stories');
     Route::get('/coach/worksheets', [AdminDashboardController::class, 'worksheets'])->name('admin.worksheets');
     Route::get('/coach/packages', [AdminDashboardController::class, 'packages'])->name('admin.packages');
@@ -110,6 +111,8 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/settings', [AdminDashboardController::class, 'settings'])->name('admin.settings');
 
     // Admin Content Management
+    Route::post('/admin/categories', [AdminDashboardController::class, 'storeCategory'])->name('admin.categories.store');
+    Route::delete('/admin/categories/{category}', [AdminDashboardController::class, 'deleteCategory'])->name('admin.categories.delete');
     Route::post('/admin/stories', [AdminDashboardController::class, 'storeStory'])->name('admin.stories.store');
     Route::delete('/admin/stories/{story}', [AdminDashboardController::class, 'deleteStory'])->name('admin.stories.delete');
     Route::post('/admin/materials', [AdminDashboardController::class, 'storeMaterial'])->name('admin.materials.store');

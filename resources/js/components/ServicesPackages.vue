@@ -104,7 +104,7 @@ const handleAddToCart = (pkg) => {
 </script>
 
 <template>
-    <section id="services" class="services-section section-wrap">
+    <section v-if="packages && packages.length" id="services" class="services-section section-wrap">
         <!-- Funky outline bubbles floating behind the section -->
         <span class="bubble-o b1" aria-hidden="true"></span>
         <span class="bubble-o b2" aria-hidden="true"></span>

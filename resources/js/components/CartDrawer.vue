@@ -8,6 +8,7 @@ import {
     PhGraduationCap,
     PhTrash,
 } from '@phosphor-icons/vue';
+import { usePage } from '@inertiajs/vue3';
 import { useCart } from '../composables/useCart';
 import { useTranslations } from '../composables/useTranslations';
 
@@ -22,6 +23,7 @@ const {
     closeCart,
 } = useCart();
 const { t } = useTranslations();
+const page = usePage();
 
 const customerName = ref('');
 const customerEmail = ref('');
@@ -100,6 +102,7 @@ const loadPayPalSdk = () => {
     }
 
     const clientId =
+        page.props.siteSettings?.paypal_client_id ||
         'BAAIdjeEuNVKDdn-GNPX7yW10xbnIVXA0MMD8pg6L4q9BmbyvHRP93xg-jxTOSP80WdOH2XDuPQuG9to4g';
     const script = document.createElement('script');
     script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=GBP`;

@@ -11,6 +11,7 @@ import {
     PhCheckCircle,
     PhFilePdf,
     PhFilmSlate,
+    PhFolderSimple,
     PhGear,
     PhKey,
     PhList,
@@ -120,6 +121,11 @@ const groups = computed<NavGroup[]>(() =>
               {
                   label: 'Content',
                   items: [
+                      {
+                          title: 'Categories',
+                          href: '/coach/categories',
+                          icon: PhFolderSimple,
+                      },
                       {
                           title: 'Stories & videos',
                           href: '/coach/stories',

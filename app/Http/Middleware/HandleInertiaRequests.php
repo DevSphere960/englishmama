@@ -3,9 +3,12 @@
 namespace App\Http\Middleware;
 
 use App\Models\Booking;
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Enquiry;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -48,6 +51,15 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
+            'navCategories' => fn () => Schema::hasTable('categories')
+                ? Category::where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get(['id', 'slug', 'name', 'name_pl', 'description', 'description_pl', 'icon'])
+                : [],
+            'siteSettings' => fn () => Schema::hasTable('site_settings')
+                ? SiteSetting::pluck('value', 'key')
+                : [],
             // Badges in the coach dashboard sidebar
             'adminCounts' => fn () => $this->adminCounts($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

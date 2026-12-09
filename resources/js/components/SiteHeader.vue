@@ -30,6 +30,15 @@ const { t, locale, setLocale } = useTranslations();
 const { totalCount, openCart } = useCart();
 const page = usePage();
 
+const dynamicCategories = computed(() => {
+    const list = page.props.navCategories;
+    return Array.isArray(list) && list.length ? list : categoryLinks;
+});
+const siteSettings = computed(() => page.props.siteSettings || {});
+const brandSub = computed(() => siteSettings.value.brand_sub || 'English');
+const brandMain = computed(() => siteSettings.value.brand_main || 'Mama');
+const siteLogo = computed(() => siteSettings.value.site_logo || '');
+
 const menuOpen = ref(false);
 const megaOpen = ref(false);
 const mobileCategoriesOpen = ref(false);
@@ -151,10 +160,21 @@ onBeforeUnmount(() => {
                 prefetch
                 class="brand"
                 href="/"
-                aria-label="English Mama — home"
+                :aria-label="`${brandSub} ${brandMain} — home`"
                 @click="closeMenu"
             >
-                <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+                <img
+                    v-if="siteLogo"
+                    :src="siteLogo"
+                    :alt="`${brandSub} ${brandMain}`"
+                    class="brand-mark brand-custom-logo"
+                />
+                <svg
+                    v-else
+                    class="brand-mark"
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                >
                     <defs>
                         <linearGradient
                             id="hdr-logo-g"
@@ -185,9 +205,9 @@ onBeforeUnmount(() => {
                     <circle cx="54" cy="45.5" r="4.6" fill="#ffd21f" />
                 </svg>
                 <span class="brand-text">
-                    <span class="brand-sub">English</span>
+                    <span class="brand-sub">{{ brandSub }}</span>
                     <strong class="brand-main"
-                        >Mama<span class="brand-dot">.</span></strong
+                        >{{ brandMain }}<span class="brand-dot">.</span></strong
                     >
                 </span>
             </Link>
@@ -261,7 +281,7 @@ onBeforeUnmount(() => {
                             <div class="mega-list">
                                 <Link
                                     prefetch
-                                    v-for="(cat, i) in categoryLinks"
+                                    v-for="(cat, i) in dynamicCategories"
                                     :key="cat.slug"
                                     :href="`/category/${cat.slug}`"
                                     class="mega-item"
@@ -274,14 +294,18 @@ onBeforeUnmount(() => {
                                     /></span>
                                     <span class="mega-copy">
                                         <strong>{{
-                                            locale === 'pl'
+                                            locale === 'pl' && cat.name_pl
                                                 ? cat.name_pl
                                                 : cat.name
                                         }}</strong>
                                         <small>{{
-                                            locale === 'pl'
-                                                ? cat.desc_pl
-                                                : cat.desc
+                                            locale === 'pl' &&
+                                            (cat.description_pl || cat.desc_pl)
+                                                ? cat.description_pl ||
+                                                  cat.desc_pl
+                                                : cat.description ||
+                                                  cat.desc ||
+                                                  ''
                                         }}</small>
                                     </span>
                                     <PhArrowRight
@@ -432,7 +456,14 @@ onBeforeUnmount(() => {
         >
             <div class="drawer-header">
                 <Link prefetch class="brand" href="/" @click="closeMenu">
+                    <img
+                        v-if="siteLogo"
+                        :src="siteLogo"
+                        :alt="`${brandSub} ${brandMain}`"
+                        class="brand-mark brand-custom-logo"
+                    />
                     <svg
+                        v-else
                         class="brand-mark"
                         viewBox="0 0 64 64"
                         aria-hidden="true"
@@ -467,9 +498,9 @@ onBeforeUnmount(() => {
                         <circle cx="54" cy="45.5" r="4.6" fill="#ffd21f" />
                     </svg>
                     <span class="brand-text">
-                        <span class="brand-sub">English</span>
+                        <span class="brand-sub">{{ brandSub }}</span>
                         <strong class="brand-main"
-                            >Mama<span class="brand-dot">.</span></strong
+                            >{{ brandMain }}<span class="brand-dot">.</span></strong
                         >
                     </span>
                 </Link>
@@ -528,13 +559,17 @@ onBeforeUnmount(() => {
                         <div>
                             <Link
                                 prefetch
-                                v-for="cat in categoryLinks"
+                                v-for="cat in dynamicCategories"
                                 :key="cat.slug"
                                 :href="`/category/${cat.slug}`"
                                 class="drawer-cat"
                                 @click="closeMenu"
                             >
-                                {{ locale === 'pl' ? cat.name_pl : cat.name }}
+                                {{
+                                    locale === 'pl' && cat.name_pl
+                                        ? cat.name_pl
+                                        : cat.name
+                                }}
                             </Link>
                         </div>
                     </div>
