@@ -93,7 +93,7 @@ RUN mkdir -p storage/framework/{cache,sessions,views} \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# PHP memory limit
-RUN echo "memory_limit=512M" > /usr/local/etc/php/conf.d/memory.ini
+# PHP memory & large upload limits (500MB+)
+RUN printf "memory_limit=512M\nfile_uploads=On\nupload_max_filesize=512M\npost_max_size=550M\nmax_execution_time=600\nmax_input_time=600\n" > /usr/local/etc/php/conf.d/uploads.ini
 
 CMD ["php-fpm"]

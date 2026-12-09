@@ -283,7 +283,7 @@ const remove = (s: Record<string, any>) => {
                                     null)
                         "
                     />
-                    <span class="a-hint">Up to 100MB MP4, WebM, MOV or PDF.</span>
+                    <span class="a-hint">Up to 500MB MP4, WebM, MOV or PDF.</span>
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="st-media"

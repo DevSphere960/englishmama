@@ -274,7 +274,7 @@ const remove = (m: Record<string, any>) => {
                                     null)
                         "
                     />
-                    <span class="a-hint">PDF, ZIP, Audio or Video (up to 100MB).</span>
+                    <span class="a-hint">PDF, ZIP, Audio or Video (up to 500MB).</span>
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="mt-file"
