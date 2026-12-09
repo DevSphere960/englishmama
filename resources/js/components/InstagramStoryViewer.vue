@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import {
     PhSpeakerSlash,
     PhSpeakerHigh,
@@ -9,6 +9,7 @@ import {
     PhFilePdf,
 } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
+import { parseMediaUrl } from '../lib/media';
 
 const props = defineProps({
     stories: {
@@ -37,6 +38,13 @@ let skipTimer = null;
 
 const currentStory = () => props.stories[currentIndex.value];
 const isVideo = () => currentStory()?.type === 'video';
+const parsedStoryMedia = computed(() =>
+    parseMediaUrl(
+        currentStory()?.media_url || currentStory()?.trial_video_url,
+    ),
+);
+const isIframeStory = () =>
+    isVideo() && parsedStoryMedia.value.kind === 'iframe';
 
 /** PDF stories (and videos whose length is unknown) advance on a timer. */
 const startTimer = (duration) => {
@@ -57,8 +65,9 @@ const resetStory = () => {
     progress.value = 0;
     isPaused.value = false;
     failed.value = false;
-    isLoading.value = isVideo();
+    isLoading.value = isVideo() && !isIframeStory();
     if (!isVideo()) startTimer(7000);
+    else if (isIframeStory()) startTimer(15000);
 };
 
 const nextStory = () => {
@@ -250,13 +259,21 @@ const handleKeydown = (e) => {
                 <div class="story-body" @click="togglePause">
                     <!-- Video Story -->
                     <template v-if="currentStory()?.type === 'video'">
+                        <iframe
+                            v-if="isIframeStory()"
+                            :key="`iframe-${currentStory()?.id}`"
+                            :src="parsedStoryMedia.src"
+                            class="story-video"
+                            style="border:0;width:100%;height:100%;"
+                            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                            allowfullscreen
+                            @click.stop
+                        ></iframe>
                         <video
+                            v-else
                             :key="currentStory()?.id"
                             ref="videoRef"
-                            :src="
-                                currentStory()?.media_url ||
-                                currentStory()?.trial_video_url
-                            "
+                            :src="parsedStoryMedia.src"
                             :poster="currentStory()?.thumbnail_url || undefined"
                             autoplay
                             muted

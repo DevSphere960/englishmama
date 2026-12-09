@@ -25,6 +25,7 @@ import SiteFooter from '../components/SiteFooter.vue';
 import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
+import MediaPlayer from '../components/MediaPlayer.vue';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
 import {
@@ -887,18 +888,15 @@ const downloadOrBuy = (mat) => {
                             <PhX weight="bold" />
                         </button>
                     </div>
-                    <video
+                    <MediaPlayer
                         :src="
                             activeTrial.trial_video_url ||
-                            activeTrial.media_url ||
-                            '/videos/demo-story.mp4'
+                            activeTrial.media_url
                         "
                         :poster="sizedImage(activeTrial.thumbnail_url, 960)"
-                        controls
                         autoplay
-                        playsinline
-                        preload="metadata"
-                    ></video>
+                        controls
+                    />
                     <div class="modal-foot">
                         <p>
                             {{

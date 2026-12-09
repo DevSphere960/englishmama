@@ -7,6 +7,7 @@ import AdmModal from '@/components/admin/AdmModal.vue';
 const props = defineProps<{
     stories: Array<Record<string, any>>;
     categories?: Array<Record<string, any>>;
+    r2Configured?: boolean;
 }>();
 
 const categoryOptions = computed(() => {
@@ -267,6 +268,16 @@ const remove = (s: Record<string, any>) => {
                     />
                 </div>
             </div>
+            <div class="a-field">
+                <label class="a-label" for="st-store">Storage & Video Source</label>
+                <select id="st-store" v-model="form.storage_provider" class="a-input">
+                    <option value="local">Laravel Server Storage (/storage)</option>
+                    <option value="cloudflare">
+                        Cloudflare R2 Bucket (10 GB Free){{ r2Configured ? ' ✓ Ready' : ' — Add keys in Settings' }}
+                    </option>
+                    <option value="custom">External Link (YouTube, Shorts, Instagram, TikTok, Snapchat)</option>
+                </select>
+            </div>
             <div class="a-row">
                 <div class="a-field">
                     <label class="a-label" for="st-media-file"
@@ -287,12 +298,12 @@ const remove = (s: Record<string, any>) => {
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="st-media"
-                        >Or paste Video / file URL</label
+                        >Or paste Video / YouTube / IG / TikTok / Snapchat URL</label
                     ><input
                         id="st-media"
                         v-model="form.media_url"
                         class="a-input"
-                        placeholder="https://... or /storage/..."
+                        placeholder="https://youtube.com/shorts/... or /storage/..."
                     /><span v-if="form.errors.media_url" class="a-error">{{
                         form.errors.media_url
                     }}</span>
@@ -350,6 +361,15 @@ const remove = (s: Record<string, any>) => {
                     class="a-input"
                     rows="2"
                 ></textarea>
+            </div>
+            <div v-if="form.processing && form.progress" style="margin-top:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+                    <span>Uploading to {{ form.storage_provider === 'cloudflare' ? 'Cloudflare R2' : 'Server' }}…</span>
+                    <span>{{ form.progress.percentage }}%</span>
+                </div>
+                <div style="height:8px;background:#f0e5ed;border-radius:999px;overflow:hidden;">
+                    <div :style="{ width: `${form.progress.percentage}%`, height: '100%', background: '#e0067a', transition: 'width 0.15s ease' }"></div>
+                </div>
             </div>
         </form>
         <template #foot>

@@ -10,12 +10,15 @@ use App\Models\Package;
 use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
+use App\Services\CloudflareR2Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class AdminDashboardController extends Controller
 {
@@ -89,6 +92,7 @@ class AdminDashboardController extends Controller
         return Inertia::render('admin/Stories', [
             'stories' => Story::orderBy('sort_order')->orderByDesc('id')->get(),
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
+            'r2Configured' => (new CloudflareR2Service())->isConfigured(),
         ]);
     }
 
@@ -97,6 +101,7 @@ class AdminDashboardController extends Controller
         return Inertia::render('admin/Worksheets', [
             'materials' => LearningMaterial::latest()->get(),
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
+            'r2Configured' => (new CloudflareR2Service())->isConfigured(),
         ]);
     }
 
@@ -137,8 +142,27 @@ class AdminDashboardController extends Controller
                 'whatsapp_number',
                 'paypal_client_id',
                 'contact_email',
+                'r2_account_id',
+                'r2_access_key_id',
+                'r2_secret_access_key',
+                'r2_bucket',
+                'r2_public_url',
             ])->pluck('value', 'key'),
         ]);
+    }
+
+    /**
+     * Store an uploaded file either in Cloudflare R2 (10 GB free) or Laravel public storage.
+     */
+    protected function storeUploadedAsset(UploadedFile $file, string $directory, string $provider): string
+    {
+        if ($provider === 'cloudflare') {
+            return (new CloudflareR2Service())->upload($file, $directory);
+        }
+
+        $path = $file->store($directory, 'public');
+
+        return '/storage/'.ltrim($path, '/');
     }
 
     /**
@@ -194,22 +218,24 @@ class AdminDashboardController extends Controller
             'caption' => 'nullable|string',
         ]);
 
-        if ($request->hasFile('media_file')) {
-            $path = $request->file('media_file')->store('stories/media', 'public');
-            $validated['media_url'] = Storage::url($path);
-            $validated['storage_provider'] = 'local';
-        }
+        $provider = $validated['storage_provider'] ?? 'local';
 
-        if ($request->hasFile('trial_video_file')) {
-            $path = $request->file('trial_video_file')->store('stories/trials', 'public');
-            $validated['trial_video_url'] = Storage::url($path);
-        } elseif (empty($validated['trial_video_url']) && $validated['type'] === 'video' && ! empty($validated['media_url'])) {
-            $validated['trial_video_url'] = $validated['media_url'];
-        }
+        try {
+            if ($request->hasFile('media_file')) {
+                $validated['media_url'] = $this->storeUploadedAsset($request->file('media_file'), 'stories/media', $provider);
+            }
 
-        if ($request->hasFile('thumbnail_file')) {
-            $path = $request->file('thumbnail_file')->store('stories/thumbnails', 'public');
-            $validated['thumbnail_url'] = Storage::url($path);
+            if ($request->hasFile('trial_video_file')) {
+                $validated['trial_video_url'] = $this->storeUploadedAsset($request->file('trial_video_file'), 'stories/trials', $provider);
+            } elseif (empty($validated['trial_video_url']) && $validated['type'] === 'video' && ! empty($validated['media_url'])) {
+                $validated['trial_video_url'] = $validated['media_url'];
+            }
+
+            if ($request->hasFile('thumbnail_file')) {
+                $validated['thumbnail_url'] = $this->storeUploadedAsset($request->file('thumbnail_file'), 'stories/thumbnails', $provider);
+            }
+        } catch (RuntimeException $e) {
+            return redirect()->back()->withErrors(['media_url' => $e->getMessage()])->withInput();
         }
 
         if (empty($validated['media_url'])) {
@@ -271,20 +297,22 @@ class AdminDashboardController extends Controller
             'storage_provider' => 'nullable|string',
         ]);
 
-        if ($request->hasFile('pdf_file')) {
-            $path = $request->file('pdf_file')->store('materials/files', 'public');
-            $validated['file_url'] = Storage::url($path);
-            $validated['storage_provider'] = 'local';
-        }
+        $provider = $validated['storage_provider'] ?? 'local';
 
-        if ($request->hasFile('trial_video_file')) {
-            $path = $request->file('trial_video_file')->store('materials/trials', 'public');
-            $validated['trial_video_url'] = Storage::url($path);
-        }
+        try {
+            if ($request->hasFile('pdf_file')) {
+                $validated['file_url'] = $this->storeUploadedAsset($request->file('pdf_file'), 'materials/files', $provider);
+            }
 
-        if ($request->hasFile('preview_image_file')) {
-            $path = $request->file('preview_image_file')->store('materials/previews', 'public');
-            $validated['preview_image'] = Storage::url($path);
+            if ($request->hasFile('trial_video_file')) {
+                $validated['trial_video_url'] = $this->storeUploadedAsset($request->file('trial_video_file'), 'materials/trials', $provider);
+            }
+
+            if ($request->hasFile('preview_image_file')) {
+                $validated['preview_image'] = $this->storeUploadedAsset($request->file('preview_image_file'), 'materials/previews', $provider);
+            }
+        } catch (RuntimeException $e) {
+            return redirect()->back()->withErrors(['file_url' => $e->getMessage()])->withInput();
         }
 
         if (empty($validated['storage_provider'])) {
@@ -418,7 +446,7 @@ class AdminDashboardController extends Controller
             SiteSetting::set('site_logo', '');
         } elseif ($request->hasFile('logo_file')) {
             $path = $request->file('logo_file')->store('branding', 'public');
-            SiteSetting::set('site_logo', Storage::url($path), 'branding');
+            SiteSetting::set('site_logo', '/storage/'.ltrim($path, '/'), 'branding');
         }
 
         $allowed = [
@@ -433,6 +461,11 @@ class AdminDashboardController extends Controller
             'whatsapp_number',
             'paypal_client_id',
             'contact_email',
+            'r2_account_id',
+            'r2_access_key_id',
+            'r2_secret_access_key',
+            'r2_bucket',
+            'r2_public_url',
         ];
         $settings = array_intersect_key((array) $request->input('settings', []), array_flip($allowed));
 

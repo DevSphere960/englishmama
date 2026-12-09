@@ -22,6 +22,7 @@ import SiteFooter from '../components/SiteFooter.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
 import TopicMarquee from '../components/TopicMarquee.vue';
+import MediaPlayer from '../components/MediaPlayer.vue';
 import { useTranslations } from '../composables/useTranslations';
 import {
     categoryIcon,
@@ -433,21 +434,18 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div class="trial-video-player-wrap">
-                        <video
+                        <MediaPlayer
                             :src="
                                 activeTrialVideo.trial_video_url ||
-                                activeTrialVideo.media_url ||
-                                '/videos/demo-story.mp4'
+                                activeTrialVideo.media_url
                             "
                             :poster="
                                 sizedImage(activeTrialVideo.thumbnail_url, 960)
                             "
-                            controls
                             autoplay
-                            playsinline
-                            preload="metadata"
-                            class="trial-video-elem"
-                        ></video>
+                            controls
+                            class-name="trial-video-elem"
+                        />
                     </div>
 
                     <div class="trial-modal-footer">

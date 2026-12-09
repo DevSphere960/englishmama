@@ -21,6 +21,11 @@ const form = useForm({
         whatsapp_number: props.settings.whatsapp_number ?? '',
         contact_email: props.settings.contact_email ?? '',
         paypal_client_id: props.settings.paypal_client_id ?? '',
+        r2_account_id: props.settings.r2_account_id ?? '',
+        r2_access_key_id: props.settings.r2_access_key_id ?? '',
+        r2_secret_access_key: props.settings.r2_secret_access_key ?? '',
+        r2_bucket: props.settings.r2_bucket ?? '',
+        r2_public_url: props.settings.r2_public_url ?? '',
     },
 });
 
@@ -232,6 +237,41 @@ const save = () =>
                             class="a-input a-mono"
                             placeholder="G-ABC123XYZ"
                         />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="a-card" style="grid-column: 1 / -1;">
+            <div class="a-card-head">
+                <h2 class="a-card-title">Cloudflare R2 Bucket Storage (10 GB Free)</h2>
+            </div>
+            <p class="a-hint" style="margin: 0 0 12px;">
+                Optional: Connect your free 10 GB Cloudflare R2 bucket to stream videos and PDFs from Cloudflare CDN, or leave blank to store files on Laravel Server (/storage).
+            </p>
+            <div class="a-form">
+                <div class="a-row three">
+                    <div class="a-field">
+                        <label class="a-label" for="r2-acc">Cloudflare Account ID</label>
+                        <input id="r2-acc" v-model="form.settings.r2_account_id" class="a-input a-mono" placeholder="32-char account ID" />
+                    </div>
+                    <div class="a-field">
+                        <label class="a-label" for="r2-bucket">R2 Bucket Name</label>
+                        <input id="r2-bucket" v-model="form.settings.r2_bucket" class="a-input a-mono" placeholder="englishmama-media" />
+                    </div>
+                    <div class="a-field">
+                        <label class="a-label" for="r2-pub">Public Bucket URL (r2.dev or custom domain)</label>
+                        <input id="r2-pub" v-model="form.settings.r2_public_url" class="a-input a-mono" placeholder="https://pub-xxxx.r2.dev" />
+                    </div>
+                </div>
+                <div class="a-row">
+                    <div class="a-field">
+                        <label class="a-label" for="r2-key">R2 Access Key ID</label>
+                        <input id="r2-key" v-model="form.settings.r2_access_key_id" class="a-input a-mono" />
+                    </div>
+                    <div class="a-field">
+                        <label class="a-label" for="r2-sec">R2 Secret Access Key</label>
+                        <input id="r2-sec" v-model="form.settings.r2_secret_access_key" type="password" class="a-input a-mono" />
                     </div>
                 </div>
             </div>

@@ -8,6 +8,7 @@ import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
 import TestimonialsComments from '../components/TestimonialsComments.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
+import MediaPlayer from '../components/MediaPlayer.vue';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
 import '../../css/english-coach.css';
@@ -206,12 +207,12 @@ const handleFreeDownload = () => {
                         v-else-if="item.trial_video_url || item.video_url"
                         class="video-container"
                     >
-                        <video
+                        <MediaPlayer
                             :src="item.trial_video_url || item.video_url"
+                            :autoplay="false"
                             controls
-                            playsinline
-                            class="detail-video-player"
-                        ></video>
+                            class-name="detail-video-player"
+                        />
                         <div class="video-overlay-badge">
                             <span>Free video preview</span>
                         </div>
