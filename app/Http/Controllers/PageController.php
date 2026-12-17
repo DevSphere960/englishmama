@@ -118,23 +118,25 @@ class PageController extends Controller
      *
      * @return array{videos: \Illuminate\Database\Eloquent\Collection<int, Story>, hasMore: bool}
      */
-    private function categoryVideos(string $slug, int $offset): array
-    {
-        $rows = Story::where('type', 'video')
-            ->where('is_active', true)
-            ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$slug])
-            ->orderByDesc('is_trending')
-            ->orderBy('sort_order')
-            ->orderByDesc('id')
-            ->skip($offset)
-            ->take(self::VIDEOS_PER_PAGE + 1)
-            ->get();
+    
+private function categoryVideos(string $slug, int $offset): array
+{
+    $rows = Story::where('type', 'video')
+        ->where('is_active', true)
+        ->where('category', $slug)
+        ->orderByDesc('is_trending')
+        ->orderBy('sort_order')
+        ->orderByDesc('id')
+        ->skip($offset)
+        ->take(self::VIDEOS_PER_PAGE + 1)
+        ->get();
 
-        return [
-            'videos' => $rows->take(self::VIDEOS_PER_PAGE)->values(),
-            'hasMore' => $rows->count() > self::VIDEOS_PER_PAGE,
-        ];
-    }
+    return [
+        'videos' => $rows->take(self::VIDEOS_PER_PAGE)->values(),
+        'hasMore' => $rows->count() > self::VIDEOS_PER_PAGE,
+    ];
+}
+
 
     /** JSON endpoint behind the "View more lessons" button. */
     public function categoryVideosMore(Request $request, string $slug): JsonResponse
