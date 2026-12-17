@@ -61,6 +61,32 @@ const groups = computed<NavGroup[]>(() =>
                       },
                   ],
               },
+                {
+                  label: 'Content',
+                  items: [
+                      {
+                          title: 'Categories',
+                          href: '/coach/categories',
+                          icon: PhFolderSimple,
+                      },
+                      {
+                          title: 'Stories & videos',
+                          href: '/coach/stories',
+                          icon: PhFilmSlate,
+                      },
+                      {
+                          title: 'Worksheets',
+                          href: '/coach/worksheets',
+                          icon: PhFilePdf,
+                      },
+                      {
+                          title: 'Reviews',
+                          href: '/coach/reviews',
+                          icon: PhChatCircleText,
+                          badge: counts.value.pendingReviews,
+                      },
+                  ],
+              },
               {
                   label: 'Schedule',
                   items: [
@@ -118,32 +144,7 @@ const groups = computed<NavGroup[]>(() =>
                       },
                   ],
               },
-              {
-                  label: 'Content',
-                  items: [
-                      {
-                          title: 'Categories',
-                          href: '/coach/categories',
-                          icon: PhFolderSimple,
-                      },
-                      {
-                          title: 'Stories & videos',
-                          href: '/coach/stories',
-                          icon: PhFilmSlate,
-                      },
-                      {
-                          title: 'Worksheets',
-                          href: '/coach/worksheets',
-                          icon: PhFilePdf,
-                      },
-                      {
-                          title: 'Reviews',
-                          href: '/coach/reviews',
-                          icon: PhChatCircleText,
-                          badge: counts.value.pendingReviews,
-                      },
-                  ],
-              },
+            
               {
                   label: 'Website',
                   items: [
