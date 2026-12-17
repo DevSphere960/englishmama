@@ -31,7 +31,7 @@ class EnglishMamaSeeder extends Seeder
             'contact_email' => 'hello@englishmama.co.uk',
             'phone' => '+44 7700 900077',
             'whatsapp_number' => '447700900077',
-            'instagram_url' => 'https://www.instagram.com/english_smart_llama?gwpx=MTRzMHRudHlxb2Iwaw%3D%3D&utm_source=qr,
+            'instagram_url' => 'https://www.instagram.com/english_smart_llama?gwpx=MTRzMHRudHlxb2Iwaw%3D%3D&utm_source=qr',
             'tiktok_url' => 'https://tiktok.com',
         ];
 
