@@ -3,6 +3,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { PhArrowSquareOut, PhPencilSimple, PhTrash } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
+import FileUploader from '@/components/admin/FileUploader.vue';
 import { money } from '@/lib/admin';
 
 const props = defineProps<{
@@ -44,8 +45,11 @@ const blank = () => ({
 
 const form = useForm(blank());
 const open = ref(false);
+const busy = ref(0);
+const session = ref(0);
 
 const edit = (m?: Record<string, any>) => {
+    session.value++;
     form.clearErrors();
     form.defaults(blank());
     form.reset();
@@ -283,19 +287,8 @@ const remove = (m: Record<string, any>) => {
                 <div class="a-field">
                     <label class="a-label" for="mt-pdf-file"
                         >Upload PDF / digital product file</label
-                    ><input
-                        id="mt-pdf-file"
-                        type="file"
-                        accept=".pdf,.zip,.mp3,.mp4,.webm,.mov"
-                        class="a-input"
-                        @change="
-                            (e: Event) =>
-                                (form.pdf_file =
-                                    (e.target as HTMLInputElement).files?.[0] ??
-                                    null)
-                        "
-                    />
-                    <span class="a-hint">PDF, ZIP, Audio or Video (up to 500MB).</span>
+                    ><FileUploader :key="session" folder="materials/files" accept=".pdf,.zip,.mp3,.mp4,.webm,.mov" @uploaded="(url) => (form.file_url = url)" @busy="(n) => (busy += n)" />
+                    <span class="a-hint">PDF, ZIP, Audio or Video (up to 2GB).</span>
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="mt-file"
@@ -338,18 +331,7 @@ const remove = (m: Record<string, any>) => {
                 <div class="a-field">
                     <label class="a-label" for="mt-trial-file"
                         >Upload teaser video (optional)</label
-                    ><input
-                        id="mt-trial-file"
-                        type="file"
-                        accept="video/mp4,video/webm,video/quicktime"
-                        class="a-input"
-                        @change="
-                            (e: Event) =>
-                                (form.trial_video_file =
-                                    (e.target as HTMLInputElement).files?.[0] ??
-                                    null)
-                        "
-                    />
+                    ><FileUploader :key="session" folder="materials/trials" accept=".mp4,.webm,.mov,.m4v" @uploaded="(url) => (form.trial_video_url = url)" @busy="(n) => (busy += n)" />
                 </div>
             </div>
             <div class="a-field">
@@ -428,7 +410,7 @@ const remove = (m: Record<string, any>) => {
                 type="submit"
                 form="mat-form"
                 class="a-btn primary"
-                :disabled="form.processing"
+                :disabled="form.processing || busy > 0"
             >
                 {{ form.id ? 'Save changes' : 'Save worksheet' }}
             </button>

@@ -3,6 +3,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { PhPencilSimple, PhTrash } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
+import FileUploader from '@/components/admin/FileUploader.vue';
 
 const props = defineProps<{
     stories: Array<Record<string, any>>;
@@ -40,8 +41,11 @@ const blank = () => ({
 
 const form = useForm(blank());
 const open = ref(false);
+const busy = ref(0);
+const session = ref(0);
 
 const edit = (s?: Record<string, any>) => {
+    session.value++;
     form.clearErrors();
     form.defaults(blank());
     form.reset();
@@ -282,19 +286,8 @@ const remove = (s: Record<string, any>) => {
                 <div class="a-field">
                     <label class="a-label" for="st-media-file"
                         >Upload real Video / PDF file</label
-                    ><input
-                        id="st-media-file"
-                        type="file"
-                        accept="video/mp4,video/webm,video/quicktime,application/pdf"
-                        class="a-input"
-                        @change="
-                            (e: Event) =>
-                                (form.media_file =
-                                    (e.target as HTMLInputElement).files?.[0] ??
-                                    null)
-                        "
-                    />
-                    <span class="a-hint">Up to 500MB MP4, WebM, MOV or PDF.</span>
+                    ><FileUploader :key="session" folder="stories/media" accept=".mp4,.webm,.mov,.m4v,.pdf" @uploaded="(url) => (form.media_url = url)" @busy="(n) => (busy += n)" />
+                    <span class="a-hint">Up to 2GB MP4, WebM, MOV or PDF.</span>
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="st-media"
@@ -380,7 +373,7 @@ const remove = (s: Record<string, any>) => {
                 type="submit"
                 form="story-form"
                 class="a-btn primary"
-                :disabled="form.processing"
+                :disabled="form.processing || busy > 0"
             >
                 {{ form.id ? 'Save changes' : 'Publish story' }}
             </button>

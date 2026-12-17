@@ -123,6 +123,11 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::delete('/admin/comments/{comment}', [AdminDashboardController::class, 'deleteComment'])->name('admin.comments.delete');
     Route::post('/admin/seo', [AdminDashboardController::class, 'updateSeo'])->name('admin.seo.update');
     Route::post('/admin/settings', [AdminDashboardController::class, 'updateSettings'])->name('admin.settings.update');
+
+    // Chunked file uploads (FilePond)
+    Route::post('/admin/uploads/chunk', [\App\Http\Controllers\ChunkUploadController::class, 'chunk'])->name('admin.uploads.chunk');
+    Route::post('/admin/uploads/finish', [\App\Http\Controllers\ChunkUploadController::class, 'finish'])->name('admin.uploads.finish');
+    Route::delete('/admin/uploads/{uploadId}', [\App\Http\Controllers\ChunkUploadController::class, 'revert'])->name('admin.uploads.revert');
 });
 
 require __DIR__.'/settings.php';
