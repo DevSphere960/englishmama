@@ -30,6 +30,7 @@ services:
       STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-sk_test_51RIp1vBFy5Xh3dYrUvTMDmAEQ0My9Idj9NJ5wnD6jB7qnQ7ov1G2LVKseAIA1f0NEKfFKwjrjae2V1c8NdFkgFzE00pj9tyVDV}"
     volumes:
       - storage_data:/var/www/storage
+      - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/99-uploads.ini:ro
     depends_on:
       postgres:
         condition: service_healthy
