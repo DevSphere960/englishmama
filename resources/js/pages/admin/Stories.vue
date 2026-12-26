@@ -3,7 +3,6 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import {
     PhCheckCircle,
-    PhFilePdf,
     PhFire,
     PhImage,
     PhInfo,
@@ -134,8 +133,9 @@ const remove = (s: Record<string, any>) => {
             <span class="a-kicker">Content</span>
             <h1 class="a-title">Stories & Videos</h1>
             <p class="a-sub">
-                Short reels and PDFs shown in the round "stories" bar on the
-                Home, Category and Detail pages.
+                Short video reels shown in the round "stories" bar on the
+                Home, Category and Detail pages. Worksheets and PDFs are added
+                in the Worksheets page.
             </p>
         </div>
         <div class="a-head-actions">
@@ -151,7 +151,6 @@ const remove = (s: Record<string, any>) => {
                 <thead>
                     <tr>
                         <th>Story</th>
-                        <th>Type</th>
                         <th>Category</th>
                         <th>Extras</th>
                         <th></th>
@@ -159,10 +158,10 @@ const remove = (s: Record<string, any>) => {
                 </thead>
                 <tbody>
                     <tr v-if="!stories.length">
-                        <td colspan="5">
+                        <td colspan="4">
                             <div class="a-empty">
                                 <strong>No stories yet</strong>Add your first
-                                reel or PDF.
+                                video.
                             </div>
                         </td>
                     </tr>
@@ -194,15 +193,6 @@ const remove = (s: Record<string, any>) => {
                                     }}</span>
                                 </div>
                             </div>
-                        </td>
-                        <td>
-                            <span
-                                class="a-pill"
-                                :class="s.type === 'video' ? 'pink' : 'yellow'"
-                                >{{
-                                    s.type === 'video' ? 'Video' : 'PDF'
-                                }}</span
-                            >
                         </td>
                         <td>{{ categoryOptions[s.category] || s.category }}</td>
                         <td class="a-dim">
@@ -249,47 +239,10 @@ const remove = (s: Record<string, any>) => {
     >
         <form id="story-form" class="sf" @submit.prevent="save">
             <div class="sf-col">
-            <!-- 1. Type -->
-            <section class="sf-section">
-                <header class="sf-head">
-                    <span class="sf-step">1</span>
-                    <div>
-                        <h3>What are you adding?</h3>
-                        <p>Choose the kind of story.</p>
-                    </div>
-                </header>
-                <div class="sf-types" role="radiogroup" aria-label="Story type">
-                    <button
-                        type="button"
-                        role="radio"
-                        :aria-checked="form.type === 'video'"
-                        class="sf-type"
-                        :class="{ on: form.type === 'video' }"
-                        @click="form.type = 'video'"
-                    >
-                        <PhVideoCamera weight="duotone" />
-                        <strong>Video / Reel</strong>
-                        <span>A short video students can watch</span>
-                    </button>
-                    <button
-                        type="button"
-                        role="radio"
-                        :aria-checked="form.type === 'pdf'"
-                        class="sf-type"
-                        :class="{ on: form.type === 'pdf' }"
-                        @click="form.type = 'pdf'"
-                    >
-                        <PhFilePdf weight="duotone" />
-                        <strong>PDF Worksheet</strong>
-                        <span>A document students can open</span>
-                    </button>
-                </div>
-            </section>
-
             <!-- 2. Details -->
             <section class="sf-section">
                 <header class="sf-head">
-                    <span class="sf-step">2</span>
+                    <span class="sf-step">1</span>
                     <div>
                         <h3>Story details</h3>
                         <p>The title students will see under the round picture.</p>
@@ -329,7 +282,7 @@ const remove = (s: Record<string, any>) => {
                     </div>
                 </div>
 
-                <div class="sf-grid" :class="{ 'sf-grid-one': form.type !== 'video' }">
+                <div class="sf-grid">
                     <div class="sf-field">
                         <label for="st-cat">Category</label>
                         <select
@@ -365,7 +318,7 @@ const remove = (s: Record<string, any>) => {
                             }}
                         </button>
                     </div>
-                    <div v-if="form.type === 'video'" class="sf-field">
+                    <div class="sf-field">
                         <label for="st-dur">Video length</label>
                         <input
                             id="st-dur"
@@ -397,11 +350,9 @@ const remove = (s: Record<string, any>) => {
             <!-- 3. Content -->
             <section class="sf-section">
                 <header class="sf-head">
-                    <span class="sf-step">3</span>
+                    <span class="sf-step">2</span>
                     <div>
-                        <h3>
-                            {{ form.type === 'pdf' ? 'The PDF file' : 'The video' }}
-                        </h3>
+                        <h3>The video</h3>
                         <p>Upload from your computer or paste a link.</p>
                     </div>
                 </header>
@@ -433,12 +384,12 @@ const remove = (s: Record<string, any>) => {
                     <FileUploader
                         :key="session"
                         folder="stories/media"
-                        accept=".mp4,.webm,.mov,.m4v,.pdf"
+                        accept=".mp4,.webm,.mov,.m4v"
                         @uploaded="(url) => (form.media_url = url)"
                         @busy="(n) => (busy += n)"
                     />
                     <span class="sf-hint">
-                        MP4, WebM, MOV or PDF, up to 2 GB. Large files upload in
+                        MP4, WebM or MOV, up to 2 GB. Large files upload in
                         pieces, so keep this window open until it finishes.
                     </span>
                     <div v-if="form.id && form.media_url && source === 'upload'" class="sf-current">
@@ -464,7 +415,7 @@ const remove = (s: Record<string, any>) => {
 
                 <div v-show="source === 'link'" class="sf-pane">
                     <div class="sf-field">
-                        <label for="st-media">Link to the {{ form.type === 'pdf' ? 'PDF' : 'video' }}</label>
+                        <label for="st-media">Link to the video</label>
                         <input
                             id="st-media"
                             v-model="form.media_url"
@@ -484,7 +435,7 @@ const remove = (s: Record<string, any>) => {
             <!-- 4. Cover -->
             <section class="sf-section">
                 <header class="sf-head">
-                    <span class="sf-step">4</span>
+                    <span class="sf-step">3</span>
                     <div>
                         <h3>Cover picture</h3>
                         <p>Shown inside the round story bubble.</p>
@@ -543,14 +494,14 @@ const remove = (s: Record<string, any>) => {
             <!-- 5. Extras -->
             <section class="sf-section sf-full sf-extras">
                 <header class="sf-head">
-                    <span class="sf-step">5</span>
+                    <span class="sf-step">4</span>
                     <div>
                         <h3>Extras</h3>
                         <p>Optional settings.</p>
                     </div>
                 </header>
 
-                <div v-if="form.type === 'video'" class="sf-field">
+                <div class="sf-field">
                     <label for="st-trial">
                         Preview clip link <span class="sf-opt">Optional</span>
                     </label>

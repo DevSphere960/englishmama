@@ -143,6 +143,7 @@ const featureTiles = [
                                 src="/images/banner-coach-2.png"
                                 alt="Mama Asia - English Coach"
                                 class="blob-coach-img"
+                                data-allow-mismatch="class"
                                 loading="lazy"
                                 decoding="async"
                             />

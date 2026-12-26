@@ -6,7 +6,7 @@
 
 | Role           | Email                     | Password      | Dashboard                     |
 | -------------- | ------------------------- | ------------- | ----------------------------- |
-| Coach / admin  | `coach@englishmama.co.uk` | `password123` | http://localhost:8000/coach   |
+| Coach / admin  | `coach@englishmama.co.uk` | `password123` | http://localhost:8000/coach (coach door) |
 | Student (test) | `student@example.com`     | `password123` | http://localhost:8000/student |
 
 http://localhost:8000/dashboard sends each person to their own dashboard: coaches to `/coach`, students to `/student`.

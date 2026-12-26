@@ -271,9 +271,9 @@ class AdminDashboardController extends Controller
             'title' => 'required|string|max:150',
             'title_pl' => 'nullable|string|max:150',
             'category' => 'required|string|max:100',
-            'type' => 'required|string|in:video,pdf',
+            'type' => 'nullable|string|in:video',
             'media_url' => 'nullable|string',
-            'media_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v,application/pdf|max:524288',
+            'media_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:524288',
             'trial_video_url' => 'nullable|string',
             'trial_video_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:524288',
             'storage_provider' => 'nullable|string|in:cloudflare,custom,local',
@@ -284,6 +284,9 @@ class AdminDashboardController extends Controller
             'caption' => 'nullable|string',
         ]);
 
+        // Stories are videos only. Worksheets and PDFs live in the Worksheets page.
+        $validated['type'] = 'video';
+
         $provider = $validated['storage_provider'] ?? 'local';
 
         try {
@@ -293,7 +296,7 @@ class AdminDashboardController extends Controller
 
             if ($request->hasFile('trial_video_file')) {
                 $validated['trial_video_url'] = $this->storeUploadedAsset($request->file('trial_video_file'), 'stories/trials', $provider);
-            } elseif (empty($validated['trial_video_url']) && $validated['type'] === 'video' && ! empty($validated['media_url'])) {
+            } elseif (empty($validated['trial_video_url']) && ! empty($validated['media_url'])) {
                 $validated['trial_video_url'] = $validated['media_url'];
             }
 
@@ -305,7 +308,7 @@ class AdminDashboardController extends Controller
         }
 
         if (empty($validated['media_url'])) {
-            return redirect()->back()->withErrors(['media_url' => 'Please upload a video/PDF file or paste a media URL.'])->withInput();
+            return redirect()->back()->withErrors(['media_url' => 'Please upload a video file or paste a video link.'])->withInput();
         }
 
         if (empty($validated['storage_provider'])) {
