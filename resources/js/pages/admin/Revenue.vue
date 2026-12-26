@@ -21,7 +21,7 @@ import {
 } from '@/lib/admin';
 
 const props = defineProps<{
-    range: '30d' | '90d' | '12m';
+    range: 'month' | '30d' | '90d' | '12m';
     series: Array<{
         key: string;
         label: string;
@@ -35,12 +35,13 @@ const props = defineProps<{
 }>();
 
 const RANGES = {
+    month: 'This month',
     '30d': 'Last 30 days',
     '90d': 'Last 90 days',
     '12m': 'Last 12 months',
 } as const;
 const per = computed(
-    () => ({ '30d': 'day', '90d': 'week', '12m': 'month' })[props.range],
+    () => ({ month: 'day', '30d': 'day', '90d': 'week', '12m': 'month' })[props.range],
 );
 
 const revData = computed(() =>
@@ -107,7 +108,7 @@ const print = () => window.print();
     <div class="a-kpis">
         <div class="a-kpi">
             <div class="a-kpi-top">
-                <span class="a-kpi-label">Revenue</span
+                <span class="a-kpi-label">Money Received</span
                 ><span class="a-kpi-icon"><PhCurrencyGbp /></span>
             </div>
             <div class="a-kpi-value">{{ money(totals.revenue, 0) }}</div>
@@ -127,7 +128,7 @@ const print = () => window.print();
         </div>
         <div class="a-kpi tone-yellow">
             <div class="a-kpi-top">
-                <span class="a-kpi-label">Paid orders</span
+                <span class="a-kpi-label">Payments Received</span
                 ><span class="a-kpi-icon"><PhReceipt /></span>
             </div>
             <div class="a-kpi-value">{{ totals.orders }}</div>
@@ -161,7 +162,7 @@ const print = () => window.print();
             <div class="a-kpi-value">{{ money(totals.discounts, 0) }}</div>
             <div class="a-kpi-foot">
                 PayPal {{ moneyShort(totals.paypal) }} · Card
-                {{ moneyShort(totals.stripe) }}
+                {{ moneyShort(totals.stripe) }} · Bank {{ moneyShort(totals.bank) }}
             </div>
         </div>
     </div>

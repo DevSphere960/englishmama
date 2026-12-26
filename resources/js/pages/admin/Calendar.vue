@@ -93,14 +93,67 @@ const blockedByDay = computed(() => {
     return map;
 });
 
+/* ---------- Time helpers (a slot is written "09:00 - 09:30") ---------- */
+const minutesOf = (hhmm: string) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+};
+const hhmm = (min: number) =>
+    `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+const rangeOf = (slot: string | null | undefined): [number, number] | null => {
+    const m = /^(\d{2}):(\d{2}) - (\d{2}):(\d{2})$/.exec(slot ?? '');
+    return m ? [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]] : null;
+};
+const overlap = (a: [number, number] | null, b: [number, number] | null) =>
+    !!a && !!b && a[0] < b[1] && b[0] < a[1];
+const activeOn = (dayKey: string) =>
+    (byDay.value[dayKey] ?? []).filter((b) => b.status !== 'cancelled');
+
+/** The rows of the week view: every 30 minutes, 08:00 to 20:00 as a minimum, stretched to fit anything outside that. */
+const rows = computed(() => {
+    let from = 8 * 60;
+    let to = 20 * 60;
+    const stretch = (r: [number, number] | null) => {
+        if (!r) return;
+        from = Math.min(from, Math.floor(r[0] / 60) * 60);
+        to = Math.max(to, Math.ceil(r[1] / 60) * 60);
+    };
+    for (const b of props.bookings) if (b.status !== 'cancelled') stretch(rangeOf(b.time_slot));
+    for (const b of props.blocked) stretch(rangeOf(b.time_slot));
+    for (const list of Object.values(props.weekly)) for (const sl of list) stretch(rangeOf(sl));
+    const out: string[] = [];
+    for (let m = from; m < to; m += 30) out.push(`${hhmm(m)} - ${hhmm(m + 30)}`);
+    return out;
+});
+
+/** What is in one 30-minute row of one day. */
 const cell = (dayKey: string, iso: number, slot: string) => {
-    const booking = byDay.value[dayKey]?.find(
-        (b) => b.time_slot === slot && b.status !== 'cancelled',
-    );
-    if (booking) return { kind: 'booking' as const, booking };
-    const blocks = blockedByDay.value[dayKey] ?? [];
-    const block = blocks.find(
-        (b) => b.time_slot === null || b.time_slot === slot,
+    const row = rangeOf(slot)!;
+    const here = activeOn(dayKey);
+    // A lesson is drawn once, in the row where it starts, and stretches over the rows it lasts
+    const starting = here.filter((b) => {
+        const r = rangeOf(b.time_slot);
+        return r && r[0] >= row[0] && r[0] < row[1];
+    });
+    if (starting.length) {
+        const booking = starting[0];
+        const r = rangeOf(booking.time_slot)!;
+        return {
+            kind: 'booking' as const,
+            booking,
+            more: starting.length - 1,
+            span: Math.max(1, Math.ceil((r[1] - row[0]) / 30)),
+        };
+    }
+    if (
+        here.some((b) => {
+            const r = rangeOf(b.time_slot);
+            return r && r[0] < row[0] && r[1] > row[0];
+        })
+    )
+        return { kind: 'covered' as const };
+    const block = (blockedByDay.value[dayKey] ?? []).find(
+        (b) => b.time_slot === null || overlap(rangeOf(b.time_slot), row),
     );
     if (block) return { kind: 'blocked' as const, block };
     if (!(props.weekly[iso] ?? []).includes(slot))
@@ -109,13 +162,31 @@ const cell = (dayKey: string, iso: number, slot: string) => {
     return { kind: 'open' as const };
 };
 
+/** Every cell of the week grid, placed by row and column (covered rows are skipped). */
+const weekCells = computed(() => {
+    const out: Array<{ key: string; d: (typeof days.value)[number]; slot: string; row: number; col: number; c: ReturnType<typeof cell> }> = [];
+    rows.value.forEach((slot, ri) =>
+        days.value.forEach((d, di) => {
+            const c = cell(d.key, d.iso, slot);
+            if (c.kind !== 'covered') out.push({ key: d.key + slot, d, slot, row: ri + 2, col: di + 2, c });
+        }),
+    );
+    return out;
+});
+
+/** Lessons of a day in time order, for the phone list. */
+const agenda = (dayKey: string) =>
+    activeOn(dayKey)
+        .slice()
+        .sort((x, y) => (rangeOf(x.time_slot)?.[0] ?? 0) - (rangeOf(y.time_slot)?.[0] ?? 0));
+const agendaBlocks = (dayKey: string) => blockedByDay.value[dayKey] ?? [];
+
 /** Month view: add a lesson on a day. Picks the first free time; the form lets the coach change it. */
 const addOnDay = (d: { key: string; iso: number }) => {
     const free =
-        props.slots.find((s) => cell(d.key, d.iso, s).kind === 'open') ??
-        props.slots.find((s) => cell(d.key, d.iso, s).kind === 'past') ??
-        props.slots.find((s) => cell(d.key, d.iso, s).kind === 'off') ??
-        props.slots[0];
+        rows.value.find((s) => cell(d.key, d.iso, s).kind === 'open') ??
+        rows.value.find((s) => ['past', 'off'].includes(cell(d.key, d.iso, s).kind)) ??
+        rows.value[0];
     openNew(d.key, free);
 };
 
@@ -156,7 +227,7 @@ const formOpen = ref(false);
 const openNew = (date?: string, slot?: string) => {
     formTarget.value = {
         date: date || todayKey,
-        slot: slot || props.slots[0] || '',
+        slot: slot || rows.value[0] || '08:00 - 08:30',
     };
     formOpen.value = true;
 };
@@ -205,19 +276,30 @@ const saveWeekly = () =>
 /* ---------- Time off ---------- */
 const offOpen = ref(false);
 const off = useForm({ date: todayKey, until: '', time_slot: '', reason: '' });
+const offPart = ref(false);
+const offFrom = ref('12:00');
+const offTo = ref('13:00');
 const openOff = (date?: string, slot?: string) => {
     off.reset();
     off.clearErrors();
+    offPart.value = false;
+    offFrom.value = '12:00';
+    offTo.value = '13:00';
     if (date) off.date = date;
-    if (slot) off.time_slot = slot;
+    const r = rangeOf(slot);
+    if (r) {
+        offPart.value = true;
+        offFrom.value = hhmm(r[0]);
+        offTo.value = hhmm(r[1]);
+    }
     offOpen.value = true;
 };
 const saveOff = () =>
     off
         .transform((d) => ({
             ...d,
-            until: d.time_slot ? null : d.until || null,
-            time_slot: d.time_slot || null,
+            until: offPart.value ? null : d.until || null,
+            time_slot: offPart.value ? `${offFrom.value} - ${offTo.value}` : null,
         }))
         .post('/coach/calendar/time-off', {
             preserveScroll: true,
@@ -358,7 +440,7 @@ const blockHere = (date: string, slot: string | null) => {
                 <PhCaretRight weight="bold" />
             </button>
         </div>
-        <h2 class="a-card-title grow" style="font-size: 18px">{{ title }}</h2>
+        <h2 class="a-card-title grow cal-title" style="font-size: 18px">{{ title }}</h2>
         <div class="a-seg">
             <button
                 type="button"
@@ -386,21 +468,23 @@ const blockHere = (date: string, slot: string | null) => {
         <span><i class="cal-swatch-blocked"></i>Time off</span>
     </div>
 
-    <!-- Week view: days × slots -->
-    <section v-if="view === 'week'" class="a-card flush">
+    <!-- Week view: a time grid, every 30 minutes -->
+    <section v-if="view === 'week'" class="a-card flush cal-desktop">
         <div class="a-table-wrap">
             <div
                 class="cal-week"
                 :style="{
-                    gridTemplateColumns: `76px repeat(7, minmax(112px, 1fr))`,
+                    gridTemplateColumns: `64px repeat(7, minmax(112px, 1fr))`,
+                    gridTemplateRows: `auto repeat(${rows.length}, minmax(44px, auto))`,
                 }"
             >
-                <div class="cal-corner"></div>
+                <div class="cal-corner" style="grid-row: 1; grid-column: 1"></div>
                 <div
-                    v-for="d in days"
+                    v-for="(d, di) in days"
                     :key="d.key"
                     class="cal-dayhead"
                     :class="{ today: d.key === todayKey }"
+                    :style="{ gridRow: 1, gridColumn: di + 2 }"
                 >
                     <span>{{ WEEKDAYS[d.iso - 1] }}</span>
                     <b>{{ d.date.getDate() }}</b>
@@ -416,82 +500,103 @@ const blockHere = (date: string, slot: string | null) => {
                         <em>{{ noteFor(d.key, null) || 'Add Note' }}</em>
                     </button>
                 </div>
-                <template v-for="slot in slots" :key="slot">
-                    <div class="cal-time">{{ slot.split(' - ')[0] }}</div>
-                    <button
-                        v-for="d in days"
-                        :key="d.key + slot"
-                        type="button"
-                        class="cal-cell"
-                        :class="[
-                            `k-${cell(d.key, d.iso, slot).kind}`,
-                            cell(d.key, d.iso, slot).kind === 'booking' &&
-                                `s-${(cell(d.key, d.iso, slot) as any).booking.status}`,
-                            { active: editor?.date === d.key && editor?.slot === slot },
-                        ]"
-                        @click="openCell($event, d.key, d.iso, slot)"
-                    >
-                        <template
-                            v-if="cell(d.key, d.iso, slot).kind === 'booking'"
+                <div
+                    v-for="(slot, ri) in rows"
+                    :key="'t' + slot"
+                    class="cal-time"
+                    :class="{ half: slot.slice(3, 5) !== '00' }"
+                    :style="{ gridRow: ri + 2, gridColumn: 1 }"
+                >
+                    {{ slot.slice(3, 5) === '00' ? slot.slice(0, 5) : '' }}
+                </div>
+                <button
+                    v-for="x in weekCells"
+                    :key="x.key"
+                    type="button"
+                    class="cal-cell"
+                    :class="[
+                        `k-${x.c.kind}`,
+                        x.c.kind === 'booking' && `s-${(x.c as any).booking.status}`,
+                        { half: x.slot.slice(3, 5) !== '00', active: editor?.date === x.d.key && editor?.slot === x.slot },
+                    ]"
+                    :style="{
+                        gridRow: x.c.kind === 'booking' ? `${x.row} / span ${(x.c as any).span}` : x.row,
+                        gridColumn: x.col,
+                    }"
+                    @click="openCell($event, x.d.key, x.d.iso, x.slot)"
+                >
+                    <template v-if="x.c.kind === 'booking'">
+                        <strong>{{ (x.c as any).booking.student_name }}</strong>
+                        <small
+                            >{{ (x.c as any).booking.time_slot.replace(' - ', '–') }} ·
+                            {{ lessonLabel((x.c as any).booking.lesson_type)
+                            }}<template v-if="(x.c as any).booking.group_size">
+                                · {{ (x.c as any).booking.group_size }} students</template
+                            ></small
                         >
-                            <strong>{{
-                                (cell(d.key, d.iso, slot) as any).booking
-                                    .student_name
-                            }}</strong>
-                            <small>{{
-                                lessonLabel(
-                                    (cell(d.key, d.iso, slot) as any).booking
-                                        .lesson_type,
-                                )
-                            }}<template
-                                v-if="(cell(d.key, d.iso, slot) as any).booking.group_size"
-                                >
-                                · {{ (cell(d.key, d.iso, slot) as any).booking.group_size }} students</template
-                            ></small>
-                            <span
-                                v-if="(cell(d.key, d.iso, slot) as any).booking.notes"
-                                class="cal-note"
-                                ><PhNotePencil weight="fill" />{{
-                                    (cell(d.key, d.iso, slot) as any).booking
-                                        .notes
-                                }}</span
-                            >
-                        </template>
-                        <template
-                            v-else-if="
-                                cell(d.key, d.iso, slot).kind === 'blocked'
-                            "
+                        <span v-if="(x.c as any).more" class="cal-also">+{{ (x.c as any).more }} more at this time</span>
+                        <span v-if="(x.c as any).booking.notes" class="cal-note"
+                            ><PhNotePencil weight="fill" />{{ (x.c as any).booking.notes }}</span
                         >
-                            <small>{{
-                                (cell(d.key, d.iso, slot) as any).block
-                                    .reason || 'Time off'
-                            }}</small>
-                            <span v-if="noteFor(d.key, slot)" class="cal-note"
-                                ><PhNotePencil weight="fill" />{{
-                                    noteFor(d.key, slot)
-                                }}</span
-                            >
-                        </template>
-                        <template v-else>
-                            <span v-if="noteFor(d.key, slot)" class="cal-note"
-                                ><PhNotePencil weight="fill" />{{
-                                    noteFor(d.key, slot)
-                                }}</span
-                            >
-                            <PhPlus
-                                v-else-if="cell(d.key, d.iso, slot).kind !== 'past'"
-                                class="cal-plus"
-                                weight="bold"
-                            />
-                            <span class="sr-only-a"
-                                >{{ cell(d.key, d.iso, slot).kind }} {{ d.key }}
-                                {{ slot }}</span
-                            >
-                        </template>
-                    </button>
-                </template>
+                    </template>
+                    <template v-else-if="x.c.kind === 'blocked'">
+                        <small>{{ (x.c as any).block.reason || 'Time off' }}</small>
+                        <span v-if="noteFor(x.d.key, x.slot)" class="cal-note"
+                            ><PhNotePencil weight="fill" />{{ noteFor(x.d.key, x.slot) }}</span
+                        >
+                    </template>
+                    <template v-else>
+                        <span v-if="noteFor(x.d.key, x.slot)" class="cal-note"
+                            ><PhNotePencil weight="fill" />{{ noteFor(x.d.key, x.slot) }}</span
+                        >
+                        <PhPlus v-else-if="x.c.kind !== 'past'" class="cal-plus" weight="bold" />
+                        <span class="sr-only-a">{{ x.c.kind }} {{ x.d.key }} {{ x.slot }}</span>
+                    </template>
+                </button>
             </div>
         </div>
+    </section>
+
+    <!-- Week view on a phone: one card per day, easy to tap -->
+    <section v-if="view === 'week'" class="cal-agenda">
+        <article
+            v-for="d in days"
+            :key="'a' + d.key"
+            class="cal-aday"
+            :class="{ today: d.key === todayKey }"
+        >
+            <header>
+                <div>
+                    <strong>{{ WEEKDAYS[d.iso - 1] }} {{ d.date.getDate() }}</strong>
+                    <span v-if="d.key === todayKey" class="cal-today-pill">Today</span>
+                </div>
+                <div class="cal-aact">
+                    <button type="button" class="a-btn sm" :aria-label="`Note for ${d.key}`" @click="openDay($event, d.key)">
+                        <PhNotePencil /> Note
+                    </button>
+                    <button type="button" class="a-btn sm primary" @click="addOnDay(d)"><PhPlus weight="bold" /> Add Lesson</button>
+                </div>
+            </header>
+            <p v-if="noteFor(d.key, null)" class="cal-anote"><PhNotePencil weight="fill" /> {{ noteFor(d.key, null) }}</p>
+            <button
+                v-for="b in agenda(d.key)"
+                :key="b.id"
+                type="button"
+                class="cal-alesson"
+                :class="`s-${b.status}`"
+                @click="viewId = b.id"
+            >
+                <b>{{ b.time_slot.replace(' - ', '–') }}</b>
+                <span>
+                    <strong>{{ b.student_name }}</strong>
+                    <small>{{ lessonLabel(b.lesson_type) }}<template v-if="b.group_size"> · {{ b.group_size }} students</template><template v-if="b.status === 'pending'"> · Waiting to confirm</template></small>
+                </span>
+            </button>
+            <div v-for="bl in agendaBlocks(d.key)" :key="'b' + bl.id" class="cal-ablock">
+                Time off · {{ bl.time_slot ? bl.time_slot.replace(' - ', '–') : 'Whole day' }}<template v-if="bl.reason"> · {{ bl.reason }}</template>
+            </div>
+            <p v-if="!agenda(d.key).length && !agendaBlocks(d.key).length" class="cal-aempty">No lessons</p>
+        </article>
     </section>
 
     <!-- Month view -->
@@ -659,7 +764,6 @@ const blockHere = (date: string, slot: string | null) => {
         :open="formOpen"
         :date="formTarget?.date ?? todayKey"
         :slot="formTarget?.slot ?? ''"
-        :slots="slots"
         :prefill="enquiryPerson"
         :booking="editBooking"
         @close="closeForm"
@@ -775,7 +879,7 @@ const blockHere = (date: string, slot: string | null) => {
                         type="date"
                         class="a-input"
                         :min="off.date"
-                        :disabled="!!off.time_slot"
+                        :disabled="offPart"
                     />
                     <span v-if="off.errors.until" class="a-error">{{
                         off.errors.until
@@ -783,17 +887,24 @@ const blockHere = (date: string, slot: string | null) => {
                 </div>
             </div>
             <div class="a-field">
-                <label class="a-label" for="to-slot">Which time</label>
-                <select id="to-slot" v-model="off.time_slot" class="a-input">
-                    <option value="">Whole day</option>
-                    <option v-for="s in slots" :key="s" :value="s">
-                        Only {{ s }}
-                    </option>
-                </select>
-                <span class="a-hint"
-                    >A single slot applies to the first date only.</span
-                >
+                <span class="a-label">Which time</span>
+                <div class="a-seg" style="align-self: flex-start">
+                    <button type="button" :class="{ 'is-on': !offPart }" @click="offPart = false">Whole Day</button>
+                    <button type="button" :class="{ 'is-on': offPart }" @click="offPart = true">Part of the Day</button>
+                </div>
             </div>
+            <div v-if="offPart" class="a-row">
+                <div class="a-field">
+                    <label class="a-label" for="to-from">From</label>
+                    <input id="to-from" v-model="offFrom" type="time" step="900" min="06:00" max="22:45" class="a-input" required />
+                </div>
+                <div class="a-field">
+                    <label class="a-label" for="to-to">Until</label>
+                    <input id="to-to" v-model="offTo" type="time" step="900" min="06:15" max="23:00" class="a-input" required />
+                </div>
+                <span v-if="off.errors.time_slot" class="a-error">{{ off.errors.time_slot }}</span>
+            </div>
+            <span v-if="offPart" class="a-hint">A part of a day applies to the first date only.</span>
             <div class="a-field">
                 <label class="a-label" for="to-reason"
                     >Reason (only you see this)</label
@@ -860,16 +971,29 @@ const blockHere = (date: string, slot: string | null) => {
     color: var(--a-pink);
 }
 .cal-time {
-    padding: 10px 10px 0;
+    padding: 6px 10px 0;
     font-size: 12px;
     font-weight: 800;
     color: var(--a-muted);
     border-top: 1px solid var(--a-line);
     text-align: right;
 }
+.cal-time.half,
+.cal-cell.half {
+    border-top-style: dashed;
+    border-top-color: color-mix(in srgb, var(--a-line) 60%, transparent);
+}
+.cal-also {
+    font-size: 10.5px;
+    font-weight: 800;
+    opacity: 0.9;
+}
+.cal-agenda {
+    display: none;
+}
 
 .cal-cell {
-    min-height: 58px;
+    min-height: 44px;
     margin: 0;
     padding: 6px 8px;
     border: 0;
@@ -1052,12 +1176,13 @@ const blockHere = (date: string, slot: string | null) => {
 }
 
 .k-booking {
-    margin: 3px;
+    margin: 2px 3px;
     border-radius: 10px;
     border: 0;
     background: var(--a-pink);
     color: #fff;
-    min-height: 52px;
+    min-height: 40px;
+    overflow: hidden;
 }
 .k-booking.s-pending {
     background: var(--a-yellow);
@@ -1246,5 +1371,119 @@ const blockHere = (date: string, slot: string | null) => {
     flex: 1;
     margin: 0;
     font-size: 14px;
+}
+
+/* Phone: show a day-by-day list instead of the wide grid */
+.cal-aday {
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 1px solid var(--a-line);
+    border-radius: 18px;
+    background: var(--a-surface);
+}
+.cal-aday.today {
+    border-color: var(--a-pink);
+    box-shadow: 0 0 0 3px var(--a-pink-soft);
+}
+.cal-aday header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.cal-aday header strong {
+    font-size: 16px;
+    font-weight: 900;
+}
+.cal-aact {
+    display: flex;
+    gap: 6px;
+}
+.cal-today-pill {
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--a-pink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+}
+.cal-anote {
+    margin: 0 0 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--a-yellow-soft);
+    color: var(--a-yellow-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+.cal-alesson {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px 12px;
+    border: 0;
+    border-left: 5px solid var(--a-pink);
+    border-radius: 12px;
+    background: var(--a-pink-soft);
+    color: var(--a-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.cal-alesson.s-pending {
+    border-left-color: var(--a-yellow);
+    background: var(--a-yellow-soft);
+}
+.cal-alesson b {
+    flex: none;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.cal-alesson span {
+    display: grid;
+    min-width: 0;
+}
+.cal-alesson strong {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cal-alesson small {
+    font-size: 12px;
+    color: var(--a-muted);
+}
+.cal-ablock {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--a-surface-2);
+    color: var(--a-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+.cal-aempty {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--a-muted);
+}
+@media (max-width: 760px) {
+    .cal-title {
+        order: 3;
+        flex-basis: 100%;
+        white-space: nowrap;
+    }
+    .cal-desktop {
+        display: none;
+    }
+    .cal-agenda {
+        display: block;
+    }
 }
 </style>

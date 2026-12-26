@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Add a lesson to the calendar. Opens when the coach clicks an empty slot. */
 import { useForm } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
     PhCalendarBlank,
     PhChatCircleText,
@@ -20,7 +20,6 @@ const props = defineProps<{
     open: boolean;
     date: string;
     slot: string;
-    slots: string[];
     booking?: Record<string, any> | null;
     prefill?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;
 }>();
@@ -47,6 +46,27 @@ const form = useForm({
     notes: '',
 });
 
+/** The time is a start time plus a length; the server stores it as "16:00 - 17:00". */
+const DURATIONS = [30, 45, 60, 90, 120];
+const start = ref('09:00');
+const duration = ref(30);
+const toMin = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const endTime = computed(() => hm(toMin(start.value || '00:00') + duration.value));
+const setTime = (slot: string) => {
+    const m = /^(\d{2}:\d{2}) - (\d{2}:\d{2})$/.exec(slot || '');
+    if (!m) return;
+    start.value = m[1];
+    duration.value = Math.max(15, toMin(m[2]) - toMin(m[1]));
+};
+watch([start, duration], () => {
+    if (start.value) form.time_slot = `${start.value} - ${endTime.value}`;
+});
+
 // Every time the form is opened for a slot, start clean for that slot
 watch(
     () => [props.open, props.date, props.slot],
@@ -56,6 +76,7 @@ watch(
         form.clearErrors();
         form.booking_date = props.date;
         form.time_slot = props.slot;
+        setTime(props.slot);
         if (props.booking) {
             const b = props.booking;
             form.student_name = b.student_name ?? '';
@@ -63,6 +84,7 @@ watch(
             form.student_phone = b.student_phone ?? '';
             form.booking_date = String(b.booking_date).slice(0, 10);
             form.time_slot = b.time_slot;
+            setTime(b.time_slot);
             form.lesson_type = b.lesson_type ?? '1to1';
             form.group_size = b.group_size ?? '';
             form.platform = b.platform ?? 'zoom';
@@ -126,10 +148,21 @@ const save = () => {
                         aria-label="Date"
                         required
                     />
-                    <select v-model="form.time_slot" class="a-input" aria-label="Time">
-                        <option v-for="s in slots" :key="s" :value="s">{{ s }}</option>
-                    </select>
+                    <input v-model="start" type="time" step="900" min="06:00" max="22:45" class="a-input" aria-label="Start time" required />
                 </div>
+            </div>
+            <div class="lf-len" role="group" aria-label="How long is the lesson?">
+                <span>How long?</span>
+                <button
+                    v-for="d in DURATIONS"
+                    :key="d"
+                    type="button"
+                    :class="{ on: duration === d }"
+                    @click="duration = d"
+                >
+                    {{ d < 60 ? `${d} min` : d === 60 ? '1 hour' : d === 90 ? '1½ hours' : '2 hours' }}
+                </button>
+                <em>Ends at {{ endTime }}</em>
             </div>
             <span v-if="form.errors.time_slot || form.errors.booking_date" class="a-error">
                 {{ form.errors.time_slot || form.errors.booking_date }}
@@ -527,5 +560,41 @@ const save = () => {
     border-color: var(--a-pink);
     background: var(--a-pink-soft);
     box-shadow: 0 0 0 3px var(--a-pink-soft);
+}
+
+.lf-len {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 2px;
+}
+.lf-len > span {
+    margin-right: 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--a-ink-2);
+}
+.lf-len button {
+    padding: 6px 12px;
+    border: 1px solid var(--a-line-strong);
+    border-radius: 999px;
+    background: var(--a-surface-2);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--a-ink-2);
+    cursor: pointer;
+}
+.lf-len button.on {
+    border-color: var(--a-pink);
+    background: var(--a-pink-soft);
+    color: var(--a-pink-ink);
+}
+.lf-len em {
+    margin-left: auto;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--a-muted);
 }
 </style>

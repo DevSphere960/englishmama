@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BankPayment;
 use App\Models\Booking;
 use App\Models\Order;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ class RevenueController extends Controller
 {
     /** range => [days back, bucket size] */
     private const RANGES = [
+        'month' => [0, 'day'], // this calendar month, the same window as the Overview page
         '30d' => [30, 'day'],
         '90d' => [90, 'week'],
         '12m' => [365, 'month'],
@@ -22,15 +24,24 @@ class RevenueController extends Controller
 
     public function index(Request $request): Response
     {
-        $range = array_key_exists($request->query('range'), self::RANGES) ? $request->query('range') : '90d';
+        $range = array_key_exists($request->query('range'), self::RANGES) ? $request->query('range') : 'month';
         [$days, $bucket] = self::RANGES[$range];
 
-        $from = now()->subDays($days - 1)->startOfDay();
-        $prevFrom = $from->copy()->subDays($days);
+        if ($range === 'month') {
+            $from = now()->startOfMonth();
+            $prevFrom = $from->copy()->subMonthNoOverflow();
+        } else {
+            $from = now()->subDays($days - 1)->startOfDay();
+            $prevFrom = $from->copy()->subDays($days);
+        }
 
         $paid = Order::where('payment_status', 'completed');
         $current = (clone $paid)->where('created_at', '>=', $from)->get();
         $previous = (clone $paid)->whereBetween('created_at', [$prevFrom, $from])->get();
+        // Bank transfers the coach has confirmed count as money received, just like PayPal and card
+        $bank = BankPayment::where('status', 'confirmed')->whereDate('paid_on', '>=', $from->toDateString())->get();
+        $bankPrev = BankPayment::where('status', 'confirmed')
+            ->whereDate('paid_on', '>=', $prevFrom->toDateString())->whereDate('paid_on', '<', $from->toDateString())->get();
         $bookings = Booking::whereDate('booking_date', '>=', $from->toDateString())
             ->whereDate('booking_date', '<=', now()->toDateString())
             ->where('status', '!=', 'cancelled')
@@ -46,6 +57,13 @@ class RevenueController extends Controller
             $key = $this->bucketStart($order->created_at, $bucket)->toDateString();
             if (isset($buckets[$key])) {
                 $buckets[$key]['revenue'] += (float) $order->total;
+                $buckets[$key]['orders']++;
+            }
+        }
+        foreach ($bank as $pay) {
+            $key = $this->bucketStart($pay->paid_on, $bucket)->toDateString();
+            if (isset($buckets[$key])) {
+                $buckets[$key]['revenue'] += (float) $pay->amount;
                 $buckets[$key]['orders']++;
             }
         }
@@ -70,20 +88,25 @@ class RevenueController extends Controller
         $topItems = collect($items)->sortByDesc('revenue')->take(6)->map(fn ($i) => [...$i, 'revenue' => round($i['revenue'], 2)])->values();
 
         $sum = fn ($c) => round((float) $c->sum('total'), 2);
+        $bankSum = round((float) $bank->sum('amount'), 2);
+        $bankPrevSum = round((float) $bankPrev->sum('amount'), 2);
+        $count = $current->count() + $bank->count();
+        $all = round($sum($current) + $bankSum, 2);
 
         return Inertia::render('admin/Revenue', [
             'range' => $range,
             'series' => collect($buckets)->map(fn ($b) => [...$b, 'revenue' => round($b['revenue'], 2)])->values(),
             'totals' => [
-                'revenue' => $sum($current),
-                'revenuePrev' => $sum($previous),
-                'orders' => $current->count(),
-                'ordersPrev' => $previous->count(),
-                'avgOrder' => $current->count() ? round($sum($current) / $current->count(), 2) : 0,
+                'revenue' => $all,
+                'revenuePrev' => round($sum($previous) + $bankPrevSum, 2),
+                'orders' => $count,
+                'ordersPrev' => $previous->count() + $bankPrev->count(),
+                'avgOrder' => $count ? round($all / $count, 2) : 0,
                 'discounts' => round((float) $current->sum('discount'), 2),
                 'bookings' => $bookings->count(),
                 'paypal' => round((float) $current->where('payment_method', 'paypal')->sum('total'), 2),
                 'stripe' => round((float) $current->where('payment_method', 'stripe')->sum('total'), 2),
+                'bank' => $bankSum,
             ],
             'topItems' => $topItems,
             'orders' => Order::latest()->take(100)->get(),
