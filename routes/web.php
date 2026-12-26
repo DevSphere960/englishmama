@@ -128,7 +128,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::delete('/admin/stories/{story}', [AdminDashboardController::class, 'deleteStory'])->name('admin.stories.delete');
     Route::post('/admin/materials', [AdminDashboardController::class, 'storeMaterial'])->name('admin.materials.store');
     Route::delete('/admin/materials/{material}', [AdminDashboardController::class, 'deleteMaterial'])->name('admin.materials.delete');
+    Route::post('/admin/packages', [AdminDashboardController::class, 'storePackage'])->name('admin.packages.store');
     Route::put('/admin/packages/{package}', [AdminDashboardController::class, 'updatePackage'])->name('admin.packages.update');
+    Route::delete('/admin/packages/{package}', [AdminDashboardController::class, 'deletePackage'])->name('admin.packages.delete');
     Route::put('/admin/bookings/{booking}', [AdminDashboardController::class, 'updateBookingStatus'])->name('admin.bookings.update');
     Route::put('/admin/comments/{comment}', [AdminDashboardController::class, 'updateComment'])->name('admin.comments.update');
     Route::delete('/admin/comments/{comment}', [AdminDashboardController::class, 'deleteComment'])->name('admin.comments.delete');

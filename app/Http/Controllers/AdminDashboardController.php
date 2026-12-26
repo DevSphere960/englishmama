@@ -108,7 +108,8 @@ class AdminDashboardController extends Controller
     public function packages(): Response
     {
         return Inertia::render('admin/Packages', [
-            'packages' => Package::all(),
+            'packages' => Package::orderByDesc('featured')->orderBy('category')->orderBy('price')->get(),
+            'types' => Package::select('category')->distinct()->pluck('category'),
         ]);
     }
 
@@ -417,23 +418,63 @@ class AdminDashboardController extends Controller
     /**
      * Update Package pricing & details
      */
-    public function updatePackage(Request $request, Package $package): RedirectResponse
+    /** Shared rules for adding and editing a package. */
+    private function packageData(Request $request): array
     {
-        $validated = $request->validate([
-            'name' => 'required|string',
-            'name_pl' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'category' => 'required|string',
-            'level' => 'required|string',
-            'unit' => 'required|string',
-            'description' => 'required|string',
-            'description_pl' => 'nullable|string',
+        $v = $request->validate([
+            'name' => 'required|string|max:150',
+            'name_pl' => 'nullable|string|max:150',
+            'price' => 'required|numeric|min:0|max:100000',
+            'currency' => 'required|string|in:GBP,EUR,PLN,USD',
+            'category' => 'required|string|max:60',
+            'level' => 'required|string|max:60',
+            'unit' => 'required|string|max:60',
+            'description' => 'required|string|max:2000',
+            'description_pl' => 'nullable|string|max:2000',
+            'features_text' => 'nullable|string|max:3000',
+            'features_pl_text' => 'nullable|string|max:3000',
+            'icon' => 'nullable|string|max:20',
             'featured' => 'boolean',
+            'is_active' => 'boolean',
         ]);
 
-        $package->update($validated);
+        // "What's included" is typed one item per line
+        $lines = fn (?string $t) => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $t))));
+        $v['features'] = $lines($v['features_text'] ?? '');
+        $v['features_pl'] = $lines($v['features_pl_text'] ?? '');
+        unset($v['features_text'], $v['features_pl_text']);
+        $v['icon'] = filled($v['icon'] ?? null) ? $v['icon'] : '👩‍🏫';
+
+        return $v;
+    }
+
+    public function storePackage(Request $request): RedirectResponse
+    {
+        $data = $this->packageData($request);
+
+        $base = Str::slug($data['name']) ?: 'package';
+        $slug = $base;
+        for ($i = 2; Package::where('slug', $slug)->exists(); $i++) {
+            $slug = $base.'-'.$i;
+        }
+
+        Package::create([...$data, 'slug' => $slug]);
+
+        return redirect()->back()->with('success', 'Package added. It is now on the Services page.');
+    }
+
+    public function updatePackage(Request $request, Package $package): RedirectResponse
+    {
+        $package->update($this->packageData($request));
 
         return redirect()->back()->with('success', 'Package updated successfully!');
+    }
+
+    public function deletePackage(Package $package): RedirectResponse
+    {
+        $package->delete();
+
+        return redirect()->back()->with('success', 'Package deleted.');
     }
 
     /**
