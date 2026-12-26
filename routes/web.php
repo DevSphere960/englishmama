@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BookingsController;
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CouponsController;
+use App\Http\Controllers\Admin\DemoLessonController;
 use App\Http\Controllers\Admin\EmailSettingsController;
 use App\Http\Controllers\Admin\MessagesController;
 use App\Http\Controllers\Admin\PaymentHistoryController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StudentDashboardController;
@@ -35,6 +37,7 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/booking', [PageController::class, 'booking'])->name('booking');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::post('/api/demo-lessons/{demoLesson}/view', [DemoLessonController::class, 'view'])->middleware('throttle:30,1')->name('demo-lessons.view');
 
 // Category & Detail Pages (with Instagram Stories Bar & Comments)
 Route::get('/category/{slug}', [PageController::class, 'category'])->name('category');
@@ -73,6 +76,9 @@ Route::post('/api/checkout/stripe', [CheckoutController::class, 'stripeCheckout'
 
 // Coach door: /coach is the coach-only sign-in page for visitors and the
 // dashboard for signed-in coaches. There is no coach sign-up anywhere.
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+
 Route::get('/coach', [CoachLoginController::class, 'show'])->name('coach.home');
 Route::post('/coach/login', [CoachLoginController::class, 'store'])->middleware('throttle:8,1')->name('coach.login');
 
@@ -149,6 +155,10 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/categories', [AdminDashboardController::class, 'categories'])->name('admin.categories');
     Route::get('/coach/stories', [AdminDashboardController::class, 'stories'])->name('admin.stories');
     Route::get('/coach/worksheets', [AdminDashboardController::class, 'worksheets'])->name('admin.worksheets');
+    Route::get('/coach/demo-lessons', [DemoLessonController::class, 'index'])->name('admin.demo-lessons');
+    Route::post('/admin/demo-lessons', [DemoLessonController::class, 'store'])->name('admin.demo-lessons.store');
+    Route::post('/admin/demo-lessons/{demoLesson}/toggle', [DemoLessonController::class, 'toggle'])->name('admin.demo-lessons.toggle');
+    Route::delete('/admin/demo-lessons/{demoLesson}', [DemoLessonController::class, 'destroy'])->name('admin.demo-lessons.delete');
     Route::get('/coach/packages', [AdminDashboardController::class, 'packages'])->name('admin.packages');
     Route::get('/coach/reviews', [AdminDashboardController::class, 'reviews'])->name('admin.reviews');
     Route::get('/coach/seo', [AdminDashboardController::class, 'seo'])->name('admin.seo');

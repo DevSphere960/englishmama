@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import GoogleButton from '@/components/GoogleButton.vue';
 import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -33,7 +34,7 @@ defineOptions({
 <template>
     <Head title="Enroll Now" />
 
-
+    <GoogleButton :label="L('Sign up with Google', 'Zarejestruj się przez Google')" />
 
     <Form
         v-bind="store.form()"

@@ -88,3 +88,12 @@ test('a real PayPal capture that succeeds marks the order paid', function () use
     $saved = Order::where('order_number', $order['order_number'])->first();
     expect($saved->payment_status)->toBe('completed')->and($saved->transaction_id)->toBe('CAPTURE-1');
 });
+
+test('the demo Google login is disabled on a live server', function () {
+    auth()->logout();
+    app()['env'] = 'production';
+    config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
+
+    $this->get('/auth/google')->assertRedirect('/login');
+    $this->assertGuest();
+});

@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
 import PageHero from '../components/PageHero.vue';
+import DemoLessonsShowcase from '../components/DemoLessonsShowcase.vue';
 import { PhTimer, PhHandHeart, PhLightbulb } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import '../../css/english-coach.css';
@@ -17,6 +18,7 @@ defineProps({
     seo: Object,
     settings: Object,
     packages: Array,
+    demoLessons: { type: Array, default: () => [] },
 });
 
 const { locale } = useTranslations();
@@ -240,6 +242,8 @@ const resetBooking = () => {
                     )
                 "
             />
+
+            <DemoLessonsShowcase :lessons="demoLessons" />
 
             <section class="section-wrap booking-section">
                 <span class="bk-bubble bk1" aria-hidden="true"></span>

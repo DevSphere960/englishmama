@@ -49,6 +49,11 @@ class HandleInertiaRequests extends Middleware
             ],
             // True while someone is signing up to finish a payment.
             'checkoutNotice' => str_contains((string) $request->session()->get('url.intended'), 'cart=open'),
+            // The Google buttons show when real Google keys are set in .env (the
+            // live server), and on a local computer where one click signs in a demo student.
+            'googleEnabled' => app()->environment('local')
+                || (strlen(trim((string) config('services.google.client_id'))) > 10
+                    && filled(config('services.google.client_secret'))),
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

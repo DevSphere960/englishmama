@@ -748,6 +748,31 @@ const shownDescription = computed(() =>
 
 
 
+.form-card-box :deep(.auth-google) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 52px;
+    border-radius: 999px;
+    border: 2px solid #17151b;
+    background: #fff;
+    color: #17151b;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 0 #17151b;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.form-card-box :deep(.auth-google:hover) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #17151b;
+}
+
 .form-card-box :deep(.auth-divider) {
     display: flex;
     align-items: center;

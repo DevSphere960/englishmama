@@ -11,6 +11,7 @@ import {
     PhCheckCircle,
     PhFilePdf,
     PhFilmSlate,
+    PhPlayCircle,
     PhFolderSimple,
     PhGear,
     PhKey,
@@ -81,6 +82,11 @@ const groups = computed<NavGroup[]>(() =>
                           title: 'Worksheets',
                           href: '/coach/worksheets',
                           icon: PhFilePdf,
+                      },
+                      {
+                          title: 'Demo Lessons',
+                          href: '/coach/demo-lessons',
+                          icon: PhPlayCircle,
                       },
                       {
                           title: 'Reviews',

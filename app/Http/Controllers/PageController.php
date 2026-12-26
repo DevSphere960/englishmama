@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Comment;
+use App\Models\DemoLesson;
 use App\Models\LearningMaterial;
 use App\Models\Package;
 use App\Models\SeoMeta;
@@ -55,6 +56,7 @@ class PageController extends Controller
             'seo' => $seo,
             'settings' => $settings,
             'packages' => $packages,
+            'demoLessons' => DemoLesson::visible()->get(),
         ]);
     }
 

@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import GoogleButton from '@/components/GoogleButton.vue';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
@@ -44,6 +45,8 @@ const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
         {{ status }}
     </div>
 
+
+    <GoogleButton :label="L('Continue with Google', 'Kontynuuj przez Google')" />
 
     <PasskeyVerify
         :label="L('Sign in with a passkey', 'Zaloguj się kluczem dostępu')"
