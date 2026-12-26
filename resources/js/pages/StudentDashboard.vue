@@ -23,6 +23,7 @@ const props = defineProps({
     past: { type: Array, default: () => [] },
     orders: { type: Array, default: () => [] },
     bankPayments: { type: Array, default: () => [] },
+    offers: { type: Array, default: () => [] },
     stats: { type: Object, default: () => ({}) },
     freeMaterials: { type: Array, default: () => [] },
     packages: { type: Array, default: () => [] },
@@ -63,6 +64,26 @@ const bankLabel = (s) =>
     })[s] || s;
 const bankClass = (s) =>
     ({ pending: 'warning', confirmed: 'success', rejected: 'danger' })[s] || '';
+
+/* Discount codes the coach shares with students */
+const copiedCode = ref('');
+const copyCode = async (code) => {
+    try {
+        await navigator.clipboard.writeText(code);
+        copiedCode.value = code;
+        setTimeout(() => (copiedCode.value = ''), 2000);
+    } catch {
+        /* clipboard not available: the code is shown on screen anyway */
+    }
+};
+const offerNote = (o) =>
+    [
+        o.min_total ? L(`Spend £${o.min_total} or more`, `Przy zakupach od £${o.min_total}`) : '',
+        o.expires_at ? L(`Valid until ${fmtDate(o.expires_at, { day: 'numeric', month: 'short', year: 'numeric' })}`, `Ważny do ${fmtDate(o.expires_at, { day: 'numeric', month: 'short', year: 'numeric' })}`) : '',
+        o.once ? L('One use per student', 'Jedno użycie na ucznia') : '',
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
 const unread = computed(() => props.messages.filter((m) => !m.read).length);
 const openMessage = ref(null);
@@ -420,6 +441,40 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                 </div>
             </section>
 
+            <!-- Discount codes from the coach -->
+            <section v-if="offers.length" class="d-card offers-card" style="animation-delay: 170ms">
+                <div class="d-card-head">
+                    <div>
+                        <h3>{{ L('Offers for you', 'Oferty dla Ciebie') }}</h3>
+                        <p>
+                            {{
+                                L(
+                                    'Copy a code and paste it in the basket when you pay.',
+                                    'Skopiuj kod i wklej go w koszyku przy płatności.',
+                                )
+                            }}
+                        </p>
+                    </div>
+                </div>
+                <div class="d-card-body">
+                    <ul class="offer-list">
+                        <li v-for="o in offers" :key="o.code" class="offer">
+                            <div class="offer-text">
+                                <strong>{{ o.text || o.label }}</strong>
+                                <span v-if="offerNote(o)">{{ offerNote(o) }}</span>
+                            </div>
+                            <div class="offer-code">
+                                <code>{{ o.code }}</code>
+                                <button type="button" @click="copyCode(o.code)">
+                                    {{ copiedCode === o.code ? L('Copied!', 'Skopiowano!') : L('Copy', 'Kopiuj') }}
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                    <Link href="/services" class="offer-shop">{{ L('Browse packages', 'Zobacz pakiety') }} →</Link>
+                </div>
+            </section>
+
             <!-- Purchases -->
             <section class="d-card" style="animation-delay: 180ms">
                 <div class="d-card-head">
@@ -449,7 +504,11 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                                             .map((i) => plain(i.name))
                                             .join(', ') ||
                                         L('Order', 'Zamówienie')
-                                    }}
+                                    }}<template v-if="Number(o.discount) > 0">
+                                        · {{ L('You saved', 'Oszczędzasz') }}
+                                        {{ money(o.discount) }}
+                                        ({{ o.coupon_code }})</template
+                                    >
                                 </div>
                             </div>
                             <div class="order-right">
@@ -1101,6 +1160,64 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
     align-items: center;
     gap: 4px;
     font-size: 12.5px;
+    font-weight: 800;
+    color: inherit;
+}
+
+.offer-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+.offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 16px;
+    border: 2px dashed rgba(224, 6, 122, 0.45);
+    border-radius: 16px;
+    background: rgba(224, 6, 122, 0.05);
+}
+.offer-text {
+    display: grid;
+    gap: 2px;
+}
+.offer-text strong {
+    font-size: 15px;
+}
+.offer-text span {
+    font-size: 12.5px;
+    opacity: 0.7;
+}
+.offer-code {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.offer-code code {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #fff;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+.offer-code button {
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.offer-shop {
+    font-size: 13px;
     font-weight: 800;
     color: inherit;
 }

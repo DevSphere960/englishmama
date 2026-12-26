@@ -79,7 +79,7 @@ class CheckoutController extends Controller
      * @param  array<int, array<string, mixed>>  $items
      * @return array{subtotal: float, discount: float, coupon: ?Coupon, error: ?string}
      */
-    protected function pricing(array $items, ?string $code): array
+    protected function pricing(array $items, ?string $code, ?string $email = null): array
     {
         $subtotal = round((float) collect($items)->sum(fn ($item) => (float) ($item['price'] ?? 0) * ($item['quantity'] ?? 1)), 2);
 
@@ -88,7 +88,7 @@ class CheckoutController extends Controller
         }
 
         $coupon = Coupon::findByCode($code);
-        $error = $coupon ? $coupon->problemFor($subtotal) : 'This code is not valid.';
+        $error = $coupon ? $coupon->problemFor($subtotal, $email) : 'This code is not valid.';
 
         return [
             'subtotal' => $subtotal,
@@ -104,9 +104,11 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'code' => 'required|string|max:30',
             'items' => 'required|array',
+            'email' => 'nullable|email',
         ]);
 
-        $p = $this->pricing($validated['items'], $validated['code']);
+        // A logged-in student is recognised by their account; a guest can type their email in the cart
+        $p = $this->pricing($validated['items'], $validated['code'], $request->user()?->email ?? ($validated['email'] ?? null));
 
         if ($p['error']) {
             return response()->json(['valid' => false, 'message' => $p['error']], 422);
@@ -133,7 +135,7 @@ class CheckoutController extends Controller
             'customer_email' => 'required|email',
         ]);
 
-        $p = $this->pricing($validated['items'], $request->input('coupon_code'));
+        $p = $this->pricing($validated['items'], $request->input('coupon_code'), $validated['customer_email']);
         if ($p['error']) {
             return response()->json(['success' => false, 'message' => $p['error']], 422);
         }
@@ -323,7 +325,7 @@ class CheckoutController extends Controller
             'customer_email' => 'required|email',
         ]);
 
-        $p = $this->pricing($validated['items'], $request->input('coupon_code'));
+        $p = $this->pricing($validated['items'], $request->input('coupon_code'), $validated['customer_email']);
         if ($p['error']) {
             return response()->json(['success' => false, 'message' => $p['error']], 422);
         }
@@ -374,7 +376,10 @@ class CheckoutController extends Controller
     protected function countCouponUse(Order $order): void
     {
         if ($order->coupon_code) {
-            Coupon::where('code', $order->coupon_code)->increment('used_count');
+            // Only count while there is still room, so a code with a limit can never go over it
+            Coupon::where('code', $order->coupon_code)
+                ->where(fn ($q) => $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses'))
+                ->increment('used_count');
         }
     }
 }

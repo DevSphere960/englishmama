@@ -15,6 +15,9 @@ const blank = () => ({
     value: 10 as number | string,
     min_total: '' as number | string,
     max_uses: '' as number | string,
+    once_per_customer: false,
+    is_public: false,
+    offer_text: '',
     starts_at: '',
     expires_at: '',
     is_active: true,
@@ -36,6 +39,9 @@ const edit = (c?: Record<string, any>) => {
             value: Number(c.value),
             min_total: c.min_total ?? '',
             max_uses: c.max_uses ?? '',
+            once_per_customer: !!c.once_per_customer,
+            is_public: !!c.is_public,
+            offer_text: c.offer_text ?? '',
             starts_at: c.starts_at ?? '',
             expires_at: c.expires_at ?? '',
             is_active: !!c.is_active,
@@ -55,6 +61,7 @@ const save = () =>
             ...d,
             min_total: d.min_total === '' ? null : d.min_total,
             max_uses: d.max_uses === '' ? null : d.max_uses,
+            offer_text: d.is_public ? d.offer_text || null : null,
             starts_at: d.starts_at || null,
             expires_at: d.expires_at || null,
         }))
@@ -90,7 +97,7 @@ const copy = async (code: string) => {
 };
 
 const statusOf = (c: Record<string, any>) => {
-    if (!c.is_active) return { label: 'Off', tone: '' };
+    if (!c.is_active) return { label: 'Turned off', tone: '' };
     if (c.problem)
         return {
             label: c.problem.replace('This code ', '').replace(/\.$/, ''),
@@ -174,11 +181,15 @@ const statusOf = (c: Record<string, any>) => {
                                         : 'no end'
                                 }}
                             </div>
+                            <div v-if="c.once_per_customer">One use per student</div>
+                            <div v-if="c.is_public" class="a-strong" style="color: var(--a-pink-ink)">Shown to students</div>
                             <div
                                 v-if="
                                     !c.min_total &&
                                     !c.starts_at &&
-                                    !c.expires_at
+                                    !c.expires_at &&
+                                    !c.once_per_customer &&
+                                    !c.is_public
                                 "
                             >
                                 No limits
@@ -235,6 +246,7 @@ const statusOf = (c: Record<string, any>) => {
     <AdmModal
         :open="open"
         :title="form.id ? `Edit ${form.code}` : 'New coupon'"
+        wide
         @close="open = false"
     >
         <form id="coupon-form" class="a-form" @submit.prevent="save">
@@ -348,10 +360,15 @@ const statusOf = (c: Record<string, any>) => {
                     }}</span>
                 </div>
             </div>
-            <label class="a-check"
-                ><input v-model="form.is_active" type="checkbox" />
-                Active</label
-            >
+            <div class="cp-opts">
+                <label class="a-check"><input v-model="form.once_per_customer" type="checkbox" /> One use per student <span class="cp-sub">A student who already paid with this code cannot use it again.</span></label>
+                <label class="a-check"><input v-model="form.is_public" type="checkbox" /> Show this offer on student dashboards <span class="cp-sub">Logged-in students see it with a Copy button. Leave off for private codes.</span></label>
+                <div v-if="form.is_public" class="a-field">
+                    <label class="a-label" for="cp-offer">What students read</label>
+                    <input id="cp-offer" v-model="form.offer_text" class="a-input" maxlength="120" placeholder="e.g. 10% off your first package" />
+                </div>
+                <label class="a-check"><input v-model="form.is_active" type="checkbox" /> Active <span class="cp-sub">Turn off to pause the code without deleting it.</span></label>
+            </div>
         </form>
         <template #foot>
             <button type="button" class="a-btn" @click="open = false">
@@ -368,3 +385,21 @@ const statusOf = (c: Record<string, any>) => {
         </template>
     </AdmModal>
 </template>
+
+<style scoped>
+.cp-opts {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--a-line);
+    border-radius: 14px;
+    background: var(--a-surface-2);
+}
+.cp-sub {
+    display: block;
+    margin-left: 24px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--a-muted);
+}
+</style>

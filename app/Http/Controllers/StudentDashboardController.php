@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Coupon;
 use App\Models\LearningMaterial;
 use App\Models\MessageRecipient;
 use App\Models\Order;
@@ -48,6 +49,14 @@ class StudentDashboardController extends Controller
             'upcoming' => $bookings->filter(fn ($b) => (string) $b->booking_date >= $today && $b->status !== 'cancelled')->values(),
             'past' => $bookings->filter(fn ($b) => (string) $b->booking_date < $today || $b->status === 'cancelled')->values(),
             'orders' => $orders,
+            'offers' => Coupon::offersFor($user->email)->map(fn (Coupon $c) => [
+                'code' => $c->code,
+                'label' => $c->label(),
+                'text' => $c->offer_text,
+                'min_total' => $c->min_total !== null ? (float) $c->min_total : null,
+                'expires_at' => $c->expires_at?->toDateString(),
+                'once' => $c->once_per_customer,
+            ]),
             'bankPayments' => \App\Models\BankPayment::where(function ($q) use ($user, $email) {
                 $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]);
             })->latest('paid_on')->latest('id')->get(),
