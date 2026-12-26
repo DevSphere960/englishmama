@@ -5,16 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PdfSignatureSetting;
 use App\Models\SignedPdf;
-use App\Support\PdfSigner;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Throwable;
 
 class PdfSignatureController extends Controller
 {
@@ -23,49 +21,40 @@ class PdfSignatureController extends Controller
     public function tool(Request $request): Response
     {
         $history = SignedPdf::latest()->take(15)->get();
-        $done = $request->integer('done') ? $history->firstWhere('id', $request->integer('done')) ?? SignedPdf::find($request->integer('done')) : null;
 
         return Inertia::render('admin/SignPdf', [
             'settings' => $this->settingsPayload(PdfSignatureSetting::current()),
             'history' => $history,
-            'done' => $done,
         ]);
     }
 
-    public function sign(Request $request): RedirectResponse
+    /**
+     * The PDF is signed in the browser. This only keeps a copy so it shows up in
+     * "Recently signed" and can be downloaded again later.
+     */
+    public function store(Request $request): JsonResponse
     {
         $request->validate([
             'pdf' => ['required', 'file', 'mimes:pdf', 'max:61440'], // 60 MB
-        ], [
-            'pdf.required' => 'Choose a PDF file first.',
-            'pdf.mimes' => 'That file is not a PDF. Please choose a file ending in .pdf.',
-            'pdf.max' => 'That PDF is bigger than 60 MB. Try compressing it first.',
+            'original_name' => ['required', 'string', 'max:200'],
+            'pages' => ['required', 'integer', 'min:1', 'max:5000'],
         ]);
 
         $file = $request->file('pdf');
         $settings = PdfSignatureSetting::current();
         $relative = 'signed-pdfs/'.Str::uuid().'.pdf';
-        Storage::disk('local')->makeDirectory('signed-pdfs');
-        $target = Storage::disk('local')->path($relative);
-
-        try {
-            $pages = PdfSigner::sign($file->getRealPath(), $target, $settings);
-        } catch (Throwable $e) {
-            report($e);
-            @unlink($target);
-            throw ValidationException::withMessages(['pdf' => $e->getMessage()]);
-        }
+        Storage::disk('local')->putFileAs('signed-pdfs', $file, basename($relative));
 
         $record = SignedPdf::create([
             'user_id' => $request->user()?->id,
-            'original_name' => $file->getClientOriginalName(),
+            'original_name' => $request->string('original_name')->toString(),
             'path' => $relative,
-            'size' => filesize($target) ?: 0,
-            'pages' => $pages,
+            'size' => $file->getSize() ?: 0,
+            'pages' => $request->integer('pages'),
             'settings_snapshot' => $settings->only(['text', 'url', 'layout', 'color', 'opacity']),
         ]);
 
-        return redirect()->route('admin.sign-pdf', ['done' => $record->id]);
+        return response()->json(['id' => $record->id]);
     }
 
     /** Shows the signed PDF inside the page (used by the preview frame). */
@@ -143,15 +132,6 @@ class PdfSignatureController extends Controller
         $settings->fill($data)->save();
 
         return back()->with('success', 'Signature saved. New PDFs will use it.');
-    }
-
-    /** A sample page with the saved signature on it, shown inline. */
-    public function preview(): BinaryFileResponse
-    {
-        $tmp = tempnam(sys_get_temp_dir(), 'em_sample_').'.pdf';
-        PdfSigner::sample($tmp, PdfSignatureSetting::current());
-
-        return response()->file($tmp, ['Content-Type' => 'application/pdf'])->deleteFileAfterSend(true);
     }
 
     private function settingsPayload(PdfSignatureSetting $s): array

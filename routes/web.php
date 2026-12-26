@@ -77,13 +77,12 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     // Coach dashboard pages
     Route::get('/coach', [OverviewController::class, 'index'])->name('coach.home');
     Route::get('/coach/sign-pdf', [PdfSignatureController::class, 'tool'])->name('admin.sign-pdf');
-    Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'sign'])->middleware('throttle:20,1')->name('admin.sign-pdf.store');
+    Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'store'])->middleware('throttle:60,1')->name('admin.sign-pdf.store');
     Route::get('/coach/sign-pdf/{signed}/preview', [PdfSignatureController::class, 'preview'])->name('admin.sign-pdf.preview');
     Route::get('/coach/sign-pdf/{signed}/download', [PdfSignatureController::class, 'download'])->name('admin.sign-pdf.download');
     Route::delete('/coach/sign-pdf/{signed}', [PdfSignatureController::class, 'destroy'])->name('admin.sign-pdf.delete');
     Route::get('/coach/signature', [PdfSignatureController::class, 'settings'])->name('admin.signature');
     Route::post('/coach/signature', [PdfSignatureController::class, 'updateSettings'])->name('admin.signature.update');
-    Route::get('/coach/signature/preview', [PdfSignatureController::class, 'preview'])->name('admin.signature.preview');
     Route::get('/coach/calendar', [CalendarController::class, 'index'])->name('admin.calendar');
     Route::post('/coach/calendar/lessons', [CalendarController::class, 'store'])->name('admin.calendar.store');
     Route::put('/coach/calendar/lessons/{booking}', [CalendarController::class, 'update'])->name('admin.calendar.update');
