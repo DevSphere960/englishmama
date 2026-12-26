@@ -23,18 +23,50 @@ const { addToCart } = useCart();
 
 const selectedCategory = ref('all');
 const selectedLevel = ref('all');
-const maxPrice = ref(60);
 const addedId = ref(null);
 
-const categories = [
+/* The filters are built from the packages that exist, so adding a package in
+   the coach panel adds its type, level and price range here automatically. */
+const KNOWN_TYPES = {
+    '1-to-1': 'services.filter_1to1',
+    group: 'services.filter_group',
+    conversational: 'services.filter_conversational',
+    business: 'services.filter_business',
+};
+const categories = computed(() => [
     { id: 'all', labelKey: 'services.filter_all' },
-    { id: '1-to-1', labelKey: 'services.filter_1to1' },
-    { id: 'group', labelKey: 'services.filter_group' },
-    { id: 'conversational', labelKey: 'services.filter_conversational' },
-    { id: 'business', labelKey: 'services.filter_business' },
-];
-
-const levels = ['all', 'A1-A2', 'A2-B2', 'B1-B2', 'B2-C1', 'All levels'];
+    ...[...new Set(props.packages.map((p) => p.category).filter(Boolean))].map(
+        (id) => ({
+            id,
+            labelKey: KNOWN_TYPES[id] || null,
+            label: id.charAt(0).toUpperCase() + id.slice(1),
+        }),
+    ),
+]);
+const levels = computed(() => [
+    'all',
+    ...new Set(props.packages.map((p) => p.level).filter(Boolean)),
+]);
+const priceMin = computed(() =>
+    Math.max(
+        0,
+        Math.floor(Math.min(...props.packages.map((p) => Number(p.price)), 0)),
+    ),
+);
+const priceCeil = computed(() =>
+    Math.max(
+        1,
+        Math.ceil(Math.max(...props.packages.map((p) => Number(p.price)), 1)),
+    ),
+);
+const maxPrice = ref(priceCeil.value);
+const symbolFor = (c) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[c || 'GBP'] || '£';
+const currencySymbol = computed(
+    () =>
+        ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[
+            props.packages[0]?.currency || 'GBP'
+        ] || '£',
+);
 
 const filteredPackages = computed(() => {
     return props.packages.filter((item) => {
@@ -184,7 +216,7 @@ const handleAddToCart = (pkg) => {
                     :class="{ active: selectedCategory === cat.id }"
                     @click="selectedCategory = cat.id"
                 >
-                    {{ t(cat.labelKey) }}
+                    {{ cat.labelKey ? t(cat.labelKey) : cat.label }}
                 </button>
             </div>
 
@@ -219,14 +251,14 @@ const handleAddToCart = (pkg) => {
                 <div class="price-slider-wrap">
                     <label for="pkg-price" class="filter-label"
                         >{{ locale === 'pl' ? 'Maks. cena' : 'Max price' }}:
-                        <strong>£{{ maxPrice }}</strong></label
+                        <strong>{{ currencySymbol }}{{ maxPrice }}</strong></label
                     >
                     <input
                         id="pkg-price"
                         v-model.number="maxPrice"
                         type="range"
-                        min="15"
-                        max="60"
+                        :min="priceMin"
+                        :max="priceCeil"
                         step="1"
                         class="price-slider"
                     />
@@ -236,14 +268,14 @@ const handleAddToCart = (pkg) => {
                     v-if="
                         selectedCategory !== 'all' ||
                         selectedLevel !== 'all' ||
-                        maxPrice < 60
+                        maxPrice < priceCeil
                     "
                     type="button"
                     class="reset-filter-btn"
                     @click="
                         selectedCategory = 'all';
                         selectedLevel = 'all';
-                        maxPrice = 60;
+                        maxPrice = priceCeil;
                     "
                 >
                     {{ locale === 'pl' ? 'Wyczyść filtry' : 'Reset filters' }}
@@ -293,7 +325,7 @@ const handleAddToCart = (pkg) => {
                 </p>
 
                 <div class="package-price">
-                    £{{ Number(item.price).toFixed(0) }}
+                    {{ symbolFor(item.currency) }}{{ Number(item.price) % 1 ? Number(item.price).toFixed(2) : Number(item.price).toFixed(0) }}
                     <small>{{ item.unit }}</small>
                 </div>
 
@@ -346,7 +378,7 @@ const handleAddToCart = (pkg) => {
                 @click="
                     selectedCategory = 'all';
                     selectedLevel = 'all';
-                    maxPrice = 60;
+                    maxPrice = priceCeil;
                 "
             >
                 {{

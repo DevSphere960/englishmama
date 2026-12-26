@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookingsController;
 use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Controllers\Admin\PaymentHistoryController;
 use App\Http\Controllers\Admin\PdfSignatureController;
 use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\MessagesController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentPaymentController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -69,6 +71,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/student', [StudentDashboardController::class, 'index'])->name('student.dashboard');
     // Students mark a coach message as read
     Route::post('/student/messages/{recipient}/read', [StudentDashboardController::class, 'markRead'])->name('student.messages.read');
+    // Students upload the invoice of a bank transfer and open their own invoices
+    Route::post('/student/payments', [StudentPaymentController::class, 'store'])->middleware('throttle:20,1')->name('student.payments.store');
+    Route::get('/student/payments/{payment}/invoice', [StudentPaymentController::class, 'invoice'])->name('student.payments.invoice');
 });
 
 // Content, pricing, bookings, orders, SEO and payment keys: coach/admin only
@@ -96,6 +101,13 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::put('/coach/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('admin.enquiries.update');
     Route::delete('/coach/enquiries/{enquiry}', [EnquiryController::class, 'destroy'])->name('admin.enquiries.delete');
     Route::get('/coach/bookings', [BookingsController::class, 'index'])->name('admin.bookings');
+
+    // Payment history: PayPal orders and bank-transfer invoices
+    Route::get('/coach/payments', [PaymentHistoryController::class, 'index'])->name('admin.payments');
+    Route::post('/coach/payments', [PaymentHistoryController::class, 'store'])->middleware('throttle:60,1')->name('admin.payments.store');
+    Route::put('/coach/payments/{payment}', [PaymentHistoryController::class, 'update'])->name('admin.payments.update');
+    Route::delete('/coach/payments/{payment}', [PaymentHistoryController::class, 'destroy'])->name('admin.payments.delete');
+    Route::get('/coach/payments/{payment}/invoice', [PaymentHistoryController::class, 'invoice'])->name('admin.payments.invoice');
 
     Route::get('/coach/students', [StudentsController::class, 'index'])->name('admin.students');
     Route::get('/coach/students/{email}', [StudentsController::class, 'show'])->where('email', '[^/]+')->name('admin.students.show');

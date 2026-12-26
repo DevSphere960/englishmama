@@ -51,7 +51,7 @@ class CalendarController extends Controller
             'notes' => CalendarNote::whereDate('date', '>=', $from->toDateString())
                 ->whereDate('date', '<=', $to->toDateString())->get(),
             'upcomingTimeOff' => BlockedSlot::whereDate('date', '>=', now()->toDateString())->orderBy('date')->take(20)->get(),
-            'slots' => Availability::SLOTS,
+            'slots' => Availability::grid(),
             'weekly' => Availability::weekly(),
         ]);
     }
@@ -68,7 +68,7 @@ class CalendarController extends Controller
             'enquiry_id' => 'nullable|integer|exists:enquiries,id',
             'student_phone' => 'nullable|string|max:40',
             'booking_date' => 'required|date',
-            'time_slot' => ['required', 'string', Rule::in(Availability::SLOTS)],
+            'time_slot' => ['required', 'string', Availability::rule()],
             'lesson_type' => 'required|string|max:50',
             'platform' => 'required|string|in:zoom,google_meet,whatsapp',
             'english_level' => 'nullable|string|max:50',
@@ -102,20 +102,23 @@ class CalendarController extends Controller
     /** Why a lesson can't go in this slot (already taken, or marked as time off), or null if it is free. */
     private function slotProblem(string $date, string $slot, bool $isGroup, ?int $ignoreId = null): ?string
     {
-        $blocked = BlockedSlot::whereDate('date', $date)
-            ->where(fn ($q) => $q->whereNull('time_slot')->orWhere('time_slot', $slot))
-            ->exists();
+        $blocked = BlockedSlot::whereDate('date', $date)->get()
+            ->contains(fn ($b) => $b->time_slot === null || Availability::overlaps($b->time_slot, $slot));
         if ($blocked) {
             return 'This time is marked as time off. Remove the time off first, or pick another time.';
         }
 
+        if ($isGroup) {
+            return null; // group classes may share a time
+        }
+
         $taken = Booking::when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
             ->whereDate('booking_date', $date)
-            ->where('time_slot', $slot)
             ->where('status', '!=', 'cancelled')
-            ->exists();
+            ->pluck('time_slot')
+            ->contains(fn ($t) => Availability::overlaps($t, $slot));
 
-        return $taken && ! $isGroup ? 'Another lesson is already booked at that time. Pick a different time.' : null;
+        return $taken ? 'Another lesson is already booked at that time. Pick a different time.' : null;
     }
 
     /** Coach edits every detail of an existing lesson. */
@@ -129,7 +132,7 @@ class CalendarController extends Controller
             'student_phone' => 'nullable|string|max:40',
             'group_size' => 'nullable|integer|min:1|max:500',
             'booking_date' => 'required|date',
-            'time_slot' => ['required', 'string', Rule::in(Availability::SLOTS)],
+            'time_slot' => ['required', 'string', Availability::rule()],
             'lesson_type' => 'required|string|max:50',
             'platform' => 'required|string|in:zoom,google_meet,whatsapp',
             'english_level' => 'nullable|string|max:50',
@@ -158,7 +161,7 @@ class CalendarController extends Controller
         $validated = $request->validate([
             'weekly' => 'required|array',
             'weekly.*' => 'array',
-            'weekly.*.*' => ['string', Rule::in(Availability::SLOTS)],
+            'weekly.*.*' => ['string', Rule::in(Availability::grid())],
         ]);
 
         Availability::saveWeekly($validated['weekly']);
@@ -171,7 +174,7 @@ class CalendarController extends Controller
         $validated = $request->validate([
             'date' => 'required|date',
             'until' => 'nullable|date|after_or_equal:date',
-            'time_slot' => ['nullable', 'string', Rule::in(Availability::SLOTS)],
+            'time_slot' => ['nullable', 'string', Availability::rule()],
             'reason' => 'nullable|string|max:120',
         ]);
 
@@ -199,7 +202,7 @@ class CalendarController extends Controller
     {
         $validated = $request->validate([
             'date' => 'required|date',
-            'time_slot' => ['nullable', 'string', Rule::in(Availability::SLOTS)],
+            'time_slot' => ['nullable', 'string', Availability::rule()],
             'body' => 'nullable|string|max:1000',
         ]);
 

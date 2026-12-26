@@ -48,6 +48,9 @@ class StudentDashboardController extends Controller
             'upcoming' => $bookings->filter(fn ($b) => (string) $b->booking_date >= $today && $b->status !== 'cancelled')->values(),
             'past' => $bookings->filter(fn ($b) => (string) $b->booking_date < $today || $b->status === 'cancelled')->values(),
             'orders' => $orders,
+            'bankPayments' => \App\Models\BankPayment::where(function ($q) use ($user, $email) {
+                $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]);
+            })->latest('paid_on')->latest('id')->get(),
             'stats' => [
                 'sessions' => $bookings->where('status', '!=', 'cancelled')->count(),
                 'completedOrders' => $orders->where('payment_status', 'completed')->count(),

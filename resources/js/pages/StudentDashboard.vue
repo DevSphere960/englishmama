@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
     PhCalendarCheck,
     PhReceipt,
@@ -9,6 +9,9 @@ import {
     PhVideoCamera,
     PhFilePdf,
     PhGraduationCap,
+    PhBank,
+    PhUploadSimple,
+    PhEye,
 } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import { categoryIcon, plain } from '../lib/ui';
@@ -19,11 +22,47 @@ const props = defineProps({
     upcoming: { type: Array, default: () => [] },
     past: { type: Array, default: () => [] },
     orders: { type: Array, default: () => [] },
+    bankPayments: { type: Array, default: () => [] },
     stats: { type: Object, default: () => ({}) },
     freeMaterials: { type: Array, default: () => [] },
     packages: { type: Array, default: () => [] },
     messages: { type: Array, default: () => [] },
 });
+
+/* Bank transfer: the student uploads the invoice, the coach confirms it */
+const showBank = ref(false);
+const today = () => new Date().toISOString().slice(0, 10);
+const bankForm = useForm({
+    amount: '',
+    currency: 'GBP',
+    paid_on: today(),
+    reference: '',
+    note: '',
+    invoice: null,
+});
+const bankFile = ref(null);
+const onBankFile = (e) => {
+    bankForm.invoice = e.target.files?.[0] || null;
+};
+const sendBank = () =>
+    bankForm.post('/student/payments', {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            bankForm.reset();
+            bankForm.paid_on = today();
+            if (bankFile.value) bankFile.value.value = '';
+            showBank.value = false;
+        },
+    });
+const bankLabel = (s) =>
+    ({
+        pending: L('Waiting for the coach', 'Czeka na potwierdzenie'),
+        confirmed: L('Received', 'Zaksięgowano'),
+        rejected: L('Not received', 'Nie otrzymano'),
+    })[s] || s;
+const bankClass = (s) =>
+    ({ pending: 'warning', confirmed: 'success', rejected: 'danger' })[s] || '';
 
 const unread = computed(() => props.messages.filter((m) => !m.read).length);
 const openMessage = ref(null);
@@ -97,7 +136,8 @@ const statusClass = (s) =>
         pending: 'warning',
         cancelled: 'danger',
     })[s] || '';
-const money = (v) => `£${Number(v || 0).toFixed(2)}`;
+const money = (v, currency = 'GBP') =>
+    new Intl.NumberFormat(fmtLocale.value, { style: 'currency', currency }).format(Number(v) || 0);
 const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
 </script>
 
@@ -432,6 +472,84 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                                 'Tutaj pojawią się kupione pakiety i materiały.',
                             )
                         }}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bank transfer payments -->
+            <section class="d-card" style="animation-delay: 210ms">
+                <div class="d-card-head">
+                    <div>
+                        <h3>{{ L('Bank transfer payments', 'Płatności przelewem') }}</h3>
+                        <p>
+                            {{
+                                L(
+                                    'Paid by bank? Upload your invoice or a screenshot of the transfer.',
+                                    'Płacisz przelewem? Dodaj fakturę lub zrzut ekranu przelewu.',
+                                )
+                            }}
+                        </p>
+                    </div>
+                    <button type="button" class="bank-btn" @click="showBank = !showBank">
+                        <PhUploadSimple weight="bold" />
+                        {{ showBank ? L('Close', 'Zamknij') : L('Upload invoice', 'Dodaj fakturę') }}
+                    </button>
+                </div>
+                <div class="d-card-body">
+                    <form v-if="showBank" class="bank-form" @submit.prevent="sendBank">
+                        <div class="bank-row">
+                            <label>
+                                <span>{{ L('Amount you paid', 'Zapłacona kwota') }} *</span>
+                                <input v-model="bankForm.amount" type="number" step="0.01" min="0.01" required placeholder="120" />
+                                <small v-if="bankForm.errors.amount" class="bank-err">{{ bankForm.errors.amount }}</small>
+                            </label>
+                            <label>
+                                <span>{{ L('Currency', 'Waluta') }}</span>
+                                <select v-model="bankForm.currency"><option>GBP</option><option>EUR</option><option>PLN</option><option>USD</option></select>
+                            </label>
+                            <label>
+                                <span>{{ L('Date you paid', 'Data przelewu') }} *</span>
+                                <input v-model="bankForm.paid_on" type="date" :max="today()" required />
+                                <small v-if="bankForm.errors.paid_on" class="bank-err">{{ bankForm.errors.paid_on }}</small>
+                            </label>
+                        </div>
+                        <label>
+                            <span>{{ L('Transfer reference (optional)', 'Tytuł przelewu (opcjonalnie)') }}</span>
+                            <input v-model="bankForm.reference" maxlength="120" :placeholder="L('The reference you used', 'Tytuł, którego użyłeś')" />
+                        </label>
+                        <label>
+                            <span>{{ L('Invoice or screenshot (PDF, JPG or PNG, up to 10 MB)', 'Faktura lub zrzut ekranu (PDF, JPG lub PNG, do 10 MB)') }} *</span>
+                            <input ref="bankFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required @change="onBankFile" />
+                            <small v-if="bankForm.errors.invoice" class="bank-err">{{ bankForm.errors.invoice }}</small>
+                        </label>
+                        <label>
+                            <span>{{ L('Message to the coach (optional)', 'Wiadomość do trenerki (opcjonalnie)') }}</span>
+                            <textarea v-model="bankForm.note" rows="2" maxlength="1000"></textarea>
+                        </label>
+                        <button type="submit" class="bank-send" :disabled="bankForm.processing">
+                            {{ bankForm.processing ? L('Sending…', 'Wysyłanie…') : L('Send invoice', 'Wyślij fakturę') }}
+                        </button>
+                    </form>
+
+                    <ul v-if="bankPayments.length" class="d-list">
+                        <li v-for="b in bankPayments" :key="b.id" class="d-list-item">
+                            <span class="d-stat-icon"><PhBank /></span>
+                            <div class="session-info">
+                                <div class="d-cell-main">{{ money(b.amount, b.currency) }}</div>
+                                <div class="d-cell-sub">
+                                    {{ fmtDate(b.paid_on, { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                                    <template v-if="b.reference"> · {{ b.reference }}</template>
+                                </div>
+                            </div>
+                            <div class="order-right">
+                                <a v-if="b.has_invoice" :href="`/student/payments/${b.id}/invoice`" target="_blank" rel="noopener" class="bank-view"><PhEye /> {{ L('View', 'Zobacz') }}</a>
+                                <span class="d-badge" :class="bankClass(b.status)">{{ bankLabel(b.status) }}</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <div v-else-if="!showBank" class="d-empty">
+                        <strong>{{ L('No bank payments yet', 'Brak płatności przelewem') }}</strong>
+                        {{ L('Invoices you upload will be listed here with their status.', 'Dodane faktury pojawią się tutaj wraz ze statusem.') }}
                     </div>
                 </div>
             </section>
@@ -909,5 +1027,81 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
 .sd-msg.open .sd-msg-body {
     display: block;
     color: var(--ink-2);
+}
+
+.bank-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--pink, #e0067a);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.bank-form {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(224, 6, 122, 0.05);
+}
+.bank-form label {
+    display: grid;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+.bank-form input,
+.bank-form select,
+.bank-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-weight: 500;
+}
+.bank-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr 1fr;
+    gap: 10px;
+}
+@media (max-width: 560px) {
+    .bank-row {
+        grid-template-columns: 1fr;
+    }
+}
+.bank-err {
+    color: #c0262d;
+    font-weight: 700;
+}
+.bank-send {
+    justify-self: start;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+.bank-send:disabled {
+    opacity: 0.6;
+}
+.bank-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: inherit;
 }
 </style>
