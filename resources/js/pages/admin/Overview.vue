@@ -114,9 +114,9 @@ const todo = computed(
             </p>
         </div>
         <div class="a-head-actions">
-            <Link href="/coach/calendar" class="a-btn">Open calendar</Link>
+            <Link href="/coach/calendar" class="a-btn">Open Calendar</Link>
             <Link href="/coach/messages" class="a-btn yellow"
-                >Message students</Link
+                >Message Students</Link
             >
         </div>
     </div>
@@ -177,7 +177,7 @@ const todo = computed(
                         <p class="a-card-sub">Your lessons, in order</p>
                     </div>
                     <Link href="/coach/calendar" class="a-link-btn"
-                        >Week view →</Link
+                        >Week View →</Link
                     >
                 </div>
                 <div v-if="!today.length" class="a-empty">
@@ -226,7 +226,7 @@ const todo = computed(
                         <p class="a-card-sub">Paid orders per day</p>
                     </div>
                     <Link href="/coach/revenue" class="a-link-btn"
-                        >Full report →</Link
+                        >Full Report →</Link
                     >
                 </div>
                 <AreaChart
@@ -241,7 +241,7 @@ const todo = computed(
                 <div class="a-card-head">
                     <h2 class="a-card-title">Coming up this week</h2>
                     <Link href="/coach/bookings" class="a-link-btn"
-                        >All bookings →</Link
+                        >All Bookings →</Link
                     >
                 </div>
                 <div v-if="!upcoming.length" class="a-empty">

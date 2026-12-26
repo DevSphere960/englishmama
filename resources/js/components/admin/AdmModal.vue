@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { PhX } from '@phosphor-icons/vue';
 
-const props = defineProps<{ open: boolean; title: string; wide?: boolean }>();
+const props = defineProps<{ open: boolean; title: string; wide?: boolean; xl?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const panel = ref<HTMLElement | null>(null);
@@ -52,7 +52,7 @@ onBeforeUnmount(() => {
             <div
                 ref="panel"
                 class="a-modal"
-                :class="{ wide }"
+                :class="{ wide, xl }"
                 role="dialog"
                 aria-modal="true"
                 :aria-label="title"

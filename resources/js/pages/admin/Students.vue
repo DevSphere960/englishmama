@@ -62,7 +62,7 @@ const open = (s: Record<string, any>) => router.visit(studentUrl(s.email));
         </div>
         <div class="a-head-actions">
             <Link href="/coach/messages" class="a-btn yellow"
-                >Message a group</Link
+                >Message a Group</Link
             >
         </div>
     </div>

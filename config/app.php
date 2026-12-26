@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Public address of the live website (shown in the SEO and PDF-signature tools)
+    'live_url' => env('LIVE_URL', 'https://englishmama.network'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

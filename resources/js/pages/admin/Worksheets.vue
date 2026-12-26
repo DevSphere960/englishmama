@@ -93,7 +93,7 @@ const remove = (m: Record<string, any>) => {
         </div>
         <div class="a-head-actions">
             <button type="button" class="a-btn primary" @click="edit()">
-                + Add worksheet
+                + Add Worksheet
             </button>
         </div>
     </div>
@@ -249,7 +249,7 @@ const remove = (m: Record<string, any>) => {
                         style="background:none;border:0;padding:0;color:var(--a-pink);cursor:pointer;text-align:left;"
                         @click="customCategoryMode = !customCategoryMode"
                     >
-                        {{ customCategoryMode ? '← Pick existing category' : '+ Type new category' }}
+                        {{ customCategoryMode ? '← Pick Existing Category' : '+ Type New Category' }}
                     </button>
                 </div>
                 <div class="a-field">
@@ -412,7 +412,7 @@ const remove = (m: Record<string, any>) => {
                 class="a-btn primary"
                 :disabled="form.processing || busy > 0"
             >
-                {{ form.id ? 'Save changes' : 'Save worksheet' }}
+                {{ form.id ? 'Save Changes' : 'Save Worksheet' }}
             </button>
         </template>
     </AdmModal>

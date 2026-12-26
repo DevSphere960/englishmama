@@ -1,0 +1,8 @@
+https://github.com/DevSphere960/englishmama
+
+base_url=https://englishmama.network/
+
+category-page-sample-url=https://englishmama.network/category/abc
+
+
+local-category-url = http://127.0.0.1:8001/category/conversational

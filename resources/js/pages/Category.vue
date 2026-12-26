@@ -322,20 +322,20 @@ const downloadOrBuy = (mat) => {
                         <ul class="cat-stats">
                             <li class="st-yellow">
                                 <strong>{{ videosTotal }}</strong>
-                                {{ L('video lessons', 'lekcji wideo') }}
+                                {{ L('Video Lessons', 'Lekcje Wideo') }}
                             </li>
                             <li class="st-white">
                                 <strong>{{ (materials || []).length }}</strong>
-                                {{ L('worksheets', 'materiałów') }}
+                                {{ L('Worksheets', 'Materiały') }}
                             </li>
                             <li class="st-ink">
                                 <strong>{{ (packages || []).length }}</strong>
                                 {{
                                     L(
                                         (packages || []).length === 1
-                                            ? 'package'
-                                            : 'packages',
-                                        'pakietów',
+                                            ? 'Package'
+                                            : 'Packages',
+                                        'Pakiety',
                                     )
                                 }}
                             </li>
@@ -1198,8 +1198,8 @@ const downloadOrBuy = (mat) => {
     background:
         radial-gradient(
             circle at 30% 26%,
-            rgba(255, 255, 255, 0.95) 0 5%,
-            rgba(255, 255, 255, 0) 11%
+            rgba(255, 255, 255, 1) 0 7%,
+            rgba(255, 255, 255, 0) 14%
         ),
         radial-gradient(
             circle at 70% 78%,
@@ -1209,10 +1209,10 @@ const downloadOrBuy = (mat) => {
         radial-gradient(
             circle at 50% 50%,
             rgba(255, 255, 255, 0) 56%,
-            rgba(255, 255, 255, 0.25) 66%,
-            rgba(186, 230, 255, 0.55) 74%,
-            rgba(255, 220, 90, 0.55) 82%,
-            rgba(255, 255, 255, 0.85) 90%,
+            rgba(255, 255, 255, 0.3) 66%,
+            rgba(186, 230, 255, 0.7) 74%,
+            rgba(255, 220, 90, 0.65) 82%,
+            rgba(255, 255, 255, 1) 90%,
             rgba(255, 255, 255, 0) 93%
         );
     animation: soap-float 9s ease-in-out infinite;
@@ -1229,23 +1229,23 @@ const downloadOrBuy = (mat) => {
 }
 
 .soap.h1 {
-    width: 130px;
-    height: 130px;
-    top: 110px;
-    left: 44%;
+    width: 340px;
+    height: 340px;
+    top: 60px;
+    left: 38%;
 }
 .soap.h2 {
-    width: 60px;
-    height: 60px;
-    bottom: 60px;
-    left: 4%;
+    width: 180px;
+    height: 180px;
+    bottom: 10px;
+    left: 0%;
     animation-delay: -3s;
 }
 .soap.h3 {
-    width: 84px;
-    height: 84px;
-    top: 46%;
-    right: 3%;
+    width: 240px;
+    height: 240px;
+    top: 34%;
+    right: -2%;
     animation-delay: -6s;
     z-index: 2;
 }
@@ -1519,16 +1519,16 @@ const downloadOrBuy = (mat) => {
 }
 
 .soap.p1 {
-    width: 120px;
-    height: 120px;
-    top: -40px;
-    left: 46%;
+    width: 300px;
+    height: 300px;
+    top: -90px;
+    left: 40%;
 }
 .soap.p2 {
-    width: 56px;
-    height: 56px;
-    bottom: 26px;
-    left: 38%;
+    width: 160px;
+    height: 160px;
+    bottom: 0;
+    left: 32%;
     animation-delay: -4s;
 }
 
@@ -1950,29 +1950,29 @@ const downloadOrBuy = (mat) => {
 }
 
 .soap.c1 {
-    width: 110px;
-    height: 110px;
-    top: -30px;
-    left: 30%;
+    width: 290px;
+    height: 290px;
+    top: -80px;
+    left: 24%;
 }
 .soap.c2 {
-    width: 54px;
-    height: 54px;
-    bottom: 40px;
-    left: 4%;
+    width: 160px;
+    height: 160px;
+    bottom: 10px;
+    left: 0%;
     animation-delay: -4s;
 }
 .soap.c3 {
-    width: 80px;
-    height: 80px;
-    top: 30px;
-    right: 6%;
+    width: 210px;
+    height: 210px;
+    top: 10px;
+    right: 3%;
     animation-delay: -2s;
     z-index: 3;
 }
 .soap.c4 {
-    width: 40px;
-    height: 40px;
+    width: 120px;
+    height: 120px;
     top: 44%;
     left: 52%;
     animation-delay: -6s;
@@ -2406,10 +2406,24 @@ const downloadOrBuy = (mat) => {
         font-size: 14px;
     }
     .soap.h1 {
-        left: 70%;
-        top: 90px;
-        width: 90px;
-        height: 90px;
+        left: 62%;
+        top: 70px;
+        width: 190px;
+        height: 190px;
+    }
+    .soap.h2 {
+        width: 130px;
+        height: 130px;
+        left: -4%;
+        bottom: 20px;
+    }
+    .soap.h3 {
+        width: 140px;
+        height: 140px;
+        top: auto;
+        bottom: 14px;
+        right: -6%;
+        z-index: 0;
     }
     .hero-dots {
         display: none;

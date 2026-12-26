@@ -114,7 +114,7 @@ const statusOf = (c: Record<string, any>) => {
         </div>
         <div class="a-head-actions">
             <button type="button" class="a-btn primary" @click="edit()">
-                + New coupon
+                + New Coupon
             </button>
         </div>
     </div>
@@ -207,7 +207,7 @@ const statusOf = (c: Record<string, any>) => {
                                 class="a-btn sm"
                                 @click="toggle(c)"
                             >
-                                {{ c.is_active ? 'Turn off' : 'Turn on' }}
+                                {{ c.is_active ? 'Turn Off' : 'Turn On' }}
                             </button>
                             <button
                                 type="button"
@@ -363,7 +363,7 @@ const statusOf = (c: Record<string, any>) => {
                 class="a-btn primary"
                 :disabled="form.processing"
             >
-                Save coupon
+                Save Coupon
             </button>
         </template>
     </AdmModal>

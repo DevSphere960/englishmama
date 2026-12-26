@@ -2,19 +2,24 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import {
+    PhEnvelopeSimple,
     PhCaretLeft,
     PhCaretRight,
+    PhNotePencil,
+    PhPlus,
     PhProhibit,
     PhTrash,
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
-import BookingDrawer from '@/components/admin/BookingDrawer.vue';
+import LessonFormModal from '@/components/admin/LessonFormModal.vue';
+import LessonViewModal from '@/components/admin/LessonViewModal.vue';
+import CalendarCellEditor, {
+    type CellTarget,
+} from '@/components/admin/CalendarCellEditor.vue';
 import {
     type DateInput,
     fmtDate,
-    LESSON_TYPES,
     lessonLabel,
-    PLATFORMS,
     statusOf,
     toDate,
     ymd,
@@ -35,10 +40,19 @@ const props = defineProps<{
     to: string;
     bookings: Booking[];
     blocked: Blocked[];
+    notes: Array<{ id: number; date: string; time_slot: string | null; body: string }>;
     upcomingTimeOff: Blocked[];
     slots: string[];
     weekly: Record<string, string[]>;
+    fromEnquiry?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;
 }>();
+
+/** Person from an enquiry we are booking a lesson for (cleared once saved or dismissed). */
+const enquiryPerson = ref(props.fromEnquiry ?? null);
+const clearEnquiry = () => {
+    enquiryPerson.value = null;
+    router.get('/coach/calendar', { view: props.view, date: props.anchor }, { replace: true, preserveState: true, preserveScroll: true });
+};
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const todayKey = ymd(new Date());
@@ -95,6 +109,16 @@ const cell = (dayKey: string, iso: number, slot: string) => {
     return { kind: 'open' as const };
 };
 
+/** Month view: add a lesson on a day. Picks the first free time; the form lets the coach change it. */
+const addOnDay = (d: { key: string; iso: number }) => {
+    const free =
+        props.slots.find((s) => cell(d.key, d.iso, s).kind === 'open') ??
+        props.slots.find((s) => cell(d.key, d.iso, s).kind === 'past') ??
+        props.slots.find((s) => cell(d.key, d.iso, s).kind === 'off') ??
+        props.slots[0];
+    openNew(d.key, free);
+};
+
 const title = computed(() => {
     const a = toDate(props.anchor)!;
     if (props.view === 'month')
@@ -126,37 +150,31 @@ const weekStats = computed(() => {
     };
 });
 
-/* ---------- Booking details ---------- */
-const selected = ref<Booking | null>(null);
-
-/* ---------- New lesson ---------- */
-const newOpen = ref(false);
-const lesson = useForm({
-    student_name: '',
-    student_email: '',
-    student_phone: '',
-    booking_date: todayKey,
-    time_slot: props.slots[0] ?? '',
-    lesson_type: '1to1',
-    platform: 'zoom',
-    english_level: 'Intermediate (B1-B2)',
-    meeting_link: '',
-    notes: '',
-});
+/* ---------- Add a lesson / view a lesson ---------- */
+const formTarget = ref<{ date: string; slot: string } | null>(null);
+const formOpen = ref(false);
 const openNew = (date?: string, slot?: string) => {
-    lesson.clearErrors();
-    if (date) lesson.booking_date = date;
-    if (slot) lesson.time_slot = slot;
-    newOpen.value = true;
+    formTarget.value = {
+        date: date || todayKey,
+        slot: slot || props.slots[0] || '',
+    };
+    formOpen.value = true;
 };
-const saveLesson = () =>
-    lesson.post('/coach/calendar/lessons', {
-        preserveScroll: true,
-        onSuccess: () => {
-            newOpen.value = false;
-            lesson.reset();
-        },
-    });
+const editBooking = ref<Booking | null>(null);
+const openEdit = (b: Booking) => {
+    viewId.value = null;
+    editBooking.value = b;
+    formTarget.value = { date: String(b.booking_date).slice(0, 10), slot: b.time_slot };
+    formOpen.value = true;
+};
+const closeForm = () => {
+    formOpen.value = false;
+    editBooking.value = null;
+};
+const viewId = ref<number | null>(null);
+const viewing = computed(
+    () => props.bookings.find((b) => b.id === viewId.value) ?? null,
+);
 
 onMounted(() => {
     if (new URLSearchParams(window.location.search).get('new')) openNew();
@@ -212,20 +230,74 @@ const saveOff = () =>
 const unblock = (b: Blocked) =>
     router.delete(`/coach/calendar/time-off/${b.id}`, { preserveScroll: true });
 
-/* ---------- Slot click ---------- */
-const slotAction = ref<{ date: string; slot: string } | null>(null);
-const onCell = (dayKey: string, iso: number, slot: string) => {
+/* ---------- Notes + quick editor ---------- */
+const noteMap = computed(() => {
+    const map: Record<string, string> = {};
+    for (const n of props.notes ?? [])
+        map[`${dateKey(n.date)}|${n.time_slot ?? ''}`] = n.body;
+    return map;
+});
+const noteFor = (dayKey: string, slot: string | null) =>
+    noteMap.value[`${dayKey}|${slot ?? ''}`] ?? '';
+
+const editor = ref<CellTarget | null>(null);
+
+const rectOf = (e: Event) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return { top: r.top, left: r.left, right: r.right, bottom: r.bottom };
+};
+
+const openCell = (e: Event, dayKey: string, iso: number, slot: string) => {
     const c = cell(dayKey, iso, slot);
-    if (c.kind === 'booking') selected.value = c.booking;
-    else if (c.kind === 'blocked') {
-        if (
-            window.confirm(
-                `Remove this time off${c.block.reason ? ` (${c.block.reason})` : ''}?`,
-            )
-        )
-            unblock(c.block);
-    } else if (c.kind === 'open' || c.kind === 'off')
-        slotAction.value = { date: dayKey, slot };
+    if (c.kind === 'booking') {
+        viewId.value = c.booking.id;
+        return;
+    }
+    if (c.kind !== 'blocked') {
+        openNew(dayKey, slot);
+        return;
+    }
+    editor.value = {
+        rect: rectOf(e),
+        date: dayKey,
+        slot,
+        kind: c.kind,
+        note: noteFor(dayKey, slot),
+        booking: c.kind === 'booking' ? c.booking : undefined,
+        block: c.kind === 'blocked' ? c.block : undefined,
+    };
+};
+const openDay = (e: Event, dayKey: string) => {
+    editor.value = {
+        rect: rectOf(e),
+        date: dayKey,
+        slot: null,
+        kind: 'day',
+        note: noteFor(dayKey, null),
+    };
+};
+const openBooking = (_e: Event, b: Booking) => {
+    viewId.value = b.id;
+};
+
+// The editor works on a snapshot, so overlay the newest data after each save
+const editorView = computed<CellTarget | null>(() => {
+    const t = editor.value;
+    if (!t) return null;
+    return {
+        ...t,
+        booking: t.booking
+            ? (props.bookings.find((x) => x.id === t.booking!.id) ?? t.booking)
+            : undefined,
+        block: t.block
+            ? (props.blocked.find((x) => x.id === t.block!.id) ?? t.block)
+            : undefined,
+    };
+});
+const blockHere = (date: string, slot: string | null) => {
+    editor.value = null;
+    formOpen.value = false;
+    openOff(date, slot ?? undefined);
 };
 </script>
 
@@ -241,20 +313,27 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                     v-if="weekStats.pending"
                 >
                     · {{ weekStats.pending }} waiting for confirmation</template
-                >. Click an open slot to add a lesson or block it.
+                >. Click an empty time to add a lesson, or a booked lesson to see its details.
             </p>
         </div>
         <div class="a-head-actions">
             <button type="button" class="a-btn" @click="openWeekly">
-                Weekly hours
+                Weekly Hours
             </button>
             <button type="button" class="a-btn yellow" @click="openOff()">
-                <PhProhibit /> Time off
-            </button>
-            <button type="button" class="a-btn primary" @click="openNew()">
-                + Add lesson
+                <PhProhibit /> Time Off
             </button>
         </div>
+    </div>
+
+    <div v-if="enquiryPerson" class="cal-enq" role="status">
+        <PhEnvelopeSimple weight="duotone" />
+        <p>
+            Booking a lesson for <strong>{{ enquiryPerson.name }}</strong>
+            (from their enquiry). <strong>Click any empty time below</strong> and
+            their details will be filled in for you.
+        </p>
+        <button type="button" class="a-btn sm" @click="clearEnquiry">Dismiss</button>
     </div>
 
     <div class="a-toolbar">
@@ -329,6 +408,17 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                 >
                     <span>{{ WEEKDAYS[d.iso - 1] }}</span>
                     <b>{{ d.date.getDate() }}</b>
+                    <button
+                        type="button"
+                        class="cal-daynote"
+                        :class="{ has: noteFor(d.key, null) }"
+                        :title="noteFor(d.key, null) || 'Add a note for this day'"
+                        :aria-label="`Note for ${d.key}`"
+                        @click="openDay($event, d.key)"
+                    >
+                        <PhNotePencil weight="duotone" />
+                        <em>{{ noteFor(d.key, null) || 'Add Note' }}</em>
+                    </button>
                 </div>
                 <template v-for="slot in slots" :key="slot">
                     <div class="cal-time">{{ slot.split(' - ')[0] }}</div>
@@ -341,9 +431,9 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                             `k-${cell(d.key, d.iso, slot).kind}`,
                             cell(d.key, d.iso, slot).kind === 'booking' &&
                                 `s-${(cell(d.key, d.iso, slot) as any).booking.status}`,
+                            { active: editor?.date === d.key && editor?.slot === slot },
                         ]"
-                        :disabled="cell(d.key, d.iso, slot).kind === 'past'"
-                        @click="onCell(d.key, d.iso, slot)"
+                        @click="openCell($event, d.key, d.iso, slot)"
                     >
                         <template
                             v-if="cell(d.key, d.iso, slot).kind === 'booking'"
@@ -357,7 +447,19 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                                     (cell(d.key, d.iso, slot) as any).booking
                                         .lesson_type,
                                 )
-                            }}</small>
+                            }}<template
+                                v-if="(cell(d.key, d.iso, slot) as any).booking.group_size"
+                                >
+                                · {{ (cell(d.key, d.iso, slot) as any).booking.group_size }} students</template
+                            ></small>
+                            <span
+                                v-if="(cell(d.key, d.iso, slot) as any).booking.notes"
+                                class="cal-note"
+                                ><PhNotePencil weight="fill" />{{
+                                    (cell(d.key, d.iso, slot) as any).booking
+                                        .notes
+                                }}</span
+                            >
                         </template>
                         <template
                             v-else-if="
@@ -368,11 +470,28 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                                 (cell(d.key, d.iso, slot) as any).block
                                     .reason || 'Time off'
                             }}</small>
+                            <span v-if="noteFor(d.key, slot)" class="cal-note"
+                                ><PhNotePencil weight="fill" />{{
+                                    noteFor(d.key, slot)
+                                }}</span
+                            >
                         </template>
-                        <span v-else class="sr-only-a"
-                            >{{ cell(d.key, d.iso, slot).kind }} {{ d.key }}
-                            {{ slot }}</span
-                        >
+                        <template v-else>
+                            <span v-if="noteFor(d.key, slot)" class="cal-note"
+                                ><PhNotePencil weight="fill" />{{
+                                    noteFor(d.key, slot)
+                                }}</span
+                            >
+                            <PhPlus
+                                v-else-if="cell(d.key, d.iso, slot).kind !== 'past'"
+                                class="cal-plus"
+                                weight="bold"
+                            />
+                            <span class="sr-only-a"
+                                >{{ cell(d.key, d.iso, slot).kind }} {{ d.key }}
+                                {{ slot }}</span
+                            >
+                        </template>
                     </button>
                 </template>
             </div>
@@ -390,6 +509,8 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                     v-for="d in days"
                     :key="d.key"
                     class="cal-mday"
+                    title="Click an empty space to add a lesson on this day"
+                    @click.self="addOnDay(d)"
                     :class="{
                         out: !d.inMonth,
                         today: d.key === todayKey,
@@ -398,13 +519,43 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                         ),
                     }"
                 >
+                    <div class="cal-mtop" @click.self="addOnDay(d)">
+                        <button
+                            type="button"
+                            class="cal-mnum"
+                            :aria-label="`Week of ${d.key}`"
+                            @click="go({ view: 'week', date: d.key })"
+                        >
+                            {{ d.date.getDate() }}
+                        </button>
+                        <button
+                            type="button"
+                            class="cal-madd"
+                            :aria-label="`Add a lesson on ${d.key}`"
+                            title="Add a lesson"
+                            @click="addOnDay(d)"
+                        >
+                            <PhPlus weight="bold" />
+                        </button>
+                        <button
+                            type="button"
+                            class="cal-mnote"
+                            :class="{ has: noteFor(d.key, null) }"
+                            :aria-label="`Note for ${d.key}`"
+                            @click="openDay($event, d.key)"
+                        >
+                            <PhNotePencil
+                                :weight="noteFor(d.key, null) ? 'fill' : 'duotone'"
+                            />
+                        </button>
+                    </div>
                     <button
+                        v-if="noteFor(d.key, null)"
                         type="button"
-                        class="cal-mnum"
-                        :aria-label="`Week of ${d.key}`"
-                        @click="go({ view: 'week', date: d.key })"
+                        class="cal-chip note"
+                        @click="openDay($event, d.key)"
                     >
-                        {{ d.date.getDate() }}
+                        {{ noteFor(d.key, null) }}
                     </button>
                     <template
                         v-if="
@@ -423,10 +574,10 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                         type="button"
                         class="cal-chip"
                         :class="`s-${b.status}`"
-                        @click="selected = b"
+                        @click="openBooking($event, b)"
                     >
                         {{ b.time_slot.split(' ')[0] }}
-                        {{ b.student_name.split(' ')[0] }}
+                        {{ b.lesson_type === 'group' ? b.student_name : b.student_name.split(' ')[0] }}
                     </button>
                     <span
                         v-if="
@@ -458,7 +609,7 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                 </p>
             </div>
             <button type="button" class="a-btn sm" @click="openOff()">
-                + Add time off
+                + Add Time Off
             </button>
         </div>
         <div
@@ -500,175 +651,25 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
         </div>
     </section>
 
-    <BookingDrawer :booking="selected" @close="selected = null" />
+    <CalendarCellEditor
+        :target="editorView"
+        @close="editor = null"
+        @block-slot="blockHere"
+    />
 
-    <!-- What to do with an empty slot -->
-    <AdmModal :open="!!slotAction" title="This slot" @close="slotAction = null">
-        <p v-if="slotAction" style="margin: 0">
-            {{
-                fmtDate(slotAction.date, {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                })
-            }}
-            · <strong>{{ slotAction.slot }}</strong>
-        </p>
-        <template #foot>
-            <button
-                type="button"
-                class="a-btn yellow"
-                @click="
-                    openOff(slotAction!.date, slotAction!.slot);
-                    slotAction = null;
-                "
-            >
-                <PhProhibit /> Block this slot
-            </button>
-            <button
-                type="button"
-                class="a-btn primary"
-                @click="
-                    openNew(slotAction!.date, slotAction!.slot);
-                    slotAction = null;
-                "
-            >
-                + Add a lesson here
-            </button>
-        </template>
-    </AdmModal>
+    <LessonFormModal
+        :open="formOpen"
+        :date="formTarget?.date ?? todayKey"
+        :slot="formTarget?.slot ?? ''"
+        :slots="slots"
+        :prefill="enquiryPerson"
+        :booking="editBooking"
+        @close="closeForm"
+        @saved="clearEnquiry"
+        @block="blockHere"
+    />
 
-    <!-- New lesson -->
-    <AdmModal :open="newOpen" title="Add a lesson" @close="newOpen = false">
-        <form id="new-lesson" class="a-form" @submit.prevent="saveLesson">
-            <div class="a-row">
-                <div class="a-field">
-                    <label class="a-label" for="nl-name">Student name *</label>
-                    <input
-                        id="nl-name"
-                        v-model="lesson.student_name"
-                        class="a-input"
-                        required
-                    />
-                    <span v-if="lesson.errors.student_name" class="a-error">{{
-                        lesson.errors.student_name
-                    }}</span>
-                </div>
-                <div class="a-field">
-                    <label class="a-label" for="nl-email">Email *</label>
-                    <input
-                        id="nl-email"
-                        v-model="lesson.student_email"
-                        type="email"
-                        class="a-input"
-                        required
-                    />
-                    <span v-if="lesson.errors.student_email" class="a-error">{{
-                        lesson.errors.student_email
-                    }}</span>
-                </div>
-            </div>
-            <div class="a-row">
-                <div class="a-field">
-                    <label class="a-label" for="nl-date">Date *</label>
-                    <input
-                        id="nl-date"
-                        v-model="lesson.booking_date"
-                        type="date"
-                        class="a-input"
-                        required
-                    />
-                </div>
-                <div class="a-field">
-                    <label class="a-label" for="nl-slot">Time *</label>
-                    <select
-                        id="nl-slot"
-                        v-model="lesson.time_slot"
-                        class="a-input"
-                    >
-                        <option v-for="s in slots" :key="s" :value="s">
-                            {{ s }}
-                        </option>
-                    </select>
-                </div>
-            </div>
-            <div class="a-row">
-                <div class="a-field">
-                    <label class="a-label" for="nl-type">Lesson type</label>
-                    <select
-                        id="nl-type"
-                        v-model="lesson.lesson_type"
-                        class="a-input"
-                    >
-                        <option
-                            v-for="(label, key) in LESSON_TYPES"
-                            :key="key"
-                            :value="key"
-                        >
-                            {{ label }}
-                        </option>
-                    </select>
-                </div>
-                <div class="a-field">
-                    <label class="a-label" for="nl-platform">Platform</label>
-                    <select
-                        id="nl-platform"
-                        v-model="lesson.platform"
-                        class="a-input"
-                    >
-                        <option
-                            v-for="(label, key) in PLATFORMS"
-                            :key="key"
-                            :value="key"
-                        >
-                            {{ label }}
-                        </option>
-                    </select>
-                </div>
-            </div>
-            <div class="a-row">
-                <div class="a-field">
-                    <label class="a-label" for="nl-phone">Phone</label>
-                    <input
-                        id="nl-phone"
-                        v-model="lesson.student_phone"
-                        class="a-input"
-                    />
-                </div>
-                <div class="a-field">
-                    <label class="a-label" for="nl-link">Meeting link</label>
-                    <input
-                        id="nl-link"
-                        v-model="lesson.meeting_link"
-                        class="a-input"
-                        placeholder="https://zoom.us/j/…"
-                    />
-                </div>
-            </div>
-            <div class="a-field">
-                <label class="a-label" for="nl-notes">Notes</label>
-                <textarea
-                    id="nl-notes"
-                    v-model="lesson.notes"
-                    class="a-input"
-                    rows="2"
-                ></textarea>
-            </div>
-        </form>
-        <template #foot>
-            <button type="button" class="a-btn" @click="newOpen = false">
-                Cancel
-            </button>
-            <button
-                type="submit"
-                form="new-lesson"
-                class="a-btn primary"
-                :disabled="lesson.processing"
-            >
-                Add lesson
-            </button>
-        </template>
-    </AdmModal>
+    <LessonViewModal :booking="viewing" @close="viewId = null" @edit="openEdit" />
 
     <!-- Weekly hours -->
     <AdmModal
@@ -747,7 +748,7 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                 :disabled="weeklyForm.processing"
                 @click="saveWeekly"
             >
-                Save weekly hours
+                Save Weekly Hours
             </button>
         </template>
     </AdmModal>
@@ -817,7 +818,7 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
                 class="a-btn yellow"
                 :disabled="off.processing"
             >
-                Save time off
+                Save Time Off
             </button>
         </template>
     </AdmModal>
@@ -827,6 +828,9 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
 .cal-week {
     display: grid;
     min-width: 860px;
+}
+.cal-week > * {
+    min-width: 0;
 }
 .cal-corner,
 .cal-dayhead {
@@ -840,6 +844,8 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
     text-align: center;
     display: grid;
     line-height: 1.15;
+    min-width: 0;
+    overflow: hidden;
 }
 .cal-dayhead span {
     font-size: 11.5px;
@@ -890,6 +896,127 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.cal-cell.active {
+    box-shadow: inset 0 0 0 2px var(--a-pink);
+    z-index: 1;
+}
+.cal-plus {
+    align-self: center;
+    justify-self: center;
+    margin-top: 10px;
+    width: 16px;
+    height: 16px;
+    color: var(--a-pink);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.cal-cell:hover .cal-plus,
+.cal-cell:focus-visible .cal-plus {
+    opacity: 0.85;
+}
+.cal-note {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--a-yellow-ink);
+    word-break: break-word;
+}
+.cal-note svg {
+    display: inline;
+    width: 10px;
+    height: 10px;
+    margin-right: 3px;
+    vertical-align: -1px;
+}
+.k-booking .cal-note {
+    color: inherit;
+    opacity: 0.92;
+}
+.cal-daynote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 6px auto 0;
+    padding: 3px 8px;
+    border: 1px dashed var(--a-line-strong);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    color: var(--a-muted);
+    transition:
+        background-color 0.15s,
+        border-color 0.15s;
+}
+.cal-daynote svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+}
+.cal-daynote em {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.cal-daynote:hover {
+    background: var(--a-yellow-soft);
+    border-color: var(--a-yellow);
+}
+.cal-daynote.has {
+    border-style: solid;
+    border-color: var(--a-yellow);
+    background: var(--a-yellow-soft);
+    color: var(--a-yellow-ink);
+}
+.cal-mtop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.cal-mnote {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--a-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.cal-mday:hover .cal-mnote,
+.cal-mnote.has,
+.cal-mnote:focus-visible {
+    opacity: 1;
+}
+.cal-mnote.has {
+    color: var(--a-yellow-ink);
+}
+.cal-mnote:hover {
+    background: var(--a-yellow-soft);
+}
+.cal-chip.note {
+    background: var(--a-yellow-soft);
+    color: var(--a-yellow-ink);
+    border: 1px dashed var(--a-yellow);
+}
 .cal-cell small {
     font-size: 11px;
     font-weight: 700;
@@ -913,7 +1040,9 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
 }
 .k-past {
     background: var(--a-surface-2);
-    cursor: default;
+}
+.k-past:hover {
+    background: var(--a-yellow-soft);
 }
 .k-blocked {
     background: repeating-linear-gradient(
@@ -1005,6 +1134,39 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
     cursor: pointer;
     color: var(--a-ink);
 }
+.cal-mday {
+    cursor: pointer;
+    position: relative;
+}
+.cal-mday:hover {
+    background: var(--a-yellow-soft);
+}
+.cal-mday.out:hover {
+    background: var(--a-surface-2);
+}
+.cal-madd {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--a-pink-soft);
+    color: var(--a-pink);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.cal-mday:hover .cal-madd,
+.cal-madd:focus-visible {
+    opacity: 1;
+}
+@media (hover: none) {
+    .cal-madd {
+        opacity: 1;
+    }
+}
 .cal-mnum:hover {
     background: var(--a-yellow-soft);
 }
@@ -1051,5 +1213,26 @@ const onCell = (dayKey: string, iso: number, slot: string) => {
     height: 18px;
     accent-color: var(--a-pink);
     cursor: pointer;
+}
+.cal-enq {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--a-yellow-soft);
+    border: 1px solid var(--a-line);
+}
+.cal-enq svg {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    color: var(--a-pink);
+}
+.cal-enq p {
+    flex: 1;
+    margin: 0;
+    font-size: 14px;
 }
 </style>

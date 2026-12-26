@@ -90,7 +90,7 @@ const save = () =>
                 style="width: 100%"
                 @click="edit(p)"
             >
-                Edit price & details
+                Edit Price & Details
             </button>
         </article>
         <div v-if="!packages.length" class="a-card a-empty">
@@ -193,7 +193,7 @@ const save = () =>
                 class="a-btn primary"
                 :disabled="form.processing"
             >
-                Save package
+                Save Package
             </button>
         </template>
     </AdmModal>

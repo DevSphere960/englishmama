@@ -65,7 +65,7 @@ const remove = (c: Record<string, any>) => {
                 :class="{ 'is-on': filter === 'approved' }"
                 @click="filter = 'approved'"
             >
-                On the website
+                On the Website
                 <span class="n">{{ comments.length - pending }}</span>
             </button>
         </div>

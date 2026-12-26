@@ -121,9 +121,78 @@ class AdminDashboardController extends Controller
 
     public function seo(): Response
     {
+        $metas = SeoMeta::all()->keyBy('page_key');
+        $pages = collect();
+
+        $add = function (string $key, string $group, string $label, ?string $path, string $hint, ?array $auto = null) use (&$pages, $metas) {
+            $m = $metas->get($key);
+            $pages->push([
+                'key' => $key,
+                'group' => $group,
+                'label' => $label,
+                'path' => $path,
+                'hint' => $hint,
+                'auto' => $auto,
+                'saved' => $m ? $m->only(['meta_title', 'meta_title_pl', 'meta_description', 'meta_description_pl', 'keywords', 'og_image']) : null,
+            ]);
+        };
+
+        // The fixed pages of the website
+        foreach ([
+            ['home', 'Home page', '/', 'The first page people see. The most important one for Google.'],
+            ['about', 'About me', '/about', 'Your story and credentials.'],
+            ['services', 'Services & packages', '/services', 'Your lessons and prices. Also used for any category without its own text.'],
+            ['booking', 'Book a lesson', '/booking', 'The free consultation and booking page.'],
+            ['contact', 'Contact', '/contact', 'How to get in touch.'],
+        ] as [$key, $label, $path, $hint]) {
+            $add($key, 'Main pages', $label, $path, $hint);
+        }
+
+        // Categories: whatever exists in the database, plus the built-in ones that already have a live page
+        $categories = Category::orderBy('sort_order')->orderBy('id')->get(['name', 'slug']);
+        $builtIn = ['conversational' => 'Conversational English', 'business' => 'Business & IT', 'grammar' => 'Grammar', 'listening' => 'Listening', 'roleplays' => 'Role-plays'];
+        foreach ($categories as $c) {
+            $add('category-'.$c->slug, 'Lesson categories', $c->name, '/category/'.$c->slug, 'A lesson category page.');
+            unset($builtIn[$c->slug]);
+        }
+        foreach ($builtIn as $slug => $name) {
+            $add('category-'.$slug, 'Lesson categories', $name, '/category/'.$slug, 'A lesson category page.');
+        }
+
+        foreach (Package::orderBy('name')->get(['slug', 'name', 'name_pl', 'description', 'description_pl', 'category']) as $p) {
+            $add('package-'.$p->slug, 'Packages', $p->name, '/package/'.$p->slug, 'A package or product page.', [
+                'meta_title' => $p->name.' | English Mama Coaching',
+                'meta_description' => (string) $p->description,
+            ]);
+        }
+
+        foreach (LearningMaterial::orderBy('title')->get(['slug', 'title', 'description']) as $m) {
+            $add('material-'.$m->slug, 'Worksheets & PDFs', $m->title, '/material/'.$m->slug, 'A worksheet or PDF page.', [
+                'meta_title' => $m->title.' | English Mama Worksheets',
+                'meta_description' => (string) $m->description,
+            ]);
+        }
+
+        // Text saved for pages that no longer exist (deleted category, package…)
+        $known = $pages->pluck('key')->all();
+        foreach ($metas as $key => $m) {
+            if (! in_array($key, $known, true)) {
+                $add($key, 'Old pages', $key, null, 'This page no longer exists. You can delete its text.');
+            }
+        }
+
         return Inertia::render('admin/Seo', [
-            'seoMetas' => SeoMeta::all(),
+            'pages' => $pages->values(),
+            'siteUrl' => rtrim((string) config('app.live_url', 'https://englishmama.network'), '/'),
         ]);
+    }
+
+    public function resetSeo(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['page_key' => 'required|string']);
+        SeoMeta::where('page_key', $validated['page_key'])->delete();
+
+        return redirect()->back()->with('success', 'Back to automatic text.');
     }
 
     public function settings(): Response
@@ -379,6 +448,7 @@ class AdminDashboardController extends Controller
     {
         $validated = $request->validate([
             'status' => 'sometimes|required|string|in:pending,confirmed,completed,cancelled',
+            'student_name' => 'sometimes|required|string|max:100',
             'meeting_link' => 'sometimes|nullable|string|max:255',
             'notes' => 'sometimes|nullable|string|max:1000',
         ]);

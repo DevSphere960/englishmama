@@ -87,7 +87,7 @@ const save = () =>
                             class="a-btn sm"
                             @click="clearLogo"
                         >
-                            Reset to default M. icon
+                            Reset to Default M. Icon
                         </button>
                     </div>
                     <input
@@ -283,7 +283,7 @@ const save = () =>
                 class="a-btn primary"
                 :disabled="form.processing"
             >
-                Save settings
+                Save Settings
             </button>
         </div>
     </form>

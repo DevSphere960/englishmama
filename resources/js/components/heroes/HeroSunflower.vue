@@ -628,65 +628,16 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     }
 }
 
+/* Tablet/mobile: keep the SAME two-column header as desktop (copy on the
+   pink left half, sunflower on the yellow right half) and just scale it down. */
 @media (max-width: 900px) {
-    /* stacked: pink top half for the copy, yellow bottom half for the sunflower */
-    .sun-split {
-        display: none;
-    }
-
     .sun-inner {
-        grid-template-columns: 1fr;
-        text-align: center;
-        padding: 0;
-        gap: 0;
-    }
-
-    .sun-copy {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 104px 18px 48px;
-    }
-
-    .flower-side {
-        position: relative;
-        padding: 64px 0 96px;
-        background: linear-gradient(
-            160deg,
-            #ffe066 0%,
-            #ffd21f 45%,
-            #ffc400 100%
-        );
-    }
-
-    /* wavy top edge where pink meets yellow */
-    .flower-side::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: -1px;
-        height: 28px;
-        background: var(--pink);
-        clip-path: polygon(
-            0 0,
-            100% 0,
-            100% 40%,
-            85% 80%,
-            70% 45%,
-            50% 90%,
-            30% 45%,
-            15% 85%,
-            0 40%
-        );
-    }
-
-    .sun-trust {
-        justify-content: center;
+        padding: 110px 18px 64px;
+        gap: 20px;
     }
 
     .flower-stage {
-        width: min(320px, 82vw);
+        width: min(440px, 100%);
     }
 }
 
@@ -695,27 +646,63 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
         margin-top: -68px;
     }
 
+    .sun-inner {
+        grid-template-columns: 1fr 1fr;
+        padding: 96px 12px 48px;
+        gap: 8px;
+    }
+
     .sun-heading {
-        font-size: clamp(27px, 7.6vw, 36px);
-        letter-spacing: -1px;
+        font-size: clamp(17px, 5.4vw, 30px);
+        letter-spacing: -0.5px;
+        margin: 10px 0;
+    }
+
+    .sun-eyebrow {
+        font-size: 9px;
+        padding: 5px 9px 5px 6px;
+        gap: 5px;
     }
 
     .sun-sub {
-        font-size: 13.5px;
+        font-size: clamp(10.5px, 2.9vw, 13px);
+        line-height: 1.45;
+        margin-bottom: 14px;
     }
 
     .sun-actions {
-        width: 100%;
         flex-direction: column;
+        gap: 8px;
     }
 
     .sun-btn {
         width: 100%;
+        padding: 10px 12px;
+        font-size: 11.5px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .sun-trust {
+        margin-top: 14px;
+        gap: 5px;
+    }
+
+    .sun-trust li {
+        padding: 4px 8px;
+        font-size: 10px;
+    }
+
+    .flower-face {
+        border-width: 4px;
+        box-shadow:
+            0 0 0 3px var(--pink),
+            0 10px 22px rgba(224, 6, 122, 0.28);
     }
 
     .flower-bubble {
-        font-size: 18px;
-        padding: 8px 14px;
+        font-size: 13px;
+        padding: 5px 9px;
     }
 }
 

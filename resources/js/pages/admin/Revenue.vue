@@ -181,7 +181,7 @@ const print = () => window.print();
                     :aria-pressed="showTable"
                     @click="showTable = !showTable"
                 >
-                    {{ showTable ? 'Show chart' : 'Show as table' }}
+                    {{ showTable ? 'Show Chart' : 'Show as Table' }}
                 </button>
             </div>
             <BarChart
@@ -465,7 +465,7 @@ const print = () => window.print();
                 Close
             </button>
             <button type="button" class="a-btn primary" @click="print">
-                Print receipt
+                Print Receipt
             </button>
         </template>
     </AdmModal>

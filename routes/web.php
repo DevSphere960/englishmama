@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookingsController;
 use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Controllers\Admin\PdfSignatureController;
 use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\MessagesController;
 use App\Http\Controllers\Admin\OverviewController;
@@ -75,10 +76,21 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
 
     // Coach dashboard pages
     Route::get('/coach', [OverviewController::class, 'index'])->name('coach.home');
+    Route::get('/coach/sign-pdf', [PdfSignatureController::class, 'tool'])->name('admin.sign-pdf');
+    Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'sign'])->middleware('throttle:20,1')->name('admin.sign-pdf.store');
+    Route::get('/coach/sign-pdf/{signed}/preview', [PdfSignatureController::class, 'preview'])->name('admin.sign-pdf.preview');
+    Route::get('/coach/sign-pdf/{signed}/download', [PdfSignatureController::class, 'download'])->name('admin.sign-pdf.download');
+    Route::delete('/coach/sign-pdf/{signed}', [PdfSignatureController::class, 'destroy'])->name('admin.sign-pdf.delete');
+    Route::get('/coach/signature', [PdfSignatureController::class, 'settings'])->name('admin.signature');
+    Route::post('/coach/signature', [PdfSignatureController::class, 'updateSettings'])->name('admin.signature.update');
+    Route::get('/coach/signature/preview', [PdfSignatureController::class, 'preview'])->name('admin.signature.preview');
     Route::get('/coach/calendar', [CalendarController::class, 'index'])->name('admin.calendar');
     Route::post('/coach/calendar/lessons', [CalendarController::class, 'store'])->name('admin.calendar.store');
+    Route::put('/coach/calendar/lessons/{booking}', [CalendarController::class, 'update'])->name('admin.calendar.update');
     Route::put('/coach/calendar/availability', [CalendarController::class, 'updateWeekly'])->name('admin.calendar.weekly');
     Route::post('/coach/calendar/time-off', [CalendarController::class, 'block'])->name('admin.calendar.block');
+    Route::put('/coach/calendar/notes', [CalendarController::class, 'saveNote'])->name('admin.calendar.notes');
+    Route::put('/coach/calendar/time-off/{blocked}', [CalendarController::class, 'updateBlock'])->name('admin.calendar.block.update');
     Route::delete('/coach/calendar/time-off/{blocked}', [CalendarController::class, 'unblock'])->name('admin.calendar.unblock');
 
     Route::get('/coach/enquiries', [EnquiryController::class, 'index'])->name('admin.enquiries');
@@ -122,6 +134,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::put('/admin/comments/{comment}', [AdminDashboardController::class, 'updateComment'])->name('admin.comments.update');
     Route::delete('/admin/comments/{comment}', [AdminDashboardController::class, 'deleteComment'])->name('admin.comments.delete');
     Route::post('/admin/seo', [AdminDashboardController::class, 'updateSeo'])->name('admin.seo.update');
+    Route::delete('/admin/seo', [AdminDashboardController::class, 'resetSeo'])->name('admin.seo.reset');
     Route::post('/admin/settings', [AdminDashboardController::class, 'updateSettings'])->name('admin.settings.update');
 
     // Chunked file uploads (FilePond)

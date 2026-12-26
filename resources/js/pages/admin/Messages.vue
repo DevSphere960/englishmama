@@ -18,12 +18,12 @@ const TEMPLATES = [
         body: "I'm so happy you're here. Reply to this email or message me on WhatsApp with your goals, and I'll prepare a learning plan just for you.\n\nSee you soon,\nAsia",
     },
     {
-        label: 'Lesson reminder',
+        label: 'Lesson Reminder',
         subject: 'See you at your lesson soon',
         body: 'Just a friendly reminder about your upcoming lesson. Your meeting link is in your dashboard.\n\nPlease have a notebook ready!',
     },
     {
-        label: 'Special offer',
+        label: 'Special Offer',
         subject: 'A little gift for you',
         body: 'Use the code WELCOME10 at checkout for 10% off any package this week.',
     },
@@ -207,7 +207,7 @@ const send = () => {
                         :disabled="form.processing || !recipientCount"
                     >
                         <PhPaperPlaneTilt /> Send to {{ recipientCount }}
-                        {{ recipientCount === 1 ? 'student' : 'students' }}
+                        {{ recipientCount === 1 ? 'Student' : 'Students' }}
                     </button>
                 </div>
             </form>

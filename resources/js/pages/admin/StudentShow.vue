@@ -96,7 +96,7 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
             >
             <div>
                 <Link href="/coach/students" class="a-link-btn"
-                    >← All students</Link
+                    >← All Students</Link
                 >
                 <h1 class="a-title" style="margin-top: 2px">
                     {{ student.name }}
@@ -134,7 +134,7 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
                 ><PhWhatsappLogo /> WhatsApp</a
             >
             <Link :href="`/coach/messages?to=${enc}`" class="a-btn yellow"
-                ><PhPaperPlaneTilt /> Send message</Link
+                ><PhPaperPlaneTilt /> Send Message</Link
             >
         </div>
     </div>
@@ -450,7 +450,7 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
                             class="a-btn primary"
                             :disabled="profile.processing"
                         >
-                            Save profile
+                            Save Profile
                         </button>
                     </div>
                 </form>
@@ -483,7 +483,7 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
                             class="a-btn yellow sm"
                             :disabled="note.processing || !note.body.trim()"
                         >
-                            Add note
+                            Add Note
                         </button>
                     </div>
                 </form>

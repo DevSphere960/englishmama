@@ -1,0 +1,4 @@
+
+Warning: require_once(/Users/jamil.226/Desktop/Jamil/Client Work/EnglishMama/server/englishmama/index.php): Failed to open stream: No such file or directory in /Users/jamil.226/Desktop/Jamil/Client Work/EnglishMama/server/englishmama/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php on line 23
+
+Fatal error: Uncaught Error: Failed opening required '/Users/jamil.226/Desktop/Jamil/Client Work/EnglishMama/server/englishmama/index.php' (include_path='.:') in /Users/jamil.226/Desktop/Jamil/Client Work/EnglishMama/server/englishmama/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php:23 Stack trace: #0 {main} thrown in /Users/jamil.226/Desktop/Jamil/Client Work/EnglishMama/server/englishmama/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php on line 23

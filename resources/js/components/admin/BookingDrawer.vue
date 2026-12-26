@@ -142,7 +142,7 @@ const cancelLesson = () => {
                             class="a-btn sm"
                             @click="save({ notes })"
                         >
-                            Save notes
+                            Save Notes
                         </button>
                     </div>
                 </div>
@@ -154,7 +154,7 @@ const cancelLesson = () => {
                 :href="studentUrl(String(booking.student_email).toLowerCase())"
                 class="a-btn ghost"
                 style="margin-right: auto"
-                >Student profile →</Link
+                >Student Profile →</Link
             >
             <a
                 v-if="booking.meeting_link"
@@ -178,7 +178,7 @@ const cancelLesson = () => {
                 class="a-btn yellow"
                 @click="save({ status: 'completed' }, true)"
             >
-                Mark completed
+                Mark Completed
             </button>
             <button
                 v-if="booking.status !== 'cancelled'"
@@ -186,7 +186,7 @@ const cancelLesson = () => {
                 class="a-btn danger"
                 @click="cancelLesson"
             >
-                Cancel lesson
+                Cancel Lesson
             </button>
         </template>
     </AdmModal>

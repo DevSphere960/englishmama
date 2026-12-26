@@ -1091,6 +1091,20 @@ a.a-list-row:hover .a-strong {
     max-width: 760px;
 }
 
+.a-modal.xl {
+    max-width: 1320px;
+    max-height: calc(100dvh - 40px);
+}
+.a-modal.xl .a-modal-head {
+    padding: 12px 22px;
+}
+.a-modal.xl .a-modal-body {
+    padding: 14px 22px;
+}
+.a-modal.xl .a-modal-foot {
+    padding: 10px 22px 14px;
+}
+
 .a-modal-head {
     position: sticky;
     top: 0;

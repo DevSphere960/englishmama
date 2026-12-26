@@ -58,9 +58,9 @@ const quickStatus = (b: Record<string, any>, status: string) =>
             </p>
         </div>
         <div class="a-head-actions">
-            <Link href="/coach/calendar" class="a-btn">Calendar view</Link>
+            <Link href="/coach/calendar" class="a-btn">Calendar View</Link>
             <Link href="/coach/calendar?new=1" class="a-btn primary"
-                >+ Add lesson</Link
+                >+ Add Lesson</Link
             >
         </div>
     </div>
@@ -83,7 +83,7 @@ const quickStatus = (b: Record<string, any>, status: string) =>
                 :class="{ 'is-on': !filters.status }"
                 @click="visit({ status: null })"
             >
-                Any status
+                Any Status
             </button>
             <button
                 v-for="(s, key) in {

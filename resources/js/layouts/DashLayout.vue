@@ -17,6 +17,8 @@ import {
     PhList,
     PhMagnifyingGlass,
     PhPackage,
+    PhSignature,
+    PhStamp,
     PhPaperPlaneTilt,
     PhSignOut,
     PhSquaresFour,
@@ -84,6 +86,21 @@ const groups = computed<NavGroup[]>(() =>
                           href: '/coach/reviews',
                           icon: PhChatCircleText,
                           badge: counts.value.pendingReviews,
+                      },
+                  ],
+              },
+              {
+                  label: 'Tools',
+                  items: [
+                      {
+                          title: 'Sign a PDF',
+                          href: '/coach/sign-pdf',
+                          icon: PhSignature,
+                      },
+                      {
+                          title: 'Signature settings',
+                          href: '/coach/signature',
+                          icon: PhStamp,
                       },
                   ],
               },
@@ -330,13 +347,13 @@ watch(
                 </div>
                 <div class="adm-top-actions">
                     <Link
-                        v-if="isAdmin"
+                        v-if="isAdmin && path !== '/coach/stories' && path !== '/coach/calendar'"
                         href="/coach/calendar?new=1"
                         class="a-btn primary sm"
-                        >+ New lesson</Link
+                        >+ New Lesson</Link
                     >
-                    <Link v-else href="/booking" class="a-btn primary sm"
-                        >Book a lesson</Link
+                    <Link v-else-if="!isAdmin" href="/booking" class="a-btn primary sm"
+                        >Book a Lesson</Link
                     >
                 </div>
             </header>
