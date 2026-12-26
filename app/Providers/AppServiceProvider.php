@@ -16,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Use the mail server saved in Email Settings, the first time the mailer is needed
+        $this->app->resolving('mail.manager', fn () => \App\Support\MailSettings::apply());
     }
 
     /**

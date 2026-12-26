@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Support\Autoresponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -295,6 +296,7 @@ class CheckoutController extends Controller
                 'payment_status' => 'completed',
             ]);
             $this->countCouponUse($order);
+            $this->sendReceipts($order);
         }
 
         return response()->json([
@@ -352,12 +354,21 @@ class CheckoutController extends Controller
         ]);
 
         $this->countCouponUse($order);
+        $this->sendReceipts($order);
 
         return response()->json([
             'success' => true,
             'message' => 'Payment processed successfully via Stripe!',
             'order' => $order,
         ]);
+    }
+
+    /** Receipt to the student, new-sale note to the coach. Never blocks the payment. */
+    protected function sendReceipts(Order $order): void
+    {
+        $vars = Autoresponder::orderVars($order);
+        Autoresponder::send('order_paid', $order->customer_email, $vars);
+        Autoresponder::toCoach('order_coach', $vars, $order->customer_email);
     }
 
     protected function countCouponUse(Order $order): void

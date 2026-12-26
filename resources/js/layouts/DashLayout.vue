@@ -103,6 +103,11 @@ const groups = computed<NavGroup[]>(() =>
                           href: '/coach/signature',
                           icon: PhStamp,
                       },
+                      {
+                          title: 'Email Settings',
+                          href: '/coach/email',
+                          icon: PhPaperPlaneTilt,
+                      },
                   ],
               },
               {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Enquiry;
+use App\Support\Autoresponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,13 @@ class EnquiryController extends Controller
         ]);
 
         Enquiry::create([...$validated, 'topic' => $validated['topic'] ?? 'lessons', 'channel' => $validated['channel'] ?? 'email']);
+
+        $vars = [
+            'name' => $validated['name'], 'email' => $validated['email'], 'phone' => $validated['phone'] ?? '-',
+            'topic' => ucfirst($validated['topic'] ?? 'lessons'), 'message' => $validated['message'],
+        ];
+        Autoresponder::send('enquiry_received', $validated['email'], $vars);
+        Autoresponder::toCoach('enquiry_coach', $vars, $validated['email']);
 
         return response()->json(['success' => true]);
     }

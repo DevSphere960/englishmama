@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Support\Autoresponder;
 use App\Support\Availability;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,9 @@ class BookingController extends Controller
                 ? 'https://zoom.us/j/demo-'.rand(100000000, 999999999)
                 : 'https://meet.google.com/eng-mama-'.strtolower(bin2hex(random_bytes(2))),
         ]);
+
+        Autoresponder::send('booking_confirmed', $booking->student_email, Autoresponder::bookingVars($booking));
+        Autoresponder::toCoach('booking_coach', Autoresponder::bookingVars($booking), $booking->student_email);
 
         return response()->json([
             'success' => true,

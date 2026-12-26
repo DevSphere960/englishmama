@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BankPayment;
 use App\Models\Order;
+use App\Support\Autoresponder;
 use App\Support\StudentDirectory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,10 +73,15 @@ class PaymentHistoryController extends Controller
     {
         $data = $request->validate(['status' => 'required|in:pending,confirmed,rejected']);
 
+        $wasConfirmed = $payment->status === 'confirmed';
         $payment->update([
             'status' => $data['status'],
             'confirmed_at' => $data['status'] === 'confirmed' ? now() : null,
         ]);
+
+        if ($data['status'] === 'confirmed' && ! $wasConfirmed) {
+            Autoresponder::send('bank_confirmed', $payment->student_email, Autoresponder::bankVars($payment));
+        }
 
         return back()->with('success', match ($data['status']) {
             'confirmed' => 'Payment marked as received.',

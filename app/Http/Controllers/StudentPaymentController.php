@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\PaymentHistoryController;
 use App\Models\BankPayment;
+use App\Support\Autoresponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -36,6 +37,10 @@ class StudentPaymentController extends Controller
         $payment->status = 'pending';
         PaymentHistoryController::attachInvoice($payment, $request->file('invoice'));
         $payment->save();
+
+        $vars = Autoresponder::bankVars($payment);
+        Autoresponder::send('bank_received', $payment->student_email, $vars);
+        Autoresponder::toCoach('bank_coach', $vars, $payment->student_email);
 
         return back()->with('success', 'Thank you! Your invoice was sent. The coach will confirm it soon.');
     }

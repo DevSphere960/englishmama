@@ -7,6 +7,7 @@ use App\Models\BlockedSlot;
 use App\Models\Booking;
 use App\Models\CalendarNote;
 use App\Models\Enquiry;
+use App\Support\Autoresponder;
 use App\Support\Availability;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,12 +85,16 @@ class CalendarController extends Controller
             $validated['student_name'] = 'Group class';
         }
 
-        Booking::create([
+        $booking = Booking::create([
             ...$validated,
             'english_level' => $validated['english_level'] ?? 'Intermediate (B1-B2)',
             'timezone' => 'UK (GMT)',
             'status' => 'confirmed',
         ]);
+
+        if (! empty($booking->student_email)) {
+            Autoresponder::send('booking_confirmed', $booking->student_email, Autoresponder::bookingVars($booking));
+        }
 
         // A lesson booked from an enquiry means the person has been answered
         if (! empty($validated['enquiry_id'])) {
