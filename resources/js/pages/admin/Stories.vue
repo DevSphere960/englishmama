@@ -3,6 +3,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import {
     PhCheckCircle,
+    PhDeviceMobile,
     PhFire,
     PhImage,
     PhInfo,
@@ -11,7 +12,7 @@ import {
     PhTextAlignLeft,
     PhTrash,
     PhUploadSimple,
-    PhVideoCamera,
+    PhMonitorPlay,
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import FileUploader from '@/components/admin/FileUploader.vue';
@@ -38,6 +39,7 @@ const blank = () => ({
     title_pl: '',
     category: props.categories?.[0]?.slug || 'all',
     type: 'video',
+    format: 'short',
     storage_provider: 'local',
     media_url: '',
     media_file: null as File | null,
@@ -151,6 +153,7 @@ const remove = (s: Record<string, any>) => {
                 <thead>
                     <tr>
                         <th>Story</th>
+                        <th>Format</th>
                         <th>Category</th>
                         <th>Extras</th>
                         <th></th>
@@ -158,7 +161,7 @@ const remove = (s: Record<string, any>) => {
                 </thead>
                 <tbody>
                     <tr v-if="!stories.length">
-                        <td colspan="4">
+                        <td colspan="5">
                             <div class="a-empty">
                                 <strong>No stories yet</strong>Add your first
                                 video.
@@ -193,6 +196,13 @@ const remove = (s: Record<string, any>) => {
                                     }}</span>
                                 </div>
                             </div>
+                        </td>
+                        <td>
+                            <span
+                                class="a-pill"
+                                :class="s.format === 'video' ? 'yellow' : 'pink'"
+                                >{{ s.format === 'video' ? 'Video' : 'Short' }}</span
+                            >
                         </td>
                         <td>{{ categoryOptions[s.category] || s.category }}</td>
                         <td class="a-dim">
@@ -239,10 +249,47 @@ const remove = (s: Record<string, any>) => {
     >
         <form id="story-form" class="sf" @submit.prevent="save">
             <div class="sf-col">
-            <!-- 2. Details -->
+            <!-- 1. Format -->
             <section class="sf-section">
                 <header class="sf-head">
                     <span class="sf-step">1</span>
+                    <div>
+                        <h3>What are you uploading?</h3>
+                        <p>Pick the kind of video.</p>
+                    </div>
+                </header>
+                <div class="sf-types" role="radiogroup" aria-label="Video format">
+                    <button
+                        type="button"
+                        role="radio"
+                        :aria-checked="form.format === 'short'"
+                        class="sf-type"
+                        :class="{ on: form.format === 'short' }"
+                        @click="form.format = 'short'"
+                    >
+                        <PhDeviceMobile weight="duotone" />
+                        <strong>Short</strong>
+                        <span>A tall phone reel. Shows in the round stories bar.</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="radio"
+                        :aria-checked="form.format === 'video'"
+                        class="sf-type"
+                        :class="{ on: form.format === 'video' }"
+                        @click="form.format = 'video'"
+                    >
+                        <PhMonitorPlay weight="duotone" />
+                        <strong>Video</strong>
+                        <span>A normal lesson video. Shows in the video lists.</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. Details -->
+            <section class="sf-section">
+                <header class="sf-head">
+                    <span class="sf-step">2</span>
                     <div>
                         <h3>Story details</h3>
                         <p>The title students will see under the round picture.</p>
@@ -350,7 +397,7 @@ const remove = (s: Record<string, any>) => {
             <!-- 3. Content -->
             <section class="sf-section">
                 <header class="sf-head">
-                    <span class="sf-step">2</span>
+                    <span class="sf-step">3</span>
                     <div>
                         <h3>The video</h3>
                         <p>Upload from your computer or paste a link.</p>
@@ -435,7 +482,7 @@ const remove = (s: Record<string, any>) => {
             <!-- 4. Cover -->
             <section class="sf-section">
                 <header class="sf-head">
-                    <span class="sf-step">3</span>
+                    <span class="sf-step">4</span>
                     <div>
                         <h3>Cover picture</h3>
                         <p>Shown inside the round story bubble.</p>
@@ -494,7 +541,7 @@ const remove = (s: Record<string, any>) => {
             <!-- 5. Extras -->
             <section class="sf-section sf-full sf-extras">
                 <header class="sf-head">
-                    <span class="sf-step">4</span>
+                    <span class="sf-step">5</span>
                     <div>
                         <h3>Extras</h3>
                         <p>Optional settings.</p>

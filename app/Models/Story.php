@@ -10,7 +10,8 @@ class Story extends Model
         'title',
         'title_pl',
         'category',
-        'type', // 'video' or 'pdf'
+        'type', // always 'video' now
+        'format', // 'short' (tall reel, shown in the round stories bar) or 'video' (normal lesson video)
         'media_url',
         'trial_video_url',
         'storage_provider',

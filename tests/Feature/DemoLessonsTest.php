@@ -77,3 +77,20 @@ test('stories and videos no longer accept PDFs', function () {
     ])->assertRedirect();
     expect(Story::first()->type)->toBe('video');
 });
+
+test('a Short goes in the stories bar and a Video stays in the video lists only', function () {
+    $coach = demoCoach();
+
+    foreach (['short', 'video'] as $format) {
+        $this->actingAs($coach)->post('/admin/stories', [
+            'title' => ucfirst($format).' One', 'category' => 'all', 'format' => $format,
+            'media_url' => 'https://example.com/v.mp4',
+        ])->assertRedirect();
+    }
+
+    expect(Story::where('title', 'Video One')->value('format'))->toBe('video')
+        ->and(Story::where('title', 'Short One')->value('format'))->toBe('short');
+
+    $this->get('/')->assertInertia(fn ($p) => $p
+        ->where('stories', fn ($stories) => collect($stories)->pluck('title')->all() === ['Short One']));
+});

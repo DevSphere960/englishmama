@@ -20,6 +20,7 @@ class HomeController extends Controller
     public function index(): Response
     {
         $stories = Story::where('is_active', true)
+            ->where('format', 'short') // only shorts go in the round stories bar
             ->orderBy('sort_order', 'asc')
             ->get();
 

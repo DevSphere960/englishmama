@@ -35,7 +35,7 @@ class PageController extends Controller
         $materials = LearningMaterial::where('is_active', true)->get();
         $seo = SeoMeta::where('page_key', 'services')->first();
         $settings = SiteSetting::pluck('value', 'key');
-        $stories = Story::where('is_active', true)->get();
+        $stories = Story::where('is_active', true)->where('format', 'short')->get();
 
         return Inertia::render('Services', [
             'packages' => $packages,
@@ -81,6 +81,7 @@ class PageController extends Controller
 
         // Round stories specifically for this category or all
         $stories = Story::where('is_active', true)
+            ->where('format', 'short')
             ->where(function ($query) use ($slug) {
                 $query->where('category', $slug)
                     ->orWhere('category', 'all');
@@ -163,6 +164,7 @@ class PageController extends Controller
 
         // Stories for this package category (round instagram stories on detail page)
         $stories = Story::where('is_active', true)
+            ->where('format', 'short')
             ->where(function ($query) use ($package) {
                 $query->where('category', $package->category)
                     ->orWhere('category', 'all');
@@ -205,6 +207,7 @@ class PageController extends Controller
 
         // Round stories for this category
         $stories = Story::where('is_active', true)
+            ->where('format', 'short')
             ->where(function ($query) use ($material) {
                 $query->where('category', $material->category)
                     ->orWhere('category', 'all');

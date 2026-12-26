@@ -272,6 +272,7 @@ class AdminDashboardController extends Controller
             'title_pl' => 'nullable|string|max:150',
             'category' => 'required|string|max:100',
             'type' => 'nullable|string|in:video',
+            'format' => 'nullable|string|in:short,video',
             'media_url' => 'nullable|string',
             'media_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:524288',
             'trial_video_url' => 'nullable|string',
@@ -286,6 +287,7 @@ class AdminDashboardController extends Controller
 
         // Stories are videos only. Worksheets and PDFs live in the Worksheets page.
         $validated['type'] = 'video';
+        $validated['format'] = $validated['format'] ?? 'short';
 
         $provider = $validated['storage_provider'] ?? 'local';
 
