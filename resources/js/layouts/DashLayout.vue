@@ -72,7 +72,7 @@ const groups = computed<NavGroup[]>(() =>
                           icon: PhFolderSimple,
                       },
                       {
-                          title: 'Stories & videos',
+                          title: 'Stories & Videos',
                           href: '/coach/stories',
                           icon: PhFilmSlate,
                       },
@@ -98,7 +98,7 @@ const groups = computed<NavGroup[]>(() =>
                           icon: PhSignature,
                       },
                       {
-                          title: 'Signature settings',
+                          title: 'Signature Settings',
                           href: '/coach/signature',
                           icon: PhStamp,
                       },
@@ -145,7 +145,7 @@ const groups = computed<NavGroup[]>(() =>
                   label: 'Sales',
                   items: [
                       {
-                          title: 'Revenue & orders',
+                          title: 'Revenue & Orders',
                           href: '/coach/revenue',
                           icon: PhChartLineUp,
                       },
@@ -171,7 +171,7 @@ const groups = computed<NavGroup[]>(() =>
                           icon: PhMagnifyingGlass,
                       },
                       {
-                          title: 'Keys & tracking',
+                          title: 'Keys & Tracking',
                           href: '/coach/settings',
                           icon: PhKey,
                       },
@@ -278,7 +278,7 @@ watch(
 
             <div class="adm-side-foot">
                 <a href="/" class="adm-nav-item" target="_blank" rel="noopener">
-                    <PhArrowSquareOut /><span>View website</span>
+                    <PhArrowSquareOut /><span>View Website</span>
                 </a>
                 <Link
                     href="/settings/profile"
@@ -286,7 +286,7 @@ watch(
                     :class="{ 'is-active': onSettings }"
                 >
                     <PhGear :weight="onSettings ? 'fill' : 'duotone'" /><span
-                        >Account settings</span
+                        >Account Settings</span
                     >
                 </Link>
                 <Link
@@ -303,7 +303,7 @@ watch(
                         text-align: left;
                     "
                 >
-                    <PhSignOut /><span>Log out</span>
+                    <PhSignOut /><span>Log Out</span>
                 </Link>
                 <div class="adm-user">
                     <span class="a-avatar">
@@ -338,7 +338,7 @@ watch(
                     {{ isAdmin ? 'Coach studio' : 'Student space' }} /
                     <strong>{{
                         onSettings
-                            ? 'Account settings'
+                            ? 'Account Settings'
                             : (current?.title ??
                               (path.startsWith('/coach/students/')
                                   ? 'Student'
@@ -346,13 +346,7 @@ watch(
                     }}</strong>
                 </div>
                 <div class="adm-top-actions">
-                    <Link
-                        v-if="isAdmin && path !== '/coach/stories' && path !== '/coach/calendar'"
-                        href="/coach/calendar?new=1"
-                        class="a-btn primary sm"
-                        >+ New Lesson</Link
-                    >
-                    <Link v-else-if="!isAdmin" href="/booking" class="a-btn primary sm"
+                    <Link v-if="!isAdmin" href="/booking" class="a-btn primary sm"
                         >Book a Lesson</Link
                     >
                 </div>

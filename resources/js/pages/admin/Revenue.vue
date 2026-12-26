@@ -76,12 +76,12 @@ const print = () => window.print();
 </script>
 
 <template>
-    <Head title="Revenue & orders" />
+    <Head title="Revenue & Orders" />
 
     <div class="a-head">
         <div>
             <span class="a-kicker">Sales</span>
-            <h1 class="a-title">Revenue & orders</h1>
+            <h1 class="a-title">Revenue & Orders</h1>
             <p class="a-sub">
                 Paid orders from PayPal and Stripe. Revenue is shown per
                 {{ per }}.

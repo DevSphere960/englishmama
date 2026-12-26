@@ -58,10 +58,7 @@ const quickStatus = (b: Record<string, any>, status: string) =>
             </p>
         </div>
         <div class="a-head-actions">
-            <Link href="/coach/calendar" class="a-btn">Calendar View</Link>
-            <Link href="/coach/calendar?new=1" class="a-btn primary"
-                >+ Add Lesson</Link
-            >
+            <Link href="/coach/calendar" class="a-btn primary">Open Calendar</Link>
         </div>
     </div>
 

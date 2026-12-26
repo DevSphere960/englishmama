@@ -23,7 +23,7 @@ FROM php:8.4-fpm
 
 
 RUN apt-get update && apt-get install -y \
-    zip unzip git curl ghostscript \
+    zip unzip git curl \
     librdkafka-dev \
     libpng-dev \
     libjpeg-dev \

@@ -127,12 +127,12 @@ const remove = (s: Record<string, any>) => {
 </script>
 
 <template>
-    <Head title="Stories & videos" />
+    <Head title="Stories & Videos" />
 
     <div class="a-head">
         <div>
             <span class="a-kicker">Content</span>
-            <h1 class="a-title">Stories & videos</h1>
+            <h1 class="a-title">Stories & Videos</h1>
             <p class="a-sub">
                 Short reels and PDFs shown in the round "stories" bar on the
                 Home, Category and Detail pages.

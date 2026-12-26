@@ -1,7 +1,10 @@
 <script setup>
 import { ref, defineAsyncComponent } from 'vue';
 import { PhChatsCircle, PhFilePdf, PhLockSimple } from '@phosphor-icons/vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+
+const hasCategoryPage = (slug) =>
+    (usePage().props.navCategories || []).some((c) => c.slug === slug);
 import SiteHeader from '../components/SiteHeader.vue';
 import SiteFooter from '../components/SiteFooter.vue';
 import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
@@ -117,10 +120,14 @@ const handleFreeDownload = () => {
                 >
                 <span>/</span>
                 <Link
+                    v-if="hasCategoryPage(item.category)"
                     :href="`/category/${item.category}`"
                     class="font-bold text-brand uppercase hover:underline"
                     >{{ item.category }}</Link
                 >
+                <span v-else class="font-bold text-brand uppercase">{{
+                    item.category
+                }}</span>
                 <span>/</span>
                 <span class="max-w-xs truncate font-bold text-ink">{{
                     locale === 'pl' && item.name_pl

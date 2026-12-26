@@ -148,15 +148,10 @@ class AdminDashboardController extends Controller
             $add($key, 'Main pages', $label, $path, $hint);
         }
 
-        // Categories: whatever exists in the database, plus the built-in ones that already have a live page
+        // Categories: exactly the ones created under Coach > Categories
         $categories = Category::orderBy('sort_order')->orderBy('id')->get(['name', 'slug']);
-        $builtIn = ['conversational' => 'Conversational English', 'business' => 'Business & IT', 'grammar' => 'Grammar', 'listening' => 'Listening', 'roleplays' => 'Role-plays'];
         foreach ($categories as $c) {
             $add('category-'.$c->slug, 'Lesson categories', $c->name, '/category/'.$c->slug, 'A lesson category page.');
-            unset($builtIn[$c->slug]);
-        }
-        foreach ($builtIn as $slug => $name) {
-            $add('category-'.$slug, 'Lesson categories', $name, '/category/'.$slug, 'A lesson category page.');
         }
 
         foreach (Package::orderBy('name')->get(['slug', 'name', 'name_pl', 'description', 'description_pl', 'category']) as $p) {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import {
     PhArrowCounterClockwise,
     PhCheckCircle,
@@ -13,6 +13,7 @@ import {
     PhX,
 } from '@phosphor-icons/vue';
 import { fmtDateTime } from '@/lib/admin';
+import { pdfBlobUrl, PdfSignError, signPdf, type SignatureSettings } from '@/lib/pdfSign';
 
 type Signed = {
     id: number;
@@ -23,60 +24,122 @@ type Signed = {
 };
 
 const props = defineProps<{
-    settings: Record<string, any>;
+    settings: SignatureSettings;
     history: Signed[];
-    done: Signed | null;
 }>();
 
-const form = useForm<{ pdf: File | null }>({ pdf: null });
+const MAX = 60 * 1024 * 1024;
+
+const file = ref<File | null>(null);
+const error = ref('');
 const over = ref(false);
+const working = ref(false);
 const input = ref<HTMLInputElement | null>(null);
+
+/** Before signing: the file the coach picked. After: the signed copy. */
+const localUrl = ref<string | null>(null);
+const result = ref<{ url: string; name: string; pages: number; size: number } | null>(null);
 
 const size = (b: number) =>
     b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
 
-const localUrl = ref<string | null>(null);
-const setLocal = (file: File | null) => {
-    if (localUrl.value) URL.revokeObjectURL(localUrl.value);
-    localUrl.value = file ? URL.createObjectURL(file) : null;
-};
+const revoke = (u: string | null) => u && URL.revokeObjectURL(u);
+onBeforeUnmount(() => {
+    revoke(localUrl.value);
+    revoke(result.value?.url ?? null);
+});
 
-const choose = (file?: File | null) => {
-    form.clearErrors();
-    if (!file) return;
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-        form.setError('pdf', 'That file is not a PDF. Please choose a file ending in .pdf.');
+const choose = (f?: File | null) => {
+    error.value = '';
+    if (!f) return;
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+        error.value = 'That file is not a PDF. Please choose a file ending in .pdf.';
         return;
     }
-    form.pdf = file;
-    setLocal(file);
+    if (f.size > MAX) {
+        error.value = 'That PDF is bigger than 60 MB. Try compressing it first.';
+        return;
+    }
+    revoke(localUrl.value);
+    revoke(result.value?.url ?? null);
+    result.value = null;
+    file.value = f;
+    localUrl.value = URL.createObjectURL(f);
 };
 const onDrop = (e: DragEvent) => {
     over.value = false;
     choose(e.dataTransfer?.files?.[0]);
 };
 const clear = () => {
-    form.pdf = null;
-    setLocal(null);
-    form.clearErrors();
+    revoke(localUrl.value);
+    localUrl.value = null;
+    file.value = null;
+    error.value = '';
     if (input.value) input.value.value = '';
 };
-const submit = () =>
-    form.post('/coach/sign-pdf', {
-        forceFormData: true,
-        preserveScroll: true,
-        onSuccess: () => clear(),
-    });
-const again = () => router.get('/coach/sign-pdf');
+
+const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
+
+/** Keep a copy on the server so it appears in "Recently signed". Never blocks the download. */
+const keepCopy = async (bytes: Uint8Array, name: string, pages: number) => {
+    try {
+        const body = new FormData();
+        body.append('pdf', new Blob([bytes as BlobPart], { type: 'application/pdf' }), 'signed.pdf');
+        body.append('original_name', name);
+        body.append('pages', String(pages));
+        await fetch('/coach/sign-pdf', {
+            method: 'POST',
+            body,
+            credentials: 'same-origin',
+            headers: { 'X-XSRF-TOKEN': xsrf(), Accept: 'application/json' },
+        });
+        router.reload({ only: ['history'] });
+    } catch {
+        /* the signed file is already on screen, so this is not worth an error */
+    }
+};
+
+const submit = async () => {
+    if (!file.value || working.value) return;
+    working.value = true;
+    error.value = '';
+    try {
+        const name = file.value.name;
+        const { bytes, pages } = await signPdf(await file.value.arrayBuffer(), props.settings);
+        revoke(result.value?.url ?? null);
+        result.value = { url: pdfBlobUrl(bytes), name, pages, size: bytes.length };
+        clear();
+        void keepCopy(bytes, name, pages);
+        requestAnimationFrame(() =>
+            document.getElementById('sp-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        );
+    } catch (e) {
+        error.value =
+            e instanceof PdfSignError
+                ? e.message
+                : 'Something went wrong while signing this file. Please try another PDF.';
+    } finally {
+        working.value = false;
+    }
+};
+
+const downloadName = computed(() => {
+    const base = (result.value?.name || 'document').replace(/\.pdf$/i, '').replace(/[^\w\- ]+/g, '').trim();
+    return `${base || 'document'}-signed.pdf`;
+});
+const again = () => {
+    revoke(result.value?.url ?? null);
+    result.value = null;
+    clear();
+};
 const remove = (s: Signed) => {
     if (window.confirm(`Delete the signed copy of "${s.original_name}"?`))
         router.delete(`/coach/sign-pdf/${s.id}`, { preserveScroll: true });
 };
 
-const summary = computed(() => {
-    const s = props.settings;
-    return s.layout === 'center' ? 'One large stamp in the middle' : 'Repeated across the page';
-});
+const summary = computed(() =>
+    props.settings.layout === 'center' ? 'One large stamp in the middle' : 'Repeated across the page',
+);
 </script>
 
 <template>
@@ -97,34 +160,26 @@ const summary = computed(() => {
         </div>
     </div>
 
-    <!-- Finished -->
-    <section v-if="done" class="sp-done a-card">
-        <span class="sp-done-icon"><PhCheckCircle weight="fill" /></span>
-        <div class="sp-done-text">
-            <strong>Your PDF is signed and ready</strong>
-            <span>{{ done.original_name }} · {{ done.pages }} {{ done.pages === 1 ? 'page' : 'pages' }} · {{ size(done.size) }}</span>
-        </div>
-        <a :href="`/coach/sign-pdf/${done.id}/download`" class="a-btn primary"
-            ><PhDownloadSimple /> Download Signed PDF</a
-        >
-        <button type="button" class="a-btn" @click="again">
-            <PhArrowCounterClockwise /> Sign Another
-        </button>
-    </section>
-
-    <!-- Preview of the signed file -->
-    <section v-if="done" class="a-card sp-result">
-        <div class="sp-result-bar">
-            <strong><PhEye weight="duotone" /> Preview of your signed PDF</strong>
-            <a :href="`/coach/sign-pdf/${done.id}/download`" class="a-btn primary sm"
+    <!-- Finished: preview + download -->
+    <section v-if="result" id="sp-result" class="a-card sp-result">
+        <div class="sp-done">
+            <span class="sp-done-icon"><PhCheckCircle weight="fill" /></span>
+            <div class="sp-done-text">
+                <strong>Your PDF is signed and ready</strong>
+                <span>{{ result.name }} · {{ result.pages }} {{ result.pages === 1 ? 'page' : 'pages' }} · {{ size(result.size) }}</span>
+            </div>
+            <a :href="result.url" :download="downloadName" class="a-btn primary"
                 ><PhDownloadSimple /> Download Signed PDF</a
             >
+            <button type="button" class="a-btn" @click="again">
+                <PhArrowCounterClockwise /> Sign Another
+            </button>
         </div>
-        <iframe
-            class="sp-frame"
-            :src="`/coach/sign-pdf/${done.id}/preview#view=FitH`"
-            title="Signed PDF preview"
-        ></iframe>
+        <div class="sp-result-bar">
+            <strong><PhEye weight="duotone" /> Preview</strong>
+            <span class="a-dim">Scroll through the pages to check the signature.</span>
+        </div>
+        <iframe class="sp-frame" :src="`${result.url}#view=FitH`" title="Signed PDF preview"></iframe>
     </section>
 
     <div class="sp-grid">
@@ -141,7 +196,7 @@ const summary = computed(() => {
             <form @submit.prevent="submit">
                 <label
                     class="sp-drop"
-                    :class="{ over, filled: form.pdf, bad: form.errors.pdf }"
+                    :class="{ over, filled: file, bad: error }"
                     @dragover.prevent="over = true"
                     @dragleave.prevent="over = false"
                     @drop.prevent="onDrop"
@@ -153,47 +208,38 @@ const summary = computed(() => {
                         class="sp-input"
                         @change="choose(($event.target as HTMLInputElement).files?.[0])"
                     />
-                    <template v-if="!form.pdf">
+                    <template v-if="!file">
                         <PhUploadSimple weight="duotone" />
                         <strong>Drop your PDF here</strong>
                         <span>or <u>browse your files</u> · up to 60 MB</span>
                     </template>
                     <template v-else>
                         <PhFilePdf weight="duotone" />
-                        <strong>{{ form.pdf.name }}</strong>
-                        <span>{{ size(form.pdf.size) }}</span>
+                        <strong>{{ file.name }}</strong>
+                        <span>{{ size(file.size) }}</span>
                     </template>
                 </label>
-                <p v-if="form.errors.pdf" class="sp-error">{{ form.errors.pdf }}</p>
+                <p v-if="error" class="sp-error" role="alert">{{ error }}</p>
 
                 <div v-if="localUrl" class="sp-local">
                     <span class="sp-local-label"><PhEye weight="duotone" /> Your file (before signing)</span>
                     <iframe class="sp-frame small" :src="`${localUrl}#view=FitH&toolbar=0`" title="Your PDF"></iframe>
                 </div>
 
-                <div v-if="form.processing" class="sp-progress">
-                    <div class="sp-progress-top">
-                        <span>{{
-                            form.progress && form.progress.percentage < 100
-                                ? 'Uploading…'
-                                : 'Adding your signature…'
-                        }}</span>
-                        <span v-if="form.progress">{{ form.progress.percentage }}%</span>
-                    </div>
-                    <div class="sp-bar">
-                        <span :style="{ width: `${form.progress?.percentage ?? 100}%` }"></span>
-                    </div>
+                <div v-if="working" class="sp-progress">
+                    <div class="sp-progress-top"><span>Adding your signature…</span></div>
+                    <div class="sp-bar"><span style="width: 100%"></span></div>
                 </div>
 
                 <div class="sp-actions">
                     <button
                         type="submit"
                         class="a-btn primary"
-                        :disabled="!form.pdf || form.processing"
+                        :disabled="!file || working"
                     >
-                        <PhSignature /> {{ form.processing ? 'Working…' : 'Sign This PDF' }}
+                        <PhSignature /> {{ working ? 'Working…' : 'Sign This PDF' }}
                     </button>
-                    <button v-if="form.pdf && !form.processing" type="button" class="a-btn ghost" @click="clear">
+                    <button v-if="file && !working" type="button" class="a-btn ghost" @click="clear">
                         <PhX /> Remove File
                     </button>
                 </div>
@@ -492,9 +538,8 @@ const summary = computed(() => {
     align-items: center;
     gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
     padding: 18px 20px;
-    border-color: var(--a-good);
+    border-bottom: 1px solid var(--a-line);
     background: var(--a-good-soft);
 }
 .sp-done-icon svg {

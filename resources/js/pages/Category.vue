@@ -6,7 +6,7 @@ import {
     onBeforeUnmount,
     defineAsyncComponent,
 } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     PhPlay,
     PhClock,
@@ -58,84 +58,21 @@ const { locale } = useTranslations();
 const L = (en, pl) => (locale.value === 'pl' ? pl : en);
 const { addToCart } = useCart();
 
-const categoryMeta = {
-    conversational: {
-        title: 'Conversational English',
-        title_pl: 'Swobodne konwersacje',
-        hl: '& real slang',
-        hl_pl: 'i brytyjski slang',
-        desc: 'Break the silence and stop feeling intimidated. Practical dialogues, natural rhythm and no grammar policing.',
-        desc_pl:
-            'Przełam strach przed mówieniem. Praktyczne rozmowy, płynność i zero stresu przed ocenianiem.',
-    },
-    business: {
-        title: 'Business &',
-        title_pl: 'Angielski w biznesie',
-        hl: 'career English',
-        hl_pl: 'i karierze',
-        desc: 'Lead meetings, prepare for job interviews and write flawless diplomatic emails in English.',
-        desc_pl:
-            'Prowadź spotkania, przygotuj się do rozmów rekrutacyjnych i pisz profesjonalne e-maile.',
-    },
-    grammar: {
-        title: 'Grammar &',
-        title_pl: 'Gramatyka',
-        hl: 'Polish false friends',
-        hl_pl: 'i fałszywi przyjaciele',
-        desc: 'Clear, logical explanations of tenses and confusing traps designed specifically for Polish speakers.',
-        desc_pl:
-            'Logiczne wyjaśnienia czasów i pułapek językowych stworzone pod polskie nawyki.',
-    },
-    listening: {
-        title: 'British accent &',
-        title_pl: 'Akcent brytyjski',
-        hl: 'listening',
-        hl_pl: 'i słuchanie',
-        desc: 'Train your ears to understand fast native speakers at the station, in the pub or at the office.',
-        desc_pl:
-            'Trenuj ucho, aby rozumieć szybki język Brytyjczyków w pracy, na ulicy i w pubie.',
-    },
-    roleplays: {
-        title: 'Travel &',
-        title_pl: 'Podróże',
-        hl: 'real-life role-plays',
-        hl_pl: 'i scenki z życia',
-        desc: 'Order food, ask for directions, handle emergencies and feel like a London local.',
-        desc_pl:
-            'Zamawiaj jedzenie, pytaj o drogę i radź sobie w każdej sytuacji w podróży.',
-    },
-};
-
-const cat = computed(() => {
-    if (props.category) {
-        return {
-            title: props.category.name,
-            title_pl: props.category.name_pl || props.category.name,
-            hl: '',
-            hl_pl: '',
-            desc:
-                props.category.description ||
-                'Focused learning materials and live lessons with English Mama.',
-            desc_pl:
-                props.category.description_pl ||
-                props.category.description ||
-                'Dedykowane materiały i lekcje na żywo z English Mama.',
-        };
-    }
-
-    return (
-        categoryMeta[props.categorySlug] || {
-            title: props.categorySlug
-                ? `${props.categorySlug.charAt(0).toUpperCase()}${props.categorySlug.slice(1)}`
-                : 'English',
-            title_pl: props.categorySlug || 'Angielski',
-            hl: 'English',
-            hl_pl: '',
-            desc: 'Focused learning materials and live lessons with English Mama.',
-            desc_pl: 'Dedykowane materiały i lekcje na żywo z English Mama.',
-        }
-    );
-});
+/* Everything on this page comes from the category the coach created
+   (Coach > Categories): its name, description and icon. */
+const cat = computed(() => ({
+    title: props.category.name,
+    title_pl: props.category.name_pl || props.category.name,
+    hl: '',
+    hl_pl: '',
+    desc:
+        props.category.description ||
+        'Focused learning materials and live lessons with English Mama.',
+    desc_pl:
+        props.category.description_pl ||
+        props.category.description ||
+        'Dedykowane materiały i lekcje na żywo z English Mama.',
+}));
 
 // Video lessons: 4 at first, "View more lessons" loads the next 4 from the server
 const videoList = ref([...props.videos]);
@@ -171,43 +108,20 @@ const loadMoreVideos = async () => {
         loadingVideos.value = false;
     }
 };
+const page = usePage();
 const categoryLabel = (slug) => {
-    const m = categoryMeta[slug];
-    return m
-        ? L(`${m.title} ${m.hl}`, `${m.title_pl} ${m.hl_pl}`).replace(
-              /\s*&\s*$/,
-              '',
-          )
-        : slug;
+    const c = (page.props.navCategories || []).find((x) => x.slug === slug);
+    if (!c) return slug;
+    return L(c.name, c.name_pl || c.name);
 };
 
-// Hero art: a coach cutout in a liquid blob, with a category-specific speech bubble
-const heroArt = {
-    conversational: {
-        img: 'asia',
-        en: 'Let’s just chat!',
-        pl: 'Po prostu pogadajmy!',
-    },
-    business: {
-        img: 'co',
-        en: 'Ready for the meeting?',
-        pl: 'Gotowy na spotkanie?',
-    },
-    grammar: { img: 'asia', en: 'Tenses? Easy!', pl: 'Czasy? Łatwizna!' },
-    listening: {
-        img: 'co',
-        en: 'Pardon? Not any more!',
-        pl: 'Pardon? Już nie!',
-    },
-    roleplays: {
-        img: 'asia',
-        en: 'One cuppa, please!',
-        pl: 'Jedną herbatkę, proszę!',
-    },
-};
-const art = computed(
-    () => heroArt[props.categorySlug] || heroArt.conversational,
-);
+// Hero art: a coach cutout in a liquid blob with a friendly speech bubble.
+// Alternates between the two coaches so each category looks a little different.
+const ART = [
+    { img: 'asia', en: 'Let’s learn together!', pl: 'Uczmy się razem!' },
+    { img: 'co', en: 'Ready to start?', pl: 'Gotowy na start?' },
+];
+const art = computed(() => ART[(props.category?.id ?? 0) % ART.length]);
 const coachImg = computed(() =>
     art.value.img === 'co'
         ? { src: '/images/coaches/co-coach-cutout.webp', w: 493, h: 720 }
@@ -282,7 +196,7 @@ const downloadOrBuy = (mat) => {
 <template>
     <SeoHead
         :seo="seo"
-        :default-title="`${cat.title} ${cat.hl} | English Mama`"
+        :default-title="`${cat.title} | English Mama`"
     />
 
     <div class="english-coach-page">
@@ -313,7 +227,7 @@ const downloadOrBuy = (mat) => {
                         }}</span>
                         <h1>
                             {{ L(cat.title, cat.title_pl) }}
-                            <span class="cat-hl">{{
+                            <span v-if="L(cat.hl, cat.hl_pl)" class="cat-hl">{{
                                 L(cat.hl, cat.hl_pl)
                             }}</span>
                         </h1>

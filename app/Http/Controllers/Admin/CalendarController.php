@@ -76,6 +76,10 @@ class CalendarController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
+        if ($problem = $this->slotProblem($validated['booking_date'], $validated['time_slot'], $isGroup)) {
+            return back()->withErrors(['time_slot' => $problem])->withInput();
+        }
+
         if ($isGroup && blank($validated['student_name'] ?? null)) {
             $validated['student_name'] = 'Group class';
         }
@@ -93,6 +97,25 @@ class CalendarController extends Controller
         }
 
         return back()->with('success', 'Lesson added to the calendar.');
+    }
+
+    /** Why a lesson can't go in this slot (already taken, or marked as time off), or null if it is free. */
+    private function slotProblem(string $date, string $slot, bool $isGroup, ?int $ignoreId = null): ?string
+    {
+        $blocked = BlockedSlot::whereDate('date', $date)
+            ->where(fn ($q) => $q->whereNull('time_slot')->orWhere('time_slot', $slot))
+            ->exists();
+        if ($blocked) {
+            return 'This time is marked as time off. Remove the time off first, or pick another time.';
+        }
+
+        $taken = Booking::when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->whereDate('booking_date', $date)
+            ->where('time_slot', $slot)
+            ->where('status', '!=', 'cancelled')
+            ->exists();
+
+        return $taken && ! $isGroup ? 'Another lesson is already booked at that time. Pick a different time.' : null;
     }
 
     /** Coach edits every detail of an existing lesson. */
@@ -114,13 +137,8 @@ class CalendarController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        $taken = Booking::where('id', '!=', $booking->id)
-            ->whereDate('booking_date', $validated['booking_date'])
-            ->where('time_slot', $validated['time_slot'])
-            ->where('status', '!=', 'cancelled')
-            ->exists();
-        if ($taken && ! $isGroup) {
-            return back()->withErrors(['time_slot' => 'Another lesson is already booked at that time.']);
+        if ($problem = $this->slotProblem($validated['booking_date'], $validated['time_slot'], $isGroup, $booking->id)) {
+            return back()->withErrors(['time_slot' => $problem]);
         }
 
         if ($isGroup) {

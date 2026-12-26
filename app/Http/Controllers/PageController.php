@@ -70,6 +70,9 @@ class PageController extends Controller
 
     public function category(string $slug): Response
     {
+        // Category pages come only from Coach > Categories. No such category, no page.
+        $category = Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
+
         $seoKey = 'category-'.$slug;
         $seo = SeoMeta::where('page_key', $seoKey)->first() ?? SeoMeta::where('page_key', 'services')->first();
 
@@ -94,7 +97,6 @@ class PageController extends Controller
             ->get();
 
         $settings = SiteSetting::pluck('value', 'key');
-        $category = Category::where('slug', $slug)->first();
 
         return Inertia::render('Category', [
             'categorySlug' => $slug,
@@ -141,6 +143,7 @@ private function categoryVideos(string $slug, int $offset): array
     /** JSON endpoint behind the "View more lessons" button. */
     public function categoryVideosMore(Request $request, string $slug): JsonResponse
     {
+        Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $offset = max(0, (int) $request->query('offset', 0));
 
         return response()->json($this->categoryVideos($slug, $offset));

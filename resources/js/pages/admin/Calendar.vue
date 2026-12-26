@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import {
     PhEnvelopeSimple,
     PhCaretLeft,
@@ -175,10 +175,6 @@ const viewId = ref<number | null>(null);
 const viewing = computed(
     () => props.bookings.find((b) => b.id === viewId.value) ?? null,
 );
-
-onMounted(() => {
-    if (new URLSearchParams(window.location.search).get('new')) openNew();
-});
 
 /* ---------- Weekly availability ---------- */
 const weeklyOpen = ref(false);
@@ -579,21 +575,23 @@ const blockHere = (date: string, slot: string | null) => {
                         {{ b.time_slot.split(' ')[0] }}
                         {{ b.lesson_type === 'group' ? b.student_name : b.student_name.split(' ')[0] }}
                     </button>
-                    <span
+                    <button
+                        type="button"
+                        class="cal-more"
+                        @click="go({ view: 'week', date: d.key })"
                         v-if="
                             (byDay[d.key] || []).filter(
                                 (x) => x.status !== 'cancelled',
                             ).length > 3
                         "
-                        class="a-dim"
-                    >
+                                            >
                         +{{
                             (byDay[d.key] || []).filter(
                                 (x) => x.status !== 'cancelled',
                             ).length - 3
                         }}
                         more
-                    </span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1143,6 +1141,20 @@ const blockHere = (date: string, slot: string | null) => {
 }
 .cal-mday.out:hover {
     background: var(--a-surface-2);
+}
+.cal-more {
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    text-align: left;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--a-pink-ink);
+    cursor: pointer;
+}
+.cal-more:hover {
+    text-decoration: underline;
 }
 .cal-madd {
     margin-left: auto;

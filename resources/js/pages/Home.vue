@@ -6,7 +6,10 @@ import {
     onBeforeUnmount,
     defineAsyncComponent,
 } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+
+const hasCategoryPage = (slug) =>
+    (usePage().props.navCategories || []).some((c) => c.slug === slug);
 import { PhPlay as Play, PhX as X } from '@phosphor-icons/vue';
 import SiteHeader from '../components/SiteHeader.vue';
 import HeroSunflower from '../components/heroes/HeroSunflower.vue';
@@ -361,6 +364,7 @@ onBeforeUnmount(() => {
                                         {{ L('Watch trial', 'Oglądaj') }}
                                     </button>
                                     <Link
+                                        v-if="hasCategoryPage(video.category)"
                                         :href="`/category/${video.category}`"
                                         class="button button-outline button-tiny"
                                     >
