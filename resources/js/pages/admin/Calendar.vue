@@ -42,6 +42,12 @@ const props = defineProps<{
     blocked: Blocked[];
     notes: Array<{ id: number; date: string; time_slot: string | null; body: string }>;
     upcomingTimeOff: Blocked[];
+    attention: {
+        waiting: Array<{ id: number; student_name: string; booking_date: string; time_slot: string; lesson_type: string }>;
+        waitingTotal: number;
+        enquiries: number;
+        bankInvoices: number;
+    };
     slots: string[];
     weekly: Record<string, string[]>;
     fromEnquiry?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;
@@ -53,6 +59,17 @@ const clearEnquiry = () => {
     enquiryPerson.value = null;
     router.get('/coach/calendar', { view: props.view, date: props.anchor }, { replace: true, preserveState: true, preserveScroll: true });
 };
+
+/* ---------- Needs attention + cancelled lessons ---------- */
+const showWaiting = ref(false);
+const confirmLesson = (id: number) =>
+    router.put(`/admin/bookings/${id}`, { status: 'confirmed' }, { preserveScroll: true });
+const restoreLesson = (id: number) =>
+    router.post(`/coach/calendar/lessons/${id}/restore`, {}, { preserveScroll: true });
+const cancelled = computed(() => props.bookings.filter((b) => b.status === 'cancelled'));
+const needsAttention = computed(
+    () => props.attention.waitingTotal + props.attention.enquiries + props.attention.bankInvoices,
+);
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const todayKey = ymd(new Date());
@@ -341,8 +358,7 @@ const openCell = (e: Event, dayKey: string, iso: number, slot: string) => {
         slot,
         kind: c.kind,
         note: noteFor(dayKey, slot),
-        booking: c.kind === 'booking' ? c.booking : undefined,
-        block: c.kind === 'blocked' ? c.block : undefined,
+        block: c.block,
     };
 };
 const openDay = (e: Event, dayKey: string) => {
@@ -403,6 +419,28 @@ const blockHere = (date: string, slot: string | null) => {
             </button>
         </div>
     </div>
+
+    <section v-if="needsAttention" class="cal-attn" aria-label="Needs your attention">
+        <div class="cal-attn-top">
+            <strong>Needs Your Attention</strong>
+            <button v-if="attention.waitingTotal" type="button" class="cal-attn-chip warn" :aria-expanded="showWaiting" @click="showWaiting = !showWaiting">
+                {{ attention.waitingTotal }} lesson{{ attention.waitingTotal === 1 ? '' : 's' }} waiting to be confirmed
+                <span aria-hidden="true">{{ showWaiting ? '▲' : '▼' }}</span>
+            </button>
+            <a v-if="attention.enquiries" href="/coach/enquiries" class="cal-attn-chip">{{ attention.enquiries }} new enquir{{ attention.enquiries === 1 ? 'y' : 'ies' }} →</a>
+            <a v-if="attention.bankInvoices" href="/coach/payments" class="cal-attn-chip">{{ attention.bankInvoices }} bank invoice{{ attention.bankInvoices === 1 ? '' : 's' }} to confirm →</a>
+        </div>
+        <ul v-if="showWaiting && attention.waiting.length" class="cal-attn-list">
+            <li v-for="w in attention.waiting" :key="w.id">
+                <button type="button" class="cal-attn-who" @click="go({ view: 'week', date: String(w.booking_date).slice(0, 10) })">
+                    <strong>{{ w.student_name }}</strong>
+                    <span>{{ fmtDate(w.booking_date, { weekday: 'short', day: 'numeric', month: 'short' }) }} · {{ w.time_slot }} · {{ lessonLabel(w.lesson_type) }}</span>
+                </button>
+                <button type="button" class="a-btn primary sm" @click="confirmLesson(w.id)">Confirm</button>
+                <button type="button" class="a-btn sm" @click="go({ view: 'week', date: String(w.booking_date).slice(0, 10) })">Show in Calendar</button>
+            </li>
+        </ul>
+    </section>
 
     <div v-if="enquiryPerson" class="cal-enq" role="status">
         <PhEnvelopeSimple weight="duotone" />
@@ -698,6 +736,28 @@ const blockHere = (date: string, slot: string | null) => {
                         more
                     </button>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cancelled lessons in this period -->
+    <section v-if="cancelled.length" class="a-card" style="margin-top: 16px">
+        <div class="a-card-head">
+            <div>
+                <h2 class="a-card-title">Cancelled Lessons</h2>
+                <p class="a-card-sub">Cancelled lessons in this {{ view }}. Restore one to put it back on the calendar.</p>
+            </div>
+        </div>
+        <div class="a-list">
+            <div v-for="b in cancelled" :key="b.id" class="a-list-row">
+                <div class="a-date-chip">
+                    <b>{{ toDate(b.booking_date)?.getDate() }}</b><span>{{ fmtDate(b.booking_date, { month: 'short' }) }}</span>
+                </div>
+                <div class="grow">
+                    <span class="a-strong">{{ b.student_name }}</span>
+                    <div class="a-dim">{{ b.time_slot }} · {{ lessonLabel(b.lesson_type) }}</div>
+                </div>
+                <button type="button" class="a-btn sm" @click="restoreLesson(b.id)">Restore Lesson</button>
             </div>
         </div>
     </section>
@@ -1485,5 +1545,74 @@ const blockHere = (date: string, slot: string | null) => {
     .cal-agenda {
         display: block;
     }
+}
+
+.cal-attn {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--a-yellow);
+    border-radius: 16px;
+    background: var(--a-yellow-soft);
+}
+.cal-attn-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+}
+.cal-attn-top > strong {
+    margin-right: 4px;
+    font-size: 14px;
+    color: var(--a-yellow-ink);
+}
+.cal-attn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--a-line-strong);
+    border-radius: 999px;
+    background: var(--a-surface);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--a-ink);
+    text-decoration: none;
+    cursor: pointer;
+}
+.cal-attn-chip.warn {
+    border-color: var(--a-yellow);
+}
+.cal-attn-list {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.cal-attn-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--a-surface);
+}
+.cal-attn-who {
+    flex: 1;
+    display: grid;
+    min-width: 200px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: var(--a-ink);
+}
+.cal-attn-who span {
+    font-size: 12.5px;
+    color: var(--a-muted);
 }
 </style>

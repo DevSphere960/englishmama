@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\LearningMaterial;
 use App\Models\Package;
 use App\Models\Story;
@@ -9,6 +10,22 @@ use Database\Seeders\EnglishMamaSeeder;
 beforeEach(function () {
     $this->seed(EnglishMamaSeeder::class);
 });
+
+/** Category pages only exist for categories the coach created, so tests create their own. */
+function makeCategory(string $slug = 'conversational', int $videos = 0): Category
+{
+    $category = Category::create(['slug' => $slug, 'name' => ucfirst($slug), 'is_active' => true]);
+    foreach (range(1, $videos) as $i) {
+        Story::create(['title' => "Lesson {$i}", 'category' => $slug, 'type' => 'video', 'media_url' => '/videos/demo-story.mp4', 'is_active' => true]);
+    }
+
+    return $category;
+}
+
+function makePackage(): Package
+{
+    return Package::create(['slug' => 'starter-pack', 'name' => 'Starter Pack', 'category' => 'conversational', 'level' => 'B1-B2', 'price' => 45, 'description' => 'Ten lessons', 'features' => ['Ten lessons'], 'is_active' => true]);
+}
 
 test('home page renders successfully with stories and packages', function () {
     $response = $this->get('/');
@@ -65,7 +82,13 @@ test('contact page renders successfully', function () {
     );
 });
 
+test('a category that does not exist is a 404, never a built-in page', function () {
+    $this->get('/category/conversational')->assertNotFound();
+    $this->getJson('/category/conversational/videos')->assertNotFound();
+});
+
 test('category page renders with round instagram stories for that category', function () {
+    makeCategory('conversational', 2);
     $response = $this->get('/category/conversational');
 
     $response->assertStatus(200);
@@ -77,7 +100,7 @@ test('category page renders with round instagram stories for that category', fun
 });
 
 test('package detail page renders with media, stories, and comments', function () {
-    $pkg = Package::first();
+    $pkg = makePackage();
 
     $response = $this->get('/package/'.$pkg->slug);
 
@@ -177,16 +200,23 @@ test('dashboard is accessible by authenticated users with management data', func
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page
         ->component('admin/Overview')
-        ->has('kpis')
-        ->has('trend', 30)
+        ->has('earnings', fn ($e) => $e->hasAll(['month', 'prev', 'payments', 'bySource', 'others']))
+        ->has('earningsDaily', now()->day)
+        ->has('earningsMonthly', 6)
+        ->has('students')
+        ->has('studentsMonthly', 6)
+        ->has('lessons')
+        ->has('enquiries')
+        ->has('attention')
         ->has('today')
         ->has('upcoming')
-        ->has('recentOrders')
+        ->has('recentEnquiries')
+        ->has('recentPayments')
     );
 });
 
 test('material detail page renders with freemium preview, stories, and comments', function () {
-    $mat = LearningMaterial::first();
+    $mat = LearningMaterial::create(['slug' => 'interview-phrases', 'title' => 'Interview Phrases', 'category' => 'conversational', 'level' => 'B1-B2', 'type' => 'PDF', 'price' => 4.99, 'description' => 'Fifty phrases', 'is_active' => true]);
 
     $response = $this->get('/material/'.$mat->slug);
 
@@ -226,6 +256,7 @@ test('demo stories no longer point at the blocked w3schools video', function () 
 });
 
 test('category page shows 4 video lessons and "View more lessons" loads the next 4', function () {
+    makeCategory('conversational', 10);
     $this->get('/category/conversational')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
@@ -237,7 +268,9 @@ test('category page shows 4 video lessons and "View more lessons" loads the next
 
     $more = $this->getJson('/category/conversational/videos?offset=4')->assertOk();
     expect($more->json('videos'))->toHaveCount(4)
-        ->and(collect($more->json('videos'))->pluck('category'))->not->toContain('conversational');
+        ->and($more->json('hasMore'))->toBeTrue();
+
+    $this->getJson('/category/conversational/videos?offset=8')->assertOk()->assertJson(['hasMore' => false]);
 
     $this->getJson('/category/conversational/videos?offset=999')
         ->assertOk()

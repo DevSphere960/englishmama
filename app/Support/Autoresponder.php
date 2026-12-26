@@ -2,7 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\BankPayment;
+use App\Models\Booking;
+use App\Models\Order;
 use App\Models\SiteSetting;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -36,6 +40,20 @@ class Autoresponder
                 'button' => ['Open My Dashboard', '/student'],
                 'subject' => 'Your lesson is confirmed: {date} at {time}',
                 'body' => "Hi {first_name},\n\nYour lesson is confirmed.\n\nDate: {date}\nTime: {time}\nLesson: {lesson_type}\nWhere: {platform}\n{meeting_link}\n\nIf you need to change the time, just reply to this email.\n\nSee you soon,\n{site_name}",
+            ],
+            'booking_changed' => [
+                'to' => 'student', 'label' => 'Lesson Time Changed', 'when' => 'Sent to a student when you move their lesson to another day or time.',
+                'vars' => [['old_when', 'The old date and time'], ['date', 'New date'], ['time', 'New time'], ['lesson_type', 'Kind of lesson'], ['platform', 'Zoom, Google Meet or WhatsApp'], ['meeting_link', 'Meeting link']],
+                'button' => ['Open My Dashboard', '/student'],
+                'subject' => 'Your lesson has moved to {date} at {time}',
+                'body' => "Hi {first_name},\n\nYour lesson has been moved.\n\nWas: {old_when}\nNow: {date} at {time}\nWhere: {platform}\n{meeting_link}\n\nIf this time does not work for you, just reply to this email and we will find another.\n\n{site_name}",
+            ],
+            'booking_cancelled' => [
+                'to' => 'student', 'label' => 'Lesson Cancelled', 'when' => 'Sent to a student when you cancel their lesson.',
+                'vars' => [['date', 'Lesson date'], ['time', 'Lesson time'], ['lesson_type', 'Kind of lesson']],
+                'button' => ['Book Another Lesson', '/booking'],
+                'subject' => 'Your lesson on {date} was cancelled',
+                'body' => "Hi {first_name},\n\nI am sorry, but your lesson on {date} at {time} has been cancelled.\n\nYou can pick a new time whenever it suits you, or reply to this email and we will arrange it together.\n\n{site_name}",
             ],
             'order_paid' => [
                 'to' => 'student', 'label' => 'Payment Receipt', 'when' => 'Sent after a student pays by PayPal or card.',
@@ -216,9 +234,10 @@ class Autoresponder
     }
 
     /** Placeholder values for a lesson. */
-    public static function bookingVars(\App\Models\Booking $b): array
+    public static function bookingVars(Booking $b, ?string $oldWhen = null): array
     {
         return [
+            'old_when' => $oldWhen ?? '',
             'name' => $b->student_name, 'email' => (string) $b->student_email,
             'date' => $b->booking_date->format('l, j F Y'), 'time' => $b->time_slot,
             'lesson_type' => self::LESSONS[$b->lesson_type] ?? ucfirst((string) $b->lesson_type),
@@ -229,7 +248,7 @@ class Autoresponder
     }
 
     /** Placeholder values for an order. */
-    public static function orderVars(\App\Models\Order $o): array
+    public static function orderVars(Order $o): array
     {
         return [
             'name' => $o->customer_name, 'email' => $o->customer_email, 'order_number' => $o->order_number,
@@ -239,12 +258,12 @@ class Autoresponder
     }
 
     /** Placeholder values for a bank transfer invoice. */
-    public static function bankVars(\App\Models\BankPayment $p): array
+    public static function bankVars(BankPayment $p): array
     {
         return [
             'name' => $p->student_name, 'email' => $p->student_email,
             'amount' => self::money($p->amount, $p->currency), 'reference' => $p->reference ?: '-',
-            'paid_on' => \Illuminate\Support\Carbon::parse($p->paid_on)->format('j F Y'),
+            'paid_on' => Carbon::parse($p->paid_on)->format('j F Y'),
         ];
     }
 
@@ -256,6 +275,7 @@ class Autoresponder
             'topic' => 'Business English', 'message' => 'Hi! I would like to improve my speaking before a job interview.',
             'date' => now()->addDays(3)->format('l, j F Y'), 'time' => '15:00 - 16:00', 'lesson_type' => '1-to-1 coaching',
             'platform' => 'Zoom', 'meeting_link' => 'https://zoom.us/j/123456789', 'notes' => 'First lesson',
+            'old_when' => 'Monday, 4 January 2027, 14:00 - 15:00',
             'order_number' => 'EM-AB12CD34', 'items' => 'Business English Starter Pack', 'total' => '£45.00', 'method' => 'PayPal',
             'amount' => '£120.00', 'reference' => 'ANNA-DEC', 'paid_on' => now()->format('j F Y'),
         ];

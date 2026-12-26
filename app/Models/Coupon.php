@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class Coupon extends Model
 {
@@ -64,7 +65,7 @@ class Coupon extends Model
     }
 
     /** Offers a student can see on their dashboard: switched on, in date, not used up, not already used by them. */
-    public static function offersFor(?string $email): \Illuminate\Support\Collection
+    public static function offersFor(?string $email): Collection
     {
         return static::where('is_public', true)->where('is_active', true)->latest()->get()
             ->filter(fn (self $c) => $c->problemFor(PHP_FLOAT_MAX, $email) === null)

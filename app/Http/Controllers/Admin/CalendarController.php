@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BankPayment;
 use App\Models\BlockedSlot;
 use App\Models\Booking;
 use App\Models\CalendarNote;
@@ -52,6 +53,14 @@ class CalendarController extends Controller
             'notes' => CalendarNote::whereDate('date', '>=', $from->toDateString())
                 ->whereDate('date', '<=', $to->toDateString())->get(),
             'upcomingTimeOff' => BlockedSlot::whereDate('date', '>=', now()->toDateString())->orderBy('date')->take(20)->get(),
+            'attention' => [
+                'waiting' => Booking::where('status', 'pending')->whereDate('booking_date', '>=', now()->toDateString())
+                    ->orderBy('booking_date')->orderBy('time_slot')->take(12)
+                    ->get(['id', 'student_name', 'student_email', 'booking_date', 'time_slot', 'lesson_type']),
+                'waitingTotal' => Booking::where('status', 'pending')->whereDate('booking_date', '>=', now()->toDateString())->count(),
+                'enquiries' => Enquiry::where('status', 'new')->count(),
+                'bankInvoices' => BankPayment::where('status', 'pending')->count(),
+            ],
             'slots' => Availability::grid(),
             'weekly' => Availability::weekly(),
         ]);
@@ -75,7 +84,10 @@ class CalendarController extends Controller
             'english_level' => 'nullable|string|max:50',
             'meeting_link' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:1000',
+            'repeat_weeks' => 'nullable|integer|min:0|max:26', // extra weekly copies of this lesson
         ]);
+        $repeat = (int) ($validated['repeat_weeks'] ?? 0);
+        unset($validated['repeat_weeks']);
 
         if ($problem = $this->slotProblem($validated['booking_date'], $validated['time_slot'], $isGroup)) {
             return back()->withErrors(['time_slot' => $problem])->withInput();
@@ -101,7 +113,43 @@ class CalendarController extends Controller
             Enquiry::where('id', $validated['enquiry_id'])->where('status', 'new')->update(['status' => 'replied']);
         }
 
-        return back()->with('success', 'Lesson added to the calendar.');
+        // Every week at the same time: add the copies, skipping any week that is taken or marked as time off
+        $added = 1;
+        $skipped = [];
+        for ($week = 1; $week <= $repeat; $week++) {
+            $date = Carbon::parse($validated['booking_date'])->addWeeks($week)->toDateString();
+            if ($this->slotProblem($date, $validated['time_slot'], $isGroup)) {
+                $skipped[] = Carbon::parse($date)->format('j M');
+
+                continue;
+            }
+            Booking::create([...$validated, 'booking_date' => $date, 'english_level' => $booking->english_level, 'timezone' => 'UK (GMT)', 'status' => 'confirmed']);
+            $added++;
+        }
+
+        if ($repeat === 0) {
+            return back()->with('success', 'Lesson added to the calendar.');
+        }
+
+        return back()->with('success', "{$added} weekly lessons added to the calendar.".($skipped ? ' Skipped (time already taken or off): '.implode(', ', $skipped).'.' : ''));
+    }
+
+    /** Bring a cancelled lesson back, if its time is still free. */
+    public function restore(Booking $booking): RedirectResponse
+    {
+        abort_unless($booking->status === 'cancelled', 404);
+
+        $problem = $this->slotProblem($booking->booking_date->toDateString(), $booking->time_slot, $booking->lesson_type === 'group', $booking->id);
+        if ($problem) {
+            return back()->withErrors(['restore' => 'This lesson could not be restored. '.$problem]);
+        }
+
+        $booking->update(['status' => 'confirmed']);
+        if ($booking->student_email) {
+            Autoresponder::send('booking_confirmed', $booking->student_email, Autoresponder::bookingVars($booking));
+        }
+
+        return back()->with('success', 'Lesson restored and confirmed.');
     }
 
     /** Why a lesson can't go in this slot (already taken, or marked as time off), or null if it is free. */
@@ -156,9 +204,17 @@ class CalendarController extends Controller
         }
         $validated['english_level'] = $validated['english_level'] ?? $booking->english_level;
 
+        $oldWhen = $booking->booking_date->format('l, j F Y').', '.$booking->time_slot;
+        $moved = $booking->booking_date->toDateString() !== Carbon::parse($validated['booking_date'])->toDateString()
+            || $booking->time_slot !== $validated['time_slot'];
+
         $booking->update($validated);
 
-        return back()->with('success', 'Lesson updated.');
+        if ($moved && $booking->status !== 'cancelled' && $booking->student_email) {
+            Autoresponder::send('booking_changed', $booking->student_email, Autoresponder::bookingVars($booking->fresh(), $oldWhen));
+        }
+
+        return back()->with('success', $moved && $booking->student_email ? 'Lesson updated. The student was told about the new time.' : 'Lesson updated.');
     }
 
     public function updateWeekly(Request $request): RedirectResponse

@@ -11,6 +11,7 @@ use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
 use App\Services\CloudflareR2Service;
+use App\Support\Autoresponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -92,7 +93,7 @@ class AdminDashboardController extends Controller
         return Inertia::render('admin/Stories', [
             'stories' => Story::orderBy('sort_order')->orderByDesc('id')->get(),
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
-            'r2Configured' => (new CloudflareR2Service())->isConfigured(),
+            'r2Configured' => (new CloudflareR2Service)->isConfigured(),
         ]);
     }
 
@@ -101,7 +102,7 @@ class AdminDashboardController extends Controller
         return Inertia::render('admin/Worksheets', [
             'materials' => LearningMaterial::latest()->get(),
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
-            'r2Configured' => (new CloudflareR2Service())->isConfigured(),
+            'r2Configured' => (new CloudflareR2Service)->isConfigured(),
         ]);
     }
 
@@ -222,7 +223,7 @@ class AdminDashboardController extends Controller
     protected function storeUploadedAsset(UploadedFile $file, string $directory, string $provider): string
     {
         if ($provider === 'cloudflare') {
-            return (new CloudflareR2Service())->upload($file, $directory);
+            return (new CloudflareR2Service)->upload($file, $directory);
         }
 
         $path = $file->store($directory, 'public');
@@ -489,9 +490,25 @@ class AdminDashboardController extends Controller
             'notes' => 'sometimes|nullable|string|max:1000',
         ]);
 
+        $before = $booking->status;
         $booking->update($validated);
+        $this->tellStudentAboutStatus($booking, $before);
 
         return redirect()->back()->with('success', 'Booking status updated!');
+    }
+
+    /** Cancelled: say so. Confirmed (or brought back from cancelled): send the lesson details. */
+    private function tellStudentAboutStatus(Booking $booking, string $before): void
+    {
+        if (! $booking->student_email || $booking->status === $before) {
+            return;
+        }
+
+        if ($booking->status === 'cancelled') {
+            Autoresponder::send('booking_cancelled', $booking->student_email, Autoresponder::bookingVars($booking));
+        } elseif ($booking->status === 'confirmed' && in_array($before, ['pending', 'cancelled'], true)) {
+            Autoresponder::send('booking_confirmed', $booking->student_email, Autoresponder::bookingVars($booking));
+        }
     }
 
     /**

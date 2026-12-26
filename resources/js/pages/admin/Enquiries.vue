@@ -11,7 +11,7 @@ import {
     PhTrash,
     PhWhatsappLogo,
 } from '@phosphor-icons/vue';
-import { fmtDateTime, relativeDay } from '@/lib/admin';
+import { fmtDate, fmtDateTime, relativeDay } from '@/lib/admin';
 
 type Enquiry = Record<string, any>;
 
@@ -194,6 +194,7 @@ const markAnsweredIfNew = (e: Enquiry) => {
                         <time>{{ relativeDay(e.created_at) }}</time>
                     </span>
                     <span class="en-item-snippet">{{ snippet(e) }}</span>
+                    <span v-if="e.lesson" class="en-booked"><PhCalendarPlus weight="fill" /> Lesson booked · {{ fmtDate(e.lesson.date, { day: 'numeric', month: 'short' }) }}</span>
                     <span class="a-pill" :class="STATUS[e.status]?.tone">{{
                         STATUS[e.status]?.short || e.status
                     }}</span>
@@ -273,8 +274,11 @@ const markAnsweredIfNew = (e: Enquiry) => {
                     <a v-if="current.phone" :href="`tel:${current.phone}`" class="a-btn"
                         ><PhPhone /> Call</a
                     >
-                    <Link :href="`/coach/calendar?enquiry=${current.id}`" class="a-btn"
+                    <Link v-if="!current.lesson" :href="`/coach/calendar?enquiry=${current.id}`" class="a-btn"
                         ><PhCalendarPlus /> Book a Lesson</Link
+                    >
+                    <Link v-else :href="`/coach/calendar?date=${current.lesson.date}`" class="a-btn en-booked-btn"
+                        ><PhCalendarPlus weight="fill" /> Lesson booked: {{ fmtDate(current.lesson.date, { weekday: 'short', day: 'numeric', month: 'short' }) }}, {{ current.lesson.time_slot.split(' - ')[0] }}<template v-if="current.lesson.count > 1"> (+{{ current.lesson.count - 1 }} more)</template> · Open in Calendar</Link
                     >
                 </div>
                 <p class="en-hint">
@@ -675,5 +679,24 @@ const markAnsweredIfNew = (e: Enquiry) => {
     .en-list {
         max-height: none;
     }
+}
+
+.en-booked {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--a-good);
+}
+.en-booked svg {
+    width: 13px;
+    height: 13px;
+}
+.en-booked-btn {
+    border-color: var(--a-good);
+    background: var(--a-good-soft);
+    color: var(--a-good);
 }
 </style>

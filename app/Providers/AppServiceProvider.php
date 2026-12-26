@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\MailSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Use the mail server saved in Email Settings, the first time the mailer is needed
-        $this->app->resolving('mail.manager', fn () => \App\Support\MailSettings::apply());
+        $this->app->resolving('mail.manager', fn () => MailSettings::apply());
     }
 
     /**

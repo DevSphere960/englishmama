@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BankPayment;
 use App\Models\Order;
+use App\Models\User;
 use App\Support\Autoresponder;
 use App\Support\StudentDirectory;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class PaymentHistoryController extends Controller
 
         $payment = new BankPayment(collect($data)->except('invoice')->all());
         $payment->uploaded_by = 'coach';
-        $payment->user_id = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower($data['student_email'])])->value('id');
+        $payment->user_id = User::whereRaw('LOWER(email) = ?', [strtolower($data['student_email'])])->value('id');
         $payment->confirmed_at = $data['status'] === 'confirmed' ? now() : null;
         self::attachInvoice($payment, $request->file('invoice'));
         $payment->save();

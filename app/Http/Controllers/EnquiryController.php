@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\Enquiry;
 use App\Support\Autoresponder;
 use Illuminate\Http\JsonResponse;
@@ -41,8 +42,19 @@ class EnquiryController extends Controller
     {
         $status = in_array($request->query('status'), ['new', 'replied', 'closed'], true) ? $request->query('status') : null;
 
+        $enquiries = Enquiry::when($status, fn ($q) => $q->where('status', $status))->latest()->limit(300)->get();
+
+        // The lesson (if any) the coach booked from each enquiry, so the inbox can say so
+        $lessons = Booking::whereIn('enquiry_id', $enquiries->pluck('id'))
+            ->where('status', '!=', 'cancelled')->orderBy('booking_date')->get()->groupBy('enquiry_id');
+
         return Inertia::render('admin/Enquiries', [
-            'enquiries' => Enquiry::when($status, fn ($q) => $q->where('status', $status))->latest()->limit(300)->get(),
+            'enquiries' => $enquiries->map(fn ($e) => [
+                ...$e->toArray(),
+                'lesson' => ($l = $lessons->get($e->id)?->first())
+                    ? ['id' => $l->id, 'date' => $l->booking_date->toDateString(), 'time_slot' => $l->time_slot, 'status' => $l->status, 'count' => $lessons->get($e->id)->count()]
+                    : null,
+            ]),
             'counts' => Enquiry::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
             'filters' => ['status' => $status],
         ]);

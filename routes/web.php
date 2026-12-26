@@ -2,17 +2,18 @@
 
 use App\Http\Controllers\Admin\BookingsController;
 use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Controllers\Admin\CouponsController;
+use App\Http\Controllers\Admin\EmailSettingsController;
+use App\Http\Controllers\Admin\MessagesController;
+use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PaymentHistoryController;
 use App\Http\Controllers\Admin\PdfSignatureController;
-use App\Http\Controllers\Admin\CouponsController;
-use App\Http\Controllers\Admin\MessagesController;
-use App\Http\Controllers\Admin\EmailSettingsController;
-use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\RevenueController;
 use App\Http\Controllers\Admin\StudentsController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GoogleAuthController;
@@ -97,6 +98,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/calendar', [CalendarController::class, 'index'])->name('admin.calendar');
     Route::post('/coach/calendar/lessons', [CalendarController::class, 'store'])->name('admin.calendar.store');
     Route::put('/coach/calendar/lessons/{booking}', [CalendarController::class, 'update'])->name('admin.calendar.update');
+    Route::post('/coach/calendar/lessons/{booking}/restore', [CalendarController::class, 'restore'])->name('admin.calendar.restore');
     Route::put('/coach/calendar/availability', [CalendarController::class, 'updateWeekly'])->name('admin.calendar.weekly');
     Route::post('/coach/calendar/time-off', [CalendarController::class, 'block'])->name('admin.calendar.block');
     Route::put('/coach/calendar/notes', [CalendarController::class, 'saveNote'])->name('admin.calendar.notes');
@@ -157,9 +159,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::post('/admin/settings', [AdminDashboardController::class, 'updateSettings'])->name('admin.settings.update');
 
     // Chunked file uploads (FilePond)
-    Route::post('/admin/uploads/chunk', [\App\Http\Controllers\ChunkUploadController::class, 'chunk'])->name('admin.uploads.chunk');
-    Route::post('/admin/uploads/finish', [\App\Http\Controllers\ChunkUploadController::class, 'finish'])->name('admin.uploads.finish');
-    Route::delete('/admin/uploads/{uploadId}', [\App\Http\Controllers\ChunkUploadController::class, 'revert'])->name('admin.uploads.revert');
+    Route::post('/admin/uploads/chunk', [ChunkUploadController::class, 'chunk'])->name('admin.uploads.chunk');
+    Route::post('/admin/uploads/finish', [ChunkUploadController::class, 'finish'])->name('admin.uploads.finish');
+    Route::delete('/admin/uploads/{uploadId}', [ChunkUploadController::class, 'revert'])->name('admin.uploads.revert');
 });
 
 require __DIR__.'/settings.php';

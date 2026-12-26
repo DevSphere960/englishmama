@@ -44,6 +44,7 @@ const form = useForm({
     english_level: LEVELS[1],
     meeting_link: '',
     notes: '',
+    repeat_weeks: 0 as number,
 });
 
 /** The time is a start time plus a length; the server stores it as "16:00 - 17:00". */
@@ -167,6 +168,15 @@ const save = () => {
             <span v-if="form.errors.time_slot || form.errors.booking_date" class="a-error">
                 {{ form.errors.time_slot || form.errors.booking_date }}
             </span>
+
+            <div v-if="!editing" class="lf-repeat">
+                <label for="lf-rep">Repeat</label>
+                <select id="lf-rep" v-model.number="form.repeat_weeks" class="a-input">
+                    <option :value="0">Does not repeat</option>
+                    <option v-for="n in [1, 2, 3, 4, 5, 7, 9, 11, 15, 25]" :key="n" :value="n">Every week, {{ n + 1 }} weeks in total</option>
+                </select>
+                <span v-if="form.repeat_weeks" class="lf-repeat-hint">Weeks that are already taken or marked as time off are skipped.</span>
+            </div>
 
             <p v-if="prefill && !editing" class="lf-from">
                 <PhEnvelopeSimple weight="duotone" />
@@ -594,6 +604,27 @@ const save = () => {
 .lf-len em {
     margin-left: auto;
     font-style: normal;
+    font-size: 12px;
+    color: var(--a-muted);
+}
+
+.lf-repeat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 8px 0 2px;
+}
+.lf-repeat label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--a-ink-2);
+}
+.lf-repeat select {
+    width: auto;
+    min-width: 230px;
+}
+.lf-repeat-hint {
     font-size: 12px;
     color: var(--a-muted);
 }

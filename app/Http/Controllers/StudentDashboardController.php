@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BankPayment;
 use App\Models\Booking;
 use App\Models\Coupon;
 use App\Models\LearningMaterial;
@@ -57,7 +58,7 @@ class StudentDashboardController extends Controller
                 'expires_at' => $c->expires_at?->toDateString(),
                 'once' => $c->once_per_customer,
             ]),
-            'bankPayments' => \App\Models\BankPayment::where(function ($q) use ($user, $email) {
+            'bankPayments' => BankPayment::where(function ($q) use ($user, $email) {
                 $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]);
             })->latest('paid_on')->latest('id')->get(),
             'stats' => [
