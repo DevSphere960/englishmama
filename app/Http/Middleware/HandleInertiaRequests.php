@@ -47,6 +47,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // True while someone is signing up to finish a payment.
+            'checkoutNotice' => str_contains((string) $request->session()->get('url.intended'), 'cart=open'),
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

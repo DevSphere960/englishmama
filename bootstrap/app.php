@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Anyone not signed in who opens a coach page lands on the coach door.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('coach', 'coach/*') ? '/coach' : route('login'));
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

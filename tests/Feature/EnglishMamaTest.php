@@ -155,6 +155,7 @@ test('comments api allows posting and liking comments', function () {
 });
 
 test('paypal checkout create and capture apis work', function () {
+    $this->actingAs(User::factory()->create(['role' => 'student']));
     $createResponse = $this->postJson('/api/checkout/paypal/create', [
         'customer_name' => 'Piotr Nowak',
         'customer_email' => 'piotr@example.pl',
@@ -180,6 +181,7 @@ test('paypal checkout create and capture apis work', function () {
 });
 
 test('stripe checkout api creates completed order', function () {
+    $this->actingAs(User::factory()->create(['role' => 'student']));
     $response = $this->postJson('/api/checkout/stripe', [
         'customer_name' => 'Ewa Dąbrowska',
         'customer_email' => 'ewa@example.pl',

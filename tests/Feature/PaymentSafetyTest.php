@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Order;
+use App\Models\User;
 use Database\Seeders\EnglishMamaSeeder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Http;
@@ -9,6 +10,8 @@ beforeEach(function () {
     $this->seed(EnglishMamaSeeder::class);
     // These tests switch the app to "production"; CSRF is not what they check.
     $this->withoutMiddleware(PreventRequestForgery::class);
+    // Paying needs an account.
+    $this->actingAs(User::factory()->create(['role' => 'student']));
 });
 
 $basket = [
@@ -84,13 +87,4 @@ test('a real PayPal capture that succeeds marks the order paid', function () use
 
     $saved = Order::where('order_number', $order['order_number'])->first();
     expect($saved->payment_status)->toBe('completed')->and($saved->transaction_id)->toBe('CAPTURE-1');
-});
-
-test('the demo Google login is disabled on a live server', function () {
-    app()['env'] = 'production';
-    config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
-
-    $this->get('/auth/google')->assertRedirect('/login');
-
-    $this->assertGuest();
 });

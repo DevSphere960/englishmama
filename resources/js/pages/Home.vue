@@ -154,7 +154,6 @@ onBeforeUnmount(() => {
                 <InstagramStoriesBar :stories="stories" />
             </div>
 
-            <AboutStorySection v-reveal />
 
             <YellowCreativeSection :content="settings" />
 
@@ -389,6 +388,8 @@ onBeforeUnmount(() => {
 
             <ServicesPackages :packages="packages" />
 
+            <AboutStorySection />
+
             <BookingBanner :content="settings" />
 
             <LazySection min-height="900px">
@@ -448,7 +449,7 @@ onBeforeUnmount(() => {
                             "
                             autoplay
                             controls
-                            class-name="trial-video-elem"
+                           
                         />
                     </div>
 
@@ -874,12 +875,6 @@ onBeforeUnmount(() => {
 
 .trial-video-player-wrap {
     background: black;
-}
-
-.trial-video-elem {
-    width: 100%;
-    max-height: 440px;
-    display: block;
 }
 
 .trial-modal-footer {

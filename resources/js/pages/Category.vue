@@ -12,7 +12,6 @@ import {
     PhClock,
     PhX,
     PhFilePdf,
-    PhCaretRight,
     PhCheck,
     PhShoppingCartSimple,
     PhArrowRight,
@@ -26,6 +25,7 @@ import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
 import MediaPlayer from '../components/MediaPlayer.vue';
+import SiteBreadcrumb from '../components/SiteBreadcrumb.vue';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
 import {
@@ -212,16 +212,18 @@ const downloadOrBuy = (mat) => {
 
                 <div class="section-wrap cat-hero-grid">
                     <div class="cat-hero-copy">
-                        <nav class="cat-crumbs" aria-label="Breadcrumb">
-                            <Link href="/">{{ L('Home', 'Start') }}</Link>
-                            <PhCaretRight weight="bold" aria-hidden="true" />
-                            <span aria-current="page">{{
-                                L(
-                                    cat.title + ' ' + cat.hl,
-                                    cat.title_pl + ' ' + cat.hl_pl,
-                                )
-                            }}</span>
-                        </nav>
+                        <SiteBreadcrumb
+                            class="cat-crumbs"
+                            tone="dark"
+                            :items="[
+                                {
+                                    label: L(
+                                        cat.title + ' ' + cat.hl,
+                                        cat.title_pl + ' ' + cat.hl_pl,
+                                    ),
+                                },
+                            ]"
+                        />
                         <span class="cat-eyebrow">{{
                             L('Lesson category', 'Kategoria lekcji')
                         }}</span>
@@ -869,22 +871,7 @@ const downloadOrBuy = (mat) => {
 }
 
 .cat-crumbs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 18px;
-    font-size: 13px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.cat-crumbs a {
-    color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-.cat-crumbs svg {
-    font-size: 11px;
+    margin-bottom: 20px;
 }
 
 .cat-eyebrow {

@@ -20,13 +20,14 @@ const currentLocale = ref<Locale>(getInitialLocale());
 const dictionary: Record<string, Record<Locale, string>> = {
     // Navigation
     'nav.home': { en: 'Home', pl: 'Start' },
-    'nav.about': { en: 'About Me', pl: 'O Mnie' },
+    'nav.about': { en: 'About Us', pl: 'O Nas' },
     'nav.services': { en: 'Packages & Shop', pl: 'Pakiety & Sklep' },
     'nav.booking': { en: 'Free Trial', pl: 'Darmowa Lekcja' },
     'nav.contact': { en: 'Contact', pl: 'Kontakt' },
     'nav.stories': { en: 'Instagram Stories', pl: 'Relacje Instagram' },
-    'nav.login': { en: 'Student Login', pl: 'Logowanie Ucznia' },
-    'nav.dashboard': { en: 'Dashboard', pl: 'Panel Zarządzania' },
+    'nav.login': { en: 'Log In', pl: 'Zaloguj Się' },
+    'nav.enroll': { en: 'Enroll Now', pl: 'Zapisz Się' },
+    'nav.dashboard': { en: 'My Dashboard', pl: 'Mój Panel' },
     'nav.book_now': { en: 'Book a Lesson', pl: 'Zarezerwuj Lekcję' },
 
     // Hero Section

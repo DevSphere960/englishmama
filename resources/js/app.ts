@@ -38,6 +38,7 @@ void createInertiaApp({
             'Contact',
             'Category',
             'Detail',
+            'CoachLogin',
         ];
         if (publicPages.includes(name)) {
             return null;

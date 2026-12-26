@@ -67,6 +67,7 @@ test('part of a day off blocks the lesson form and the public page', function ()
 /* ---------- Coupons ---------- */
 
 test('a coupon limited to one use per student refuses a second payment by the same email', function () {
+    $this->actingAs(User::factory()->create(['role' => 'student']));
     Coupon::create(['code' => 'ONCE10', 'type' => 'percent', 'value' => 10, 'once_per_customer' => true, 'is_active' => true]);
     $items = [['name' => 'Pack', 'price' => 60, 'quantity' => 1]];
 
@@ -80,6 +81,7 @@ test('a coupon limited to one use per student refuses a second payment by the sa
 });
 
 test('coupon limits, minimum spend and expiry are enforced', function () {
+    $this->actingAs(User::factory()->create(['role' => 'student']));
     $items = [['name' => 'Pack', 'price' => 60, 'quantity' => 1]];
     Coupon::create(['code' => 'LIMIT1', 'type' => 'fixed', 'value' => 5, 'max_uses' => 1, 'is_active' => true]);
     Coupon::create(['code' => 'BIG', 'type' => 'fixed', 'value' => 5, 'min_total' => 100, 'is_active' => true]);

@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
 import PageHero from '../components/PageHero.vue';
+import { PhTimer, PhHandHeart, PhLightbulb } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import '../../css/english-coach.css';
 
@@ -241,6 +242,50 @@ const resetBooking = () => {
             />
 
             <section class="section-wrap booking-section">
+                <span class="bk-bubble bk1" aria-hidden="true"></span>
+                <span class="bk-bubble bk2" aria-hidden="true"></span>
+
+                <!-- Why book: three quick reasons, shown before the form -->
+                <ul v-if="!bookingConfirmed" class="bk-perks">
+                    <li class="perk perk-pink">
+                        <span class="perk-icon"><PhTimer weight="fill" /></span>
+                        <div>
+                            <strong>{{
+                                L('20 Minutes. Totally Free.', '20 minut. Całkiem za darmo.')
+                            }}</strong>
+                            <small>{{
+                                L('Short, friendly and no strings attached.', 'Krótko, miło i bez zobowiązań.')
+                            }}</small>
+                        </div>
+                    </li>
+                    <li class="perk perk-yellow">
+                        <span class="perk-icon"
+                            ><PhHandHeart weight="fill"
+                        /></span>
+                        <div>
+                            <strong>{{
+                                L('No Card. No Pressure.', 'Bez karty. Bez presji.')
+                            }}</strong>
+                            <small>{{
+                                L('We never ask for payment details.', 'Nie prosimy o dane płatnicze.')
+                            }}</small>
+                        </div>
+                    </li>
+                    <li class="perk perk-dark">
+                        <span class="perk-icon"
+                            ><PhLightbulb weight="fill"
+                        /></span>
+                        <div>
+                            <strong>{{
+                                L('Leave With 3 Tips', 'Wyjdziesz z 3 wskazówkami')
+                            }}</strong>
+                            <small>{{
+                                L('Use them in your very next conversation.', 'Użyjesz ich już w najbliższej rozmowie.')
+                            }}</small>
+                        </div>
+                    </li>
+                </ul>
+
                 <!-- Confirmation -->
                 <transition name="swap" mode="out-in">
                     <div
@@ -699,6 +744,9 @@ const resetBooking = () => {
 
                         <!-- Summary -->
                         <aside v-reveal="120" class="summary">
+                            <span class="free-sticker" aria-hidden="true">{{
+                                L('FREE!', 'GRATIS!')
+                            }}</span>
                             <h3>{{ L('Your session', 'Twoja sesja') }}</h3>
                             <div class="summary-row">
                                 <span>{{ L('Session', 'Sesja') }}</span>
@@ -769,7 +817,141 @@ const resetBooking = () => {
 
 <style scoped>
 .booking-section {
-    padding: 48px 0 96px;
+    position: relative;
+    isolation: isolate;
+    padding: 8px 0 96px;
+}
+
+.bk-bubble {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 30% 26%,
+            rgba(255, 255, 255, 1) 0 7%,
+            rgba(255, 255, 255, 0) 14%
+        ),
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 255, 255, 0) 56%,
+            rgba(255, 160, 210, 0.35) 70%,
+            rgba(255, 220, 90, 0.5) 82%,
+            rgba(255, 255, 255, 0.9) 90%,
+            rgba(255, 255, 255, 0) 93%
+        );
+    animation: bk-float 9s ease-in-out infinite;
+}
+
+.bk1 {
+    width: 220px;
+    height: 220px;
+    left: -90px;
+    top: 260px;
+}
+.bk2 {
+    width: 130px;
+    height: 130px;
+    right: -50px;
+    bottom: 160px;
+    animation-delay: -4s;
+}
+
+@keyframes bk-float {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 6px -18px;
+    }
+}
+
+/* three quick reasons to book */
+.bk-perks {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.perk {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 22px;
+    transition: transform 0.3s var(--ease-spring);
+}
+
+.perk:nth-child(1) {
+    rotate: -1.2deg;
+}
+.perk:nth-child(3) {
+    rotate: 1.2deg;
+}
+
+.perk:hover {
+    transform: translateY(-4px) rotate(0deg);
+}
+
+.perk-icon {
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+}
+
+.perk strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.perk small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    opacity: 0.85;
+}
+
+.perk-pink {
+    background: var(--pink);
+    color: #fff;
+    box-shadow: 0 8px 0 -2px #b80064;
+}
+.perk-pink .perk-icon {
+    background: #fff;
+    color: var(--pink);
+}
+
+.perk-yellow {
+    background: var(--yellow);
+    color: var(--ink);
+    box-shadow: 0 8px 0 -2px #d9a800;
+}
+.perk-yellow .perk-icon {
+    background: var(--ink);
+    color: var(--yellow);
+}
+
+.perk-dark {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 8px 0 -2px #000;
+}
+.perk-dark .perk-icon {
+    background: var(--yellow);
+    color: var(--ink);
 }
 
 .booking-layout {
@@ -830,34 +1012,40 @@ const resetBooking = () => {
 }
 
 .stepper li.current {
-    color: var(--ink);
-    border-color: var(--ink);
-    box-shadow: var(--shadow-sm);
+    color: #fff;
+    background: var(--pink);
+    border-color: var(--pink);
+    box-shadow: 0 6px 0 #b80064;
+    transform: translateY(-2px);
 }
 
 .stepper li.current span {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #fff;
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--ink);
 }
 
 .stepper li.done {
     color: var(--ink);
+    background: var(--yellow-soft, #fff7cc);
+    border-color: var(--yellow);
 }
 
 .stepper li.done span {
-    background: var(--pink);
-    border-color: var(--pink);
-    color: #fff;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--yellow);
 }
 
 /* Panels */
 .panel {
     background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 26px;
-    box-shadow: var(--shadow-xs);
+    border: 2px solid #fbd3e6;
+    border-radius: 26px;
+    padding: 28px;
+    box-shadow:
+        0 24px 40px -30px rgba(224, 6, 122, 0.4),
+        0 6px 0 -1px var(--yellow);
 }
 
 .panel-head {
@@ -944,19 +1132,20 @@ const resetBooking = () => {
 }
 
 .date-chip:hover {
-    border-color: var(--ink);
+    border-color: var(--pink);
     transform: translateY(-2px);
 }
 
 .date-chip.active {
-    background: var(--ink);
-    border-color: var(--ink);
+    background: var(--pink);
+    border-color: var(--pink);
     color: #fff;
-    box-shadow: 0 10px 22px -8px rgba(23, 21, 27, 0.5);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 #b80064;
 }
 
 .date-chip.active small {
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.85);
 }
 
 /* Slots */
@@ -1004,10 +1193,11 @@ const resetBooking = () => {
 }
 
 .slot.active {
-    background: var(--pink);
-    border-color: var(--pink);
-    color: #fff;
-    transform: scale(1.03);
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--yellow);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--yellow);
 }
 
 .no-slots {
@@ -1174,12 +1364,57 @@ const resetBooking = () => {
 .summary {
     position: sticky;
     top: 96px;
-    padding: 24px;
-    border-radius: 22px;
-    background: var(--ink);
+    padding: 26px 24px 24px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #e0067a 0%, #b80064 100%);
     color: #fff;
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+        0 30px 50px -28px rgba(224, 6, 122, 0.7),
+        0 8px 0 -2px var(--yellow);
     overflow: hidden;
+}
+
+.free-sticker {
+    position: absolute;
+    right: 16px;
+    top: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    rotate: 8deg;
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+    animation: bk-wiggle 3.2s ease-in-out infinite;
+}
+
+@keyframes bk-wiggle {
+    0%,
+    100% {
+        rotate: 8deg;
+    }
+    50% {
+        rotate: 2deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bk-bubble,
+    .free-sticker {
+        animation: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .bk-perks {
+        grid-template-columns: 1fr;
+    }
+    .perk:nth-child(1),
+    .perk:nth-child(3) {
+        rotate: 0deg;
+    }
 }
 
 .summary::before {
@@ -1192,7 +1427,7 @@ const resetBooking = () => {
     border-radius: 50%;
     background: radial-gradient(
         circle,
-        rgba(224, 6, 122, 0.5),
+        rgba(255, 210, 31, 0.45),
         transparent 70%
     );
     pointer-events: none;
@@ -1210,12 +1445,12 @@ const resetBooking = () => {
     justify-content: space-between;
     gap: 12px;
     padding: 11px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     font-size: 13px;
 }
 
 .summary-row span {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.78);
 }
 
 .summary-row strong {
@@ -1256,20 +1491,26 @@ const resetBooking = () => {
 
 .summary-points li {
     position: relative;
-    padding-left: 16px;
+    padding-left: 22px;
     font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.78);
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
 }
 
 .summary-points li::before {
-    content: '';
+    content: '✓';
     position: absolute;
     left: 0;
-    top: 7px;
-    width: 6px;
-    height: 6px;
+    top: 0;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    background: var(--pink);
+    display: grid;
+    place-items: center;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 900;
 }
 
 /* Success */

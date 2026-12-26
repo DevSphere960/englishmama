@@ -44,24 +44,7 @@ html.em-site :is(.site-header, .drawer, .drawer-backdrop) {
     --pink-line: #fbd3e6;
 }
 
-/* Inner page hero */
-html.em-site .page-hero {
-    background: linear-gradient(105deg, #ffe3f0 0 50%, #fff3b8 50%);
-    border-bottom: 4px solid;
-    border-image: linear-gradient(90deg, var(--pink) 50%, var(--yellow) 50%) 1;
-}
-
-html.em-site .page-hero .orb-pink {
-    background: rgba(224, 6, 122, 0.35);
-}
-
-html.em-site .page-hero .orb-yellow {
-    background: rgba(255, 210, 31, 0.7);
-}
-
-html.em-site .page-hero p {
-    color: var(--ink-2);
-}
+/* Inner page hero: styled in components/PageHero.vue (bold pink, like category pages) */
 
 /* Marquee */
 html.em-site .marquee {
@@ -415,4 +398,169 @@ html.em-site
 
 html.em-site .site-footer .credit {
     border-left-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Footer on phones: tidy cards instead of one very long list */
+@media (max-width: 640px) {
+    html.em-site .site-footer {
+        padding-top: 44px;
+    }
+
+    html.em-site .site-footer .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 14px;
+        padding-bottom: 28px;
+    }
+
+    /* logo, tagline and social icons, centred */
+    html.em-site .site-footer .footer-brand {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+
+    html.em-site .site-footer .footer-brand .brand {
+        align-items: center;
+    }
+
+    html.em-site .site-footer .footer-brand .brand-main-light {
+        margin-left: 0;
+        font-size: 34px;
+    }
+
+    html.em-site .site-footer .footer-desc {
+        max-width: 300px;
+        margin-inline: auto;
+    }
+
+    html.em-site .site-footer .footer-social-strip {
+        justify-content: center;
+        gap: 10px;
+    }
+
+    html.em-site .site-footer .social-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 50% !important;
+        box-shadow: 0 4px 0 var(--ink);
+    }
+
+    /* contact: one white card, right after the brand */
+    html.em-site .site-footer .footer-contact-col {
+        grid-column: 1 / -1;
+        order: 2;
+        padding: 20px 18px 18px;
+        border-radius: 26px;
+        background: #fff;
+        border: 2px solid var(--ink);
+        box-shadow: 0 7px 0 var(--ink);
+    }
+
+    html.em-site .site-footer .footer-contact-col h3 {
+        margin-bottom: 12px;
+        text-align: center;
+        font-size: 17px;
+    }
+
+    html.em-site .site-footer .footer-contact-list {
+        gap: 10px;
+    }
+
+    html.em-site .site-footer .contact-link {
+        justify-content: center;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: var(--pink-soft);
+        font-size: 14px;
+        font-weight: 800;
+        word-break: break-all;
+    }
+
+    html.em-site .site-footer .whatsapp-pill,
+    html.em-site .site-footer .trial-pill {
+        justify-content: center;
+        width: 100%;
+        padding: 14px 16px !important;
+        border-radius: 999px !important;
+        font-size: 14px;
+        font-weight: 900;
+        text-align: center;
+    }
+
+    html.em-site .site-footer .whatsapp-pill {
+        color: #fff !important;
+        box-shadow: 0 4px 0 #0f7a36;
+    }
+
+    html.em-site .site-footer .trial-pill {
+        box-shadow: 0 4px 0 #b80064;
+    }
+
+    /* Explore + Categories side by side */
+    html.em-site .site-footer .footer-links-col,
+    html.em-site .site-footer .footer-cats-col {
+        order: 3;
+        display: block;
+        min-width: 0;
+    }
+
+    html.em-site .site-footer .footer-col:not(.footer-contact-col) h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    html.em-site .site-footer .footer-col:not(.footer-contact-col) h3::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--pink);
+    }
+
+    html.em-site .site-footer .footer-links-list {
+        gap: 7px;
+    }
+
+    html.em-site .site-footer .footer-link {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.55);
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    /* bottom bar: centred and compact */
+    html.em-site .site-footer .footer-bottom {
+        padding-block: 18px 22px;
+    }
+
+    html.em-site .site-footer .footer-bottom-inner {
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+    }
+
+    html.em-site .site-footer .copyright-text {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    html.em-site .site-footer .footer-bottom-actions {
+        justify-content: center;
+        gap: 10px;
+    }
+
+    html.em-site .site-footer .footer-lang-btn,
+    html.em-site .site-footer .back-top-link {
+        padding: 8px 14px !important;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        text-decoration: none;
+    }
 }

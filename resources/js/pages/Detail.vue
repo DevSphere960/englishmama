@@ -1,5 +1,5 @@
 <script setup>
-import { ref, defineAsyncComponent } from 'vue';
+import { ref, computed, defineAsyncComponent } from 'vue';
 import { PhChatsCircle, PhFilePdf, PhLockSimple } from '@phosphor-icons/vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
@@ -11,6 +11,7 @@ import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
 import TestimonialsComments from '../components/TestimonialsComments.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
+import SiteBreadcrumb from '../components/SiteBreadcrumb.vue';
 import MediaPlayer from '../components/MediaPlayer.vue';
 import { useTranslations } from '../composables/useTranslations';
 import { useCart } from '../composables/useCart';
@@ -36,6 +37,34 @@ const props = defineProps({
 const { t, locale } = useTranslations();
 const { addToCart, openCart } = useCart();
 const addedToCart = ref(false);
+
+// Home › Packages / Worksheets › Category › This item
+const crumbs = computed(() => {
+    const list = [
+        {
+            label:
+                props.itemType === 'material'
+                    ? 'Worksheets & Guides'
+                    : 'Coaching Packages',
+            href: '/services',
+        },
+    ];
+    if (props.item.category) {
+        list.push({
+            label: String(props.item.category).replace(/[-_]/g, ' '),
+            href: hasCategoryPage(props.item.category)
+                ? `/category/${props.item.category}`
+                : undefined,
+        });
+    }
+    list.push({
+        label:
+            (locale.value === 'pl' && props.item.name_pl) ||
+            props.item.name ||
+            props.item.title,
+    });
+    return list;
+});
 
 // Mode switcher for materials:'document'(worksheet cover) or'video'(short trial clip)
 const mediaViewMode = ref(props.itemType === 'material' ? 'document' : 'video');
@@ -101,40 +130,9 @@ const handleFreeDownload = () => {
             </section>
 
             <!-- Breadcrumbs navigation -->
-            <nav
-                class="section-wrap detail-crumbs mb-4 flex items-center gap-2 text-xs text-gray-500"
-            >
-                <Link href="/" class="text-gray-700 hover:underline">Home</Link>
-                <span>/</span>
-                <Link
-                    v-if="itemType === 'material'"
-                    href="/services"
-                    class="text-gray-700 hover:underline"
-                    >Worksheets & Guides</Link
-                >
-                <Link
-                    v-else
-                    href="/services"
-                    class="text-gray-700 hover:underline"
-                    >Coaching Packages</Link
-                >
-                <span>/</span>
-                <Link
-                    v-if="hasCategoryPage(item.category)"
-                    :href="`/category/${item.category}`"
-                    class="font-bold text-brand uppercase hover:underline"
-                    >{{ item.category }}</Link
-                >
-                <span v-else class="font-bold text-brand uppercase">{{
-                    item.category
-                }}</span>
-                <span>/</span>
-                <span class="max-w-xs truncate font-bold text-ink">{{
-                    locale === 'pl' && item.name_pl
-                        ? item.name_pl
-                        : item.name || item.title
-                }}</span>
-            </nav>
+            <div class="section-wrap detail-crumbs">
+                <SiteBreadcrumb :items="crumbs" />
+            </div>
 
             <!-- Main Item Detail Layout -->
             <section class="section-wrap detail-hero-grid">
@@ -218,7 +216,6 @@ const handleFreeDownload = () => {
                             :src="item.trial_video_url || item.video_url"
                             :autoplay="false"
                             controls
-                            class-name="detail-video-player"
                         />
                         <div class="video-overlay-badge">
                             <span>Free video preview</span>
@@ -233,7 +230,7 @@ const handleFreeDownload = () => {
                         v-else
                         :src="
                             item.image_url ||
-                            'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80'
+                            '/images/banner-coach-2.png'
                         "
                         :alt="item.name || item.title"
                         class="detail-image"
@@ -680,20 +677,9 @@ const handleFreeDownload = () => {
     padding: 24px 0 40px;
 }
 
-/* breadcrumbs: one line that scrolls instead of wrapping word by word */
+/* breadcrumbs */
 .detail-crumbs {
-    white-space: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-}
-
-.detail-crumbs::-webkit-scrollbar {
-    display: none;
-}
-
-.detail-crumbs > * {
-    flex-shrink: 0;
+    margin-bottom: 18px;
 }
 
 .page-count {
@@ -812,12 +798,6 @@ const handleFreeDownload = () => {
     overflow: hidden;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
     background: black;
-}
-
-.detail-video-player {
-    width: 100%;
-    max-height: 420px;
-    display: block;
 }
 
 .video-overlay-badge {

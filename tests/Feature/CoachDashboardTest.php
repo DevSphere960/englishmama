@@ -184,6 +184,7 @@ test('coupons are created by the coach and applied at checkout', function () {
 });
 
 test('expired, used-up and minimum-basket coupons are refused', function () {
+    $this->actingAs(User::factory()->create(['role' => 'student']));
     Coupon::create(['code' => 'OLD', 'type' => 'fixed', 'value' => 5, 'expires_at' => now()->subDay()->toDateString()]);
     Coupon::create(['code' => 'ONCE', 'type' => 'fixed', 'value' => 5, 'max_uses' => 1, 'used_count' => 1]);
     Coupon::create(['code' => 'BIG', 'type' => 'fixed', 'value' => 50, 'min_total' => 100]);

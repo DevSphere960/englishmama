@@ -5,6 +5,8 @@ import {
     PhMapPin,
     PhClock,
     PhArrowUpRight,
+    PhChatCircleDots,
+    PhCalendarCheck,
 } from '@phosphor-icons/vue';
 import SiteHeader from '../components/SiteHeader.vue';
 import SiteFooter from '../components/SiteFooter.vue';
@@ -129,18 +131,52 @@ const sendWhatsApp = () => {
         <main>
             <PageHero
                 :crumb="L('Contact', 'Kontakt')"
-                :eyebrow="L('Get in touch', 'Napisz do mnie')"
-                :title="L('Let’s talk about your', 'Porozmawiajmy o Twoim')"
-                :highlight="L('English journey', 'angielskim')"
+                :eyebrow="L('Say hello', 'Przywitaj się')"
+                :title="L('Ready to speak', 'Gotowa mówić')"
+                :highlight="L('fearless English?', 'odważnie po angielsku?')"
                 :description="
                     L(
-                        'Questions about lessons, company training or just want to say hi? Write in Polish or English — I read every message.',
-                        'Pytania o lekcje, szkolenia dla firm, a może po prostu chcesz się przywitać? Pisz po polsku lub angielsku — czytam każdą wiadomość.',
+                        'Ask us anything about lessons, packages or company training. Write in Polish or English. We read every message.',
+                        'Zapytaj o lekcje, pakiety lub szkolenia dla firm. Pisz po polsku lub angielsku. Czytamy każdą wiadomość.',
                     )
                 "
-            />
+            >
+                <a
+                    :href="`https://wa.me/${WHATSAPP}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="button button-primary hero-cta"
+                >
+                    <BrandIcon name="whatsapp" />
+                    {{ L('Chat on WhatsApp Now', 'Napisz na WhatsApp teraz') }}
+                </a>
+                <a :href="`mailto:${EMAIL}`" class="button button-outline">
+                    <PhEnvelopeSimple weight="bold" />
+                    {{ L('Send an Email', 'Wyślij e-mail') }}
+                </a>
+            </PageHero>
+
+            <!-- Why people write to us: quick reasons to get in touch -->
+            <section class="section-wrap reasons">
+                <ul>
+                    <li>
+                        <PhChatCircleDots weight="fill" />
+                        {{ L('Not sure which package fits?', 'Nie wiesz, który pakiet wybrać?') }}
+                    </li>
+                    <li>
+                        <PhCalendarCheck weight="fill" />
+                        {{ L('Need a different time?', 'Potrzebujesz innego terminu?') }}
+                    </li>
+                    <li>
+                        <PhEnvelopeSimple weight="fill" />
+                        {{ L('Training for your team?', 'Szkolenie dla Twojego zespołu?') }}
+                    </li>
+                </ul>
+            </section>
 
             <section class="section-wrap contact-section">
+                <span class="ct-bubble ct1" aria-hidden="true"></span>
+                <span class="ct-bubble ct2" aria-hidden="true"></span>
                 <div class="contact-grid">
                     <!-- Channels -->
                     <div class="channels">
@@ -154,12 +190,15 @@ const sendWhatsApp = () => {
                             <span class="icon-chip is-dark"
                                 ><BrandIcon name="whatsapp"
                             /></span>
+                            <span class="fast-badge">{{
+                                L('Fastest', 'Najszybciej')
+                            }}</span>
                             <div class="channel-copy">
                                 <strong>WhatsApp</strong>
                                 <small>{{
                                     L(
-                                        'The fastest way to reach me',
-                                        'Najszybszy kontakt',
+                                        'Tap to chat with us right now',
+                                        'Kliknij i napisz do nas od razu',
                                     )
                                 }}</small>
                             </div>
@@ -229,6 +268,7 @@ const sendWhatsApp = () => {
                                 height="48"
                                 loading="lazy"
                                 decoding="async"
+                                @error="$event.target.style.display = 'none'"
                             />
                             <div>
                                 <p>
@@ -236,7 +276,12 @@ const sendWhatsApp = () => {
                                     zaczynał. Napisz po polsku lub po angielsku
                                     — zrobimy plan dopasowany do Ciebie.”
                                 </p>
-                                <cite>Mama Asia</cite>
+                                <cite>{{
+                                    L(
+                                        'Your English Mama coaches',
+                                        'Twoje trenerki English Mama',
+                                    )
+                                }}</cite>
                             </div>
                         </blockquote>
                     </div>
@@ -259,8 +304,8 @@ const sendWhatsApp = () => {
                                 <p>
                                     {{
                                         L(
-                                            'Your message has been opened in your email app or WhatsApp. Press send there and it will reach Mama Asia directly.',
-                                            'Wiadomość otworzyła się w Twojej poczcie lub WhatsApp. Kliknij tam „wyślij”, a trafi bezpośrednio do Mamy Asi.',
+                                            'Your message has been opened in your email app or WhatsApp. Press send there and it will reach us directly.',
+                                            'Wiadomość otworzyła się w Twojej poczcie lub WhatsApp. Kliknij tam „wyślij”, a trafi bezpośrednio do nas.',
                                         )
                                     }}
                                 </p>
@@ -279,15 +324,18 @@ const sendWhatsApp = () => {
                                 novalidate
                                 @submit.prevent="sendEmail"
                             >
+                                <span class="form-sticker" aria-hidden="true">{{
+                                    L('We reply fast!', 'Odpowiadamy szybko!')
+                                }}</span>
                                 <h3>
                                     {{
-                                        L('Send an enquiry', 'Wyślij wiadomość')
+                                        L('Send us a message', 'Napisz do nas')
                                     }}
                                 </h3>
                                 <p class="form-sub">
                                     {{
                                         L(
-                                            'Choose a topic and tell me a little about your goals.',
+                                            'Choose a topic and tell us a little about your goals.',
                                             'Wybierz temat i napisz kilka słów o swoich celach.',
                                         )
                                     }}
@@ -391,11 +439,11 @@ const sendWhatsApp = () => {
                                         type="submit"
                                     >
                                         {{
-                                            L('Send by email', 'Wyślij emailem')
+                                            L('Send by Email', 'Wyślij e-mailem')
                                         }}
                                     </button>
                                     <button
-                                        class="button button-outline"
+                                        class="button button-outline send-wa"
                                         type="button"
                                         @click="sendWhatsApp"
                                     >
@@ -413,6 +461,21 @@ const sendWhatsApp = () => {
                 </div>
             </section>
         </main>
+
+        <!-- On phones: contact is always one tap away -->
+        <div class="contact-bar">
+            <a
+                :href="`https://wa.me/${WHATSAPP}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bar-wa"
+            >
+                <BrandIcon name="whatsapp" /> WhatsApp
+            </a>
+            <a :href="`mailto:${EMAIL}`" class="bar-mail">
+                <PhEnvelopeSimple weight="bold" /> Email
+            </a>
+        </div>
 
         <CartDrawer />
         <WhatsAppBubble />
@@ -761,6 +824,322 @@ const sendWhatsApp = () => {
     .field-row,
     .topic-tabs {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Engagement redesign ===== */
+.hero-cta svg {
+    font-size: 18px;
+}
+
+.page-hero-actions .button svg,
+.hero-cta svg {
+    margin-right: 6px;
+}
+
+.reasons {
+    margin-top: -36px;
+    position: relative;
+    z-index: 2;
+}
+
+.reasons ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.reasons li {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.reasons li:nth-child(2) {
+    background: var(--yellow);
+    rotate: -1.5deg;
+}
+
+.reasons li:nth-child(1) {
+    rotate: 1deg;
+}
+
+.reasons li svg {
+    font-size: 20px;
+    color: var(--pink);
+}
+
+.contact-section {
+    position: relative;
+    isolation: isolate;
+}
+
+.ct-bubble {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 30% 26%,
+            rgba(255, 255, 255, 1) 0 7%,
+            rgba(255, 255, 255, 0) 14%
+        ),
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 255, 255, 0) 56%,
+            rgba(255, 160, 210, 0.35) 70%,
+            rgba(255, 220, 90, 0.5) 82%,
+            rgba(255, 255, 255, 0.9) 90%,
+            rgba(255, 255, 255, 0) 93%
+        );
+    animation: ct-float 9s ease-in-out infinite;
+}
+
+.ct1 {
+    width: 260px;
+    height: 260px;
+    left: -110px;
+    top: 120px;
+}
+.ct2 {
+    width: 150px;
+    height: 150px;
+    right: -60px;
+    bottom: 80px;
+    animation-delay: -4s;
+}
+
+@keyframes ct-float {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 6px -18px;
+    }
+}
+
+/* big, colourful ways to get in touch */
+.contact-card.channel {
+    border: 2px solid #fbd3e6;
+    border-radius: 24px;
+    box-shadow: 0 6px 0 -1px var(--yellow);
+}
+
+.channel.featured {
+    position: relative;
+    background: #17a34a;
+    border-color: #17a34a;
+    box-shadow: 0 8px 0 #0f7a36;
+    padding-block: 26px;
+}
+
+.channel.featured strong {
+    font-size: 22px;
+    color: #fff;
+}
+
+.channel.featured small {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.channel.featured .icon-chip.is-dark {
+    background: #fff;
+    color: #17a34a;
+    width: 58px;
+    height: 58px;
+}
+
+.channel.featured .channel-arrow {
+    color: #fff;
+    font-size: 26px;
+}
+
+.channel.featured .icon-chip.is-dark svg,
+.channel.featured .icon-chip.is-dark svg * {
+    color: #17a34a;
+    fill: #17a34a;
+}
+
+.fast-badge {
+    position: absolute;
+    right: 16px;
+    top: -13px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    rotate: 4deg;
+    box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.5);
+    animation: ct-wiggle 3s ease-in-out infinite;
+}
+
+@keyframes ct-wiggle {
+    0%,
+    100% {
+        rotate: 4deg;
+    }
+    50% {
+        rotate: -3deg;
+    }
+}
+
+.channel:not(.featured):not(.static) {
+    background: var(--pink);
+    border-color: var(--pink);
+    box-shadow: 0 8px 0 #b80064;
+}
+
+.channel:not(.featured):not(.static) strong,
+.channel:not(.featured):not(.static) small,
+.channel:not(.featured):not(.static) .channel-arrow {
+    color: #fff;
+}
+
+.channel:not(.featured):not(.static) .icon-chip {
+    background: #fff;
+    color: var(--pink);
+}
+
+.contact-card.channel:not(.static):hover {
+    transform: translateY(3px);
+}
+
+.coach-note {
+    position: relative;
+    border-radius: 24px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    box-shadow: 0 6px 0 var(--ink);
+}
+
+/* the form card */
+.form-card {
+    position: relative;
+    border: 2px solid var(--ink);
+    border-radius: 28px;
+    box-shadow:
+        0 10px 0 var(--pink),
+        0 30px 50px -30px rgba(224, 6, 122, 0.5);
+}
+
+.form-sticker {
+    position: absolute;
+    right: 22px;
+    top: -16px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    font-size: 12.5px;
+    font-weight: 900;
+    rotate: 4deg;
+    animation: ct-wiggle 3.4s ease-in-out infinite;
+}
+
+.form-card h3 {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+}
+
+.topic-tabs button.active {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+}
+
+.field input:focus,
+.field textarea:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(224, 6, 122, 0.14);
+}
+
+.send-row .button-primary {
+    background: var(--pink);
+    color: #fff;
+    border-color: var(--pink);
+    box-shadow: 0 5px 0 var(--yellow);
+}
+
+.send-row .send-wa {
+    background: #17a34a;
+    border-color: #17a34a;
+    color: #fff;
+    box-shadow: 0 5px 0 #0f7a36;
+}
+
+/* phone: contact bar stuck to the bottom */
+.contact-bar {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .contact-bar {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 2px solid var(--ink);
+        box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.4);
+    }
+
+    .contact-bar a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 900;
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .bar-wa {
+        background: #17a34a;
+    }
+
+    .bar-mail {
+        background: var(--pink);
+    }
+
+    .reasons {
+        margin-top: -18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ct-bubble,
+    .fast-badge,
+    .form-sticker {
+        animation: none;
     }
 }
 </style>

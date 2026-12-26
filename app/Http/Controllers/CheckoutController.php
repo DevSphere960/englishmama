@@ -125,10 +125,31 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Paying needs an account, so every order can be found in the student's
+     * dashboard. The cart screen sends visitors to sign up when they see this.
+     */
+    private function accountRequired(Request $request): ?JsonResponse
+    {
+        if ($request->user()) {
+            return null;
+        }
+
+        return response()->json([
+            'success' => false,
+            'login_required' => true,
+            'message' => 'Please create a free account or log in to finish your payment.',
+        ], 401);
+    }
+
+    /**
      * Create PayPal Order (API)
      */
     public function paypalCreate(Request $request): JsonResponse
     {
+        if ($blocked = $this->accountRequired($request)) {
+            return $blocked;
+        }
+
         $validated = $request->validate([
             'items' => 'required|array',
             'customer_name' => 'required|string',
@@ -313,6 +334,10 @@ class CheckoutController extends Controller
      */
     public function stripeCheckout(Request $request): JsonResponse
     {
+        if ($blocked = $this->accountRequired($request)) {
+            return $blocked;
+        }
+
         // Stripe is not integrated yet: this records a simulated payment, so it
         // only runs while developing locally or in tests.
         if (! $this->simulatedPaymentsAllowed()) {

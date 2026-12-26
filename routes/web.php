@@ -5,23 +5,23 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\EmailSettingsController;
 use App\Http\Controllers\Admin\MessagesController;
-use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PaymentHistoryController;
 use App\Http\Controllers\Admin\PdfSignatureController;
 use App\Http\Controllers\Admin\RevenueController;
 use App\Http\Controllers\Admin\StudentsController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Auth\CoachLoginController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EnquiryController;
-use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPaymentController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public Core Pages
@@ -45,10 +45,6 @@ Route::get('/materials/{slug}', [PageController::class, 'materialDetail']);
 Route::get('/pdf/{slug}', [PageController::class, 'materialDetail']);
 Route::get('/worksheet/{slug}', [PageController::class, 'materialDetail']);
 
-// Google OAuth Authentication
-Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
-
 // Public Interactive APIs
 Route::post('/api/booking', [BookingController::class, 'store'])->name('api.booking.store');
 Route::get('/api/booking/available-slots', [BookingController::class, 'availableSlots'])->name('api.booking.slots');
@@ -60,7 +56,25 @@ Route::post('/api/checkout/paypal/create', [CheckoutController::class, 'paypalCr
 Route::post('/api/checkout/paypal/capture', [CheckoutController::class, 'paypalCapture'])->name('api.checkout.paypal.capture');
 Route::post('/api/enquiries', [EnquiryController::class, 'store'])->middleware('throttle:6,1')->name('api.enquiries.store');
 Route::post('/api/coupons/check', [CheckoutController::class, 'checkCoupon'])->middleware('throttle:20,1')->name('api.coupons.check');
+// Guests who press "pay": create an account (or log in), then land back on a
+// page with their cart open. The cart itself is kept in the browser.
+Route::get('/checkout/account', function (Request $request) {
+    $back = url('/services?cart=open');
+
+    if ($request->user()) {
+        return redirect($back);
+    }
+
+    session(['url.intended' => $back]);
+
+    return redirect($request->query('mode') === 'login' ? '/login' : '/register');
+})->name('checkout.account');
 Route::post('/api/checkout/stripe', [CheckoutController::class, 'stripeCheckout'])->name('api.checkout.stripe');
+
+// Coach door: /coach is the coach-only sign-in page for visitors and the
+// dashboard for signed-in coaches. There is no coach sign-up anywhere.
+Route::get('/coach', [CoachLoginController::class, 'show'])->name('coach.home');
+Route::post('/coach/login', [CoachLoginController::class, 'store'])->middleware('throttle:8,1')->name('coach.login');
 
 // Signed-in area. Coach and student dashboards live at different URLs:
 //   /coach/...  coach/admin studio      /student  student space
@@ -82,7 +96,6 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
 
     // Coach dashboard pages
-    Route::get('/coach', [OverviewController::class, 'index'])->name('coach.home');
     Route::get('/coach/sign-pdf', [PdfSignatureController::class, 'tool'])->name('admin.sign-pdf');
     Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'store'])->middleware('throttle:60,1')->name('admin.sign-pdf.store');
     Route::get('/coach/sign-pdf/{signed}/preview', [PdfSignatureController::class, 'preview'])->name('admin.sign-pdf.preview');

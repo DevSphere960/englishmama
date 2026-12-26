@@ -206,7 +206,7 @@ const handleKeydown = (e) => {
                 <div class="story-header-bar">
                     <div class="story-author-info">
                         <img
-                            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80"
+                            src="/images/coach-avatar.jpg"
                             alt="English Mama"
                             class="author-avatar"
                         />

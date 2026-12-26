@@ -152,7 +152,11 @@ const featureTiles = [
                     <!-- Handwritten Playful "Hi There!" Callout -->
                     <div class="hi-there-callout">
                         <span class="hi-text">Hi There!</span>
-                        <span class="hi-sub">I'm Mama Asia</span>
+                        <span class="hi-sub">{{
+                            variant === 'about'
+                                ? 'We’re English Mama'
+                                : 'I\'m Mama Asia'
+                        }}</span>
                         <svg
                             class="curved-arrow"
                             viewBox="0 0 40 20"
@@ -181,8 +185,8 @@ const featureTiles = [
                         <span class="sparkle-dot"></span>
                         <span v-if="variant === 'about'">{{
                             locale === 'pl'
-                                ? 'Poznaj swoją trenerkę'
-                                : 'Meet your coach'
+                                ? 'Poznaj nasze trenerki'
+                                : 'Meet Your Coaches'
                         }}</span>
                         <span v-else>{{
                             locale === 'pl'
@@ -191,19 +195,19 @@ const featureTiles = [
                         }}</span>
                     </div>
 
-                    <!-- About page: this is the page's main heading -->
-                    <h1 v-if="variant === 'about'" class="creative-main-title">
+                    <!-- About page: the pink page header above holds the h1 -->
+                    <h2 v-if="variant === 'about'" class="creative-main-title">
                         {{
                             locale === 'pl'
-                                ? 'Cześć, jestem Mama Asia.'
-                                : 'Hi, I’m Mama Asia.'
+                                ? 'Cześć, jesteśmy English Mama.'
+                                : 'Hi, we’re English Mama.'
                         }}<br />
                         <span class="text-highlight-yellow">{{
                             locale === 'pl'
-                                ? 'Twoja trenerka angielskiego z UK.'
-                                : 'Your UK English coach.'
+                                ? 'Twoje trenerki angielskiego z UK.'
+                                : 'Your UK English coaches.'
                         }}</span>
-                    </h1>
+                    </h2>
                     <h2 v-else class="creative-main-title">
                         {{
                             locale === 'pl'
@@ -220,8 +224,8 @@ const featureTiles = [
                     <p v-if="variant === 'about'" class="creative-description">
                         {{
                             locale === 'pl'
-                                ? 'Certyfikowana trenerka angielskiego z Londynu. Od ponad ośmiu lat pomagam Polakom — studentom, profesjonalistom i emigrantom — pozbyć się strachu przed mówieniem i swobodnie używać brytyjskiego angielskiego.'
-                                : 'Certified English coach based in London. For over eight years I have helped Polish students, professionals and expats lose the fear of speaking and feel natural in British English.'
+                                ? 'Certyfikowane trenerki angielskiego z Londynu. Od ponad ośmiu lat pomagamy Polakom — studentom, profesjonalistom i emigrantom — pozbyć się strachu przed mówieniem i swobodnie używać brytyjskiego angielskiego.'
+                                : 'Certified English coaches based in London. For over eight years we have helped Polish students, professionals and expats lose the fear of speaking and feel natural in British English.'
                         }}
                     </p>
                     <p v-else class="creative-description">
@@ -252,8 +256,12 @@ const featureTiles = [
                         <span class="social-label">
                             {{
                                 locale === 'pl'
-                                    ? 'Znajdziesz mnie także tutaj:'
-                                    : 'You Can Follow Me Also Here:'
+                                    ? variant === 'about'
+                                        ? 'Znajdziesz nas także tutaj:'
+                                        : 'Znajdziesz mnie także tutaj:'
+                                    : variant === 'about'
+                                      ? 'You Can Also Follow Us Here:'
+                                      : 'You Can Follow Me Also Here:'
                             }}
                         </span>
                         <div class="social-icon-row">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { useTranslations } from '@/composables/useTranslations';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -15,8 +16,12 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
+        title: 'Welcome Back',
+        description:
+            'Log in to see your lessons, worksheets and receipts in your Student Dashboard.',
+        titlePl: 'Witaj z powrotem',
+        descriptionPl:
+            'Zaloguj się, aby zobaczyć lekcje, materiały i potwierdzenia płatności w Panelu Ucznia.',
     },
 });
 
@@ -24,10 +29,13 @@ defineProps<{
     status?: string;
     canResetPassword: boolean;
 }>();
+
+const { locale } = useTranslations();
+const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head title="Log In" />
 
     <div
         v-if="status"
@@ -36,33 +44,11 @@ defineProps<{
         {{ status }}
     </div>
 
-    <!-- Google OAuth Sign-in Button -->
-    <a
-        href="/auth/google"
-        class="mb-3 inline-flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-50"
-    >
-        <svg class="h-4 w-4" viewBox="0 0 24 24">
-            <path
-                fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-            />
-            <path
-                fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-            />
-            <path
-                fill="#FBBC05"
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-            />
-            <path
-                fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-            />
-        </svg>
-        Continue with Google
-    </a>
 
-    <PasskeyVerify />
+    <PasskeyVerify
+        :label="L('Sign in with a passkey', 'Zaloguj się kluczem dostępu')"
+        :separator="L('Or continue with email', 'Lub użyj e-maila')"
+    />
 
     <Form
         v-bind="store.form()"
@@ -72,7 +58,7 @@ defineProps<{
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ L('Email address', 'Adres e-mail') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -88,14 +74,14 @@ defineProps<{
 
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
+                    <Label for="password">{{ L('Password', 'Hasło') }}</Label>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-sm"
                         :tabindex="5"
                     >
-                        Forgot your password?
+                        {{ L('Forgot your password?', 'Nie pamiętasz hasła?') }}
                     </TextLink>
                 </div>
                 <PasswordInput
@@ -104,7 +90,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Password"
+                    :placeholder="L('Password', 'Hasło')"
                 />
                 <InputError :message="errors.password" />
             </div>
@@ -112,25 +98,26 @@ defineProps<{
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
+                    <span>{{ L('Remember me', 'Zapamiętaj mnie') }}</span>
                 </Label>
             </div>
 
             <Button
                 type="submit"
-                class="mt-4 w-full rounded-full bg-[#f20b83] py-2.5 font-black text-white shadow-sm transition hover:bg-[#d90070]"
+                class="auth-submit"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                Log in
+                <span>{{ L('Log In', 'Zaloguj się') }}</span>
+                <i aria-hidden="true">→</i>
             </Button>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            {{ L('New to English Mama?', 'Pierwszy raz w English Mama?') }}
+            <TextLink :href="register()" :tabindex="5">{{ L('Enroll Now', 'Dołącz teraz') }}</TextLink>
         </div>
     </Form>
 </template>

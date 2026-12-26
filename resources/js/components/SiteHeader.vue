@@ -17,7 +17,6 @@ import {
     PhCaretDown,
     PhCaretRight,
     PhSquaresFour,
-    PhSignIn,
     PhShoppingBagOpen,
     PhX,
     PhArrowRight,
@@ -130,6 +129,13 @@ watch(menuOpen, (isOpen) => {
 watch(locale, () => nextTick(resetPill));
 
 onMounted(() => {
+    // Back from sign up / log in: show the cart again, ready to pay.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('cart') === 'open') {
+        openCart();
+        url.searchParams.delete('cart');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('keydown', onKeydown);
@@ -373,12 +379,16 @@ onBeforeUnmount(() => {
                 </div>
 
                 <button
-                    class="icon-btn"
+                    class="cart-pill"
+                    :class="{ 'has-items': totalCount > 0 }"
                     type="button"
-                    :aria-label="`Open shopping cart (${totalCount} items)`"
+                    :aria-label="`${L('My Cart', 'Mój Koszyk')} (${totalCount})`"
                     @click="openCart"
                 >
-                    <PhShoppingBagOpen />
+                    <PhShoppingBagOpen weight="bold" />
+                    <span class="cart-pill-label">{{
+                        L('My Cart', 'Mój Koszyk')
+                    }}</span>
                     <transition name="badge">
                         <span
                             v-if="totalCount > 0"
@@ -389,34 +399,22 @@ onBeforeUnmount(() => {
                     </transition>
                 </button>
 
-                <Link
-                    prefetch
-                    v-if="page.props.auth?.user"
-                    href="/dashboard"
-                    class="icon-btn desktop-only"
-                    :aria-label="t('nav.dashboard')"
-                    :title="t('nav.dashboard')"
-                >
-                    <PhSquaresFour />
-                </Link>
-                <Link
-                    prefetch
-                    v-else
-                    href="/login"
-                    class="icon-btn desktop-only"
-                    :aria-label="t('nav.login')"
-                    :title="t('nav.login')"
-                >
-                    <PhSignIn />
-                </Link>
-
+                <!-- One call to action: visitors Enroll Now, students My Dashboard. -->
                 <Link
                     v-magnetic="6"
                     prefetch
                     class="book-btn desktop-only"
-                    href="/booking"
+                    :href="page.props.auth?.user ? '/dashboard' : '/register'"
                 >
-                    <span>{{ t('nav.book_now') }}</span>
+                    <PhSquaresFour
+                        v-if="page.props.auth?.user"
+                        weight="bold"
+                    />
+                    <span>{{
+                        page.props.auth?.user
+                            ? t('nav.dashboard')
+                            : t('nav.enroll')
+                    }}</span>
                 </Link>
 
                 <button
@@ -590,12 +588,17 @@ onBeforeUnmount(() => {
                     </Link>
                     <Link
                         prefetch
-                        v-else
-                        href="/login"
-                        class="drawer-secondary"
+                        v-if="!page.props.auth?.user"
+                        href="/register"
+                        class="button button-dark drawer-cta"
                         @click="closeMenu"
                     >
-                        {{ t('nav.login') }}
+                        {{
+                            L(
+                                'Enroll Now: Create Free Account',
+                                'Zapisz się: darmowe konto',
+                            )
+                        }}
                     </Link>
                     <a href="tel:+447700900077" class="drawer-secondary"
                         >+44 7700 900077</a
@@ -1098,19 +1101,21 @@ onBeforeUnmount(() => {
 
 .cart-count-badge {
     position: absolute;
-    top: 2px;
-    right: 1px;
-    min-width: 18px;
-    height: 18px;
+    top: -9px;
+    right: -9px;
+    min-width: 24px;
+    height: 24px;
     display: grid;
     place-items: center;
-    padding: 0 5px;
-    border-radius: 10px;
+    padding: 0 6px;
+    border-radius: 999px;
     border: 2px solid #fff;
     background: var(--pink);
     color: #fff;
-    font-size: 10px;
-    font-weight: 800;
+    font-size: 12px;
+    font-weight: 900;
+    rotate: 8deg;
+    box-shadow: 0 6px 14px -4px rgba(224, 6, 122, 0.7);
 }
 
 .badge-enter-active {
@@ -1121,6 +1126,40 @@ onBeforeUnmount(() => {
     from {
         transform: scale(0);
     }
+}
+
+.cart-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        border-color 0.2s,
+        background-color 0.2s,
+        transform 0.2s;
+}
+
+.cart-pill svg {
+    font-size: 18px;
+}
+
+.cart-pill:hover,
+.cart-pill.has-items {
+    border-color: var(--pink);
+    background: var(--pink-soft);
+}
+
+.cart-pill:hover {
+    transform: translateY(-1px);
 }
 
 .book-btn {
@@ -1478,6 +1517,16 @@ onBeforeUnmount(() => {
 
 @media (max-width: 380px) {
     .brand-text {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .cart-pill {
+        padding: 0 13px;
+    }
+
+    .cart-pill-label {
         display: none;
     }
 }

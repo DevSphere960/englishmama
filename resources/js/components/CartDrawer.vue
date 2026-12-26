@@ -7,6 +7,10 @@ import {
     PhFilePdf,
     PhGraduationCap,
     PhTrash,
+    PhUserCircle,
+    PhShieldCheck,
+    PhEnvelopeSimple,
+    PhLockKey,
 } from '@phosphor-icons/vue';
 import { usePage } from '@inertiajs/vue3';
 import { useCart } from '../composables/useCart';
@@ -22,11 +26,29 @@ const {
     clearCart,
     closeCart,
 } = useCart();
-const { t } = useTranslations();
+const { t, locale } = useTranslations();
 const page = usePage();
+const L = (en, pl) => (locale.value === 'pl' ? pl : en);
+
+// Paying needs an account: send visitors to sign up, then back to this cart.
+const goToAccount = (mode = '') => {
+    window.location.href = '/checkout/account' + (mode ? `?mode=${mode}` : '');
+};
+
+// Logged-in students: fill the form for them so the order lands in their dashboard.
+const account = computed(() => page.props.auth?.user || null);
 
 const customerName = ref('');
 const customerEmail = ref('');
+watch(
+    account,
+    (u) => {
+        if (!u) return;
+        if (!customerName.value) customerName.value = u.name || '';
+        customerEmail.value = u.email || customerEmail.value;
+    },
+    { immediate: true },
+);
 const isProcessing = ref(false);
 const orderSuccess = ref(null);
 const activeTab = ref('paypal'); // paypal or stripe
@@ -163,6 +185,10 @@ const renderPayPalButton = () => {
                         }),
                     });
                     const data = await res.json();
+                    if (res.status === 401) {
+                        goToAccount();
+                        throw new Error('Account required');
+                    }
                     if (data.success && data.paypal_order_id) {
                         pendingPayPal.value = data;
                         return data.paypal_order_id;
@@ -229,8 +255,8 @@ const renderPayPalButton = () => {
     }
 };
 
-watch([isCartOpen, activeTab], ([open, tab]) => {
-    if (open && tab === 'paypal') {
+watch([isCartOpen, activeTab, account], ([open, tab, acct]) => {
+    if (open && tab === 'paypal' && acct) {
         setTimeout(() => {
             loadPayPalSdk();
         }, 200);
@@ -238,7 +264,7 @@ watch([isCartOpen, activeTab], ([open, tab]) => {
 });
 
 onMounted(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && account.value) {
         loadPayPalSdk();
     }
 });
@@ -267,6 +293,10 @@ const startPayPalCheckoutDirect = async () => {
             }),
         });
         const data = await res.json();
+        if (res.status === 401) {
+            goToAccount();
+            return;
+        }
         if (data.success) {
             pendingPayPal.value = data;
             if (data.approval_url) {
@@ -346,6 +376,10 @@ const checkoutStripe = async () => {
             }),
         });
         const data = await res.json();
+        if (res.status === 401) {
+            goToAccount();
+            return;
+        }
         if (data.success) {
             orderSuccess.value = data.order;
             clearCart();
@@ -366,14 +400,29 @@ const checkoutStripe = async () => {
         <div class="cart-drawer">
             <!-- Drawer Header -->
             <div class="cart-header">
+                <span class="ch-bubble b1" aria-hidden="true"></span>
+                <span class="ch-bubble b2" aria-hidden="true"></span>
+                <span class="ch-bubble b3" aria-hidden="true"></span>
                 <div class="cart-title">
-                    <span class="cart-icon"></span>
-                    <h3>{{ t('cart.title') }} ({{ totalCount }})</h3>
+                    <span class="cart-title-icon"
+                        ><PhShoppingBagOpen weight="fill"
+                    /></span>
+                    <div>
+                        <h3>{{ L('My Cart', 'Mój Koszyk') }}</h3>
+                        <small>{{
+                            totalCount === 1
+                                ? L('1 item', '1 produkt')
+                                : L(
+                                      totalCount + ' items',
+                                      totalCount + ' produktów',
+                                  )
+                        }}</small>
+                    </div>
                 </div>
                 <button
                     class="cart-close-btn"
                     type="button"
-                    aria-label="Close cart"
+                    :aria-label="L('Close cart', 'Zamknij koszyk')"
                     @click="closeCart"
                 >
                     <PhX weight="bold" />
@@ -382,8 +431,10 @@ const checkoutStripe = async () => {
 
             <!-- Success Confirmation View -->
             <div v-if="orderSuccess" class="cart-success-view">
+                <span class="ch-bubble sb1" aria-hidden="true"></span>
+                <span class="ch-bubble sb2" aria-hidden="true"></span>
                 <div class="success-confetti">
-                    <PhCheckCircle weight="duotone" />
+                    <PhCheckCircle weight="fill" />
                 </div>
                 <h3>Payment Successful!</h3>
                 <p>
@@ -417,6 +468,18 @@ const checkoutStripe = async () => {
                     English Mama has sent your onboarding materials & zoom links
                     to your email.
                 </p>
+                <a
+                    v-if="!account"
+                    href="/register"
+                    class="cart-account-after"
+                    >{{
+                        L(
+                            'Create a free account with this email to see your order and receipt in your dashboard',
+                            'Załóż darmowe konto z tym e-mailem, aby zobaczyć zamówienie i potwierdzenie w panelu',
+                        )
+                    }}
+                    →</a
+                >
                 <button
                     class="button button-primary mt-4 w-full"
                     type="button"
@@ -432,22 +495,52 @@ const checkoutStripe = async () => {
             <!-- Cart Items List -->
             <template v-else>
                 <div v-if="items.length === 0" class="cart-empty-state">
-                    <span class="empty-emoji"><PhShoppingBagOpen /></span>
-                    <p>{{ t('cart.empty') }}</p>
-                    <a
-                        href="#services"
-                        class="button button-outline button-small mt-3"
-                        @click="closeCart"
+                    <div class="empty-art" aria-hidden="true">
+                        <span class="ch-bubble eb1"></span>
+                        <span class="ch-bubble eb2"></span>
+                        <span class="empty-emoji"
+                            ><PhShoppingBagOpen weight="fill"
+                        /></span>
+                    </div>
+                    <h4>
+                        {{
+                            L(
+                                'Your cart is feeling lonely',
+                                'Twój koszyk jest pusty',
+                            )
+                        }}
+                    </h4>
+                    <p>
+                        {{
+                            L(
+                                'Add a lesson package or a worksheet and it will appear here.',
+                                'Dodaj pakiet lekcji lub materiał, a pojawi się tutaj.',
+                            )
+                        }}
+                    </p>
+                    <a href="/services" class="cart-browse" @click="closeCart"
+                        >{{ L('Browse Packages', 'Zobacz Pakiety') }} →</a
                     >
-                        {{ t('cart.continue') }}
-                    </a>
                 </div>
 
                 <div v-else class="cart-items-scroll">
+                    <div class="cart-trust">
+                        <span
+                            ><PhShieldCheck weight="fill" />{{
+                                L('Secure PayPal Payment', 'Bezpieczna płatność PayPal')
+                            }}</span
+                        >
+                        <span
+                            ><PhEnvelopeSimple weight="fill" />{{
+                                L('Receipt By Email', 'Potwierdzenie e-mailem')
+                            }}</span
+                        >
+                    </div>
                     <div
-                        v-for="item in items"
+                        v-for="(item, idx) in items"
                         :key="item.id"
                         class="cart-item-row"
+                        :class="idx % 2 ? 'tone-yellow' : 'tone-pink'"
                     >
                         <div class="item-icon-col">
                             <PhFilePdf v-if="item.type === 'PDF'" />
@@ -498,8 +591,60 @@ const checkoutStripe = async () => {
 
                     <!-- Checkout Details -->
                     <div class="cart-checkout-form">
-                        <h4 class="mb-2 text-sm font-bold text-gray-800">
-                            Student Checkout Details
+                        <!-- Encourage an account: payments are serious, and an
+                             account keeps lessons, PDFs and receipts safe. -->
+                        <div v-if="!account" class="cart-account">
+                            <span class="cart-account-icon"
+                                ><PhShieldCheck weight="fill"
+                            /></span>
+                            <div>
+                                <strong>{{
+                                    L(
+                                        'One quick step before you pay',
+                                        'Jeszcze jeden krok przed płatnością',
+                                    )
+                                }}</strong>
+                                <p>
+                                    {{
+                                        L(
+                                            'Create your free account so your lessons, worksheets and receipts are saved in your Student Dashboard. It takes under a minute, and your cart waits for you.',
+                                            'Załóż darmowe konto, aby lekcje, materiały i potwierdzenia płatności były zapisane w Panelu Ucznia. To mniej niż minuta, a koszyk na Ciebie poczeka.',
+                                        )
+                                    }}
+                                </p>
+                                <ol class="cart-flow">
+                                    <li>
+                                        {{ L('Create your account', 'Załóż konto') }}
+                                    </li>
+                                    <li>{{ L('Back to your cart', 'Wracasz do koszyka') }}</li>
+                                    <li>{{ L('Pay securely', 'Płacisz bezpiecznie') }}</li>
+                                </ol>
+                            </div>
+                        </div>
+                        <div v-else class="cart-account cart-account-in">
+                            <span class="cart-account-icon"
+                                ><PhUserCircle weight="fill"
+                            /></span>
+                            <div>
+                                <strong>{{
+                                    L('Signed in as', 'Zalogowano jako')
+                                }}
+                                    {{ account.name }}</strong
+                                >
+                                <p>
+                                    {{
+                                        L(
+                                            'This order will appear in your Student Dashboard.',
+                                            'To zamówienie pojawi się w Twoim Panelu Ucznia.',
+                                        )
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <template v-if="account">
+                        <h4 class="cart-step">
+                            <i>1</i>{{ L('Your Details', 'Twoje dane') }}
                         </h4>
                         <div class="grid gap-2">
                             <input
@@ -512,6 +657,7 @@ const checkoutStripe = async () => {
                             <input
                                 v-model="customerEmail"
                                 type="email"
+                                :readonly="!!account"
                                 placeholder="Your Email for Lesson Links & PDFs"
                                 class="cart-input"
                                 required
@@ -519,7 +665,10 @@ const checkoutStripe = async () => {
                         </div>
 
                         <!-- Payment Method Tabs -->
-                        <div class="payment-tabs mt-3">
+                        <h4 class="cart-step mt-3">
+                            <i>2</i>{{ L('How Would You Like To Pay?', 'Jak chcesz zapłacić?') }}
+                        </h4>
+                        <div class="payment-tabs">
                             <button
                                 type="button"
                                 class="tab-btn"
@@ -570,6 +719,7 @@ const checkoutStripe = async () => {
                                 </button>
                             </div>
                         </div>
+                        </template>
                     </div>
                 </div>
 
@@ -617,10 +767,29 @@ const checkoutStripe = async () => {
                         >
                     </div>
                     <div class="cart-total-row">
-                        <span>{{ t('cart.total') }}</span>
-                        <strong>£{{ payable.toFixed(2) }} GBP</strong>
+                        <span>{{ L('Total To Pay', 'Do zapłaty') }}</span>
+                        <strong>£{{ payable.toFixed(2) }}</strong>
                     </div>
 
+                    <!-- Visitors must have an account before paying -->
+                    <div v-if="!account" class="checkout-actions cart-gate">
+                        <a href="/checkout/account" class="cart-gate-btn">
+                            {{
+                                L(
+                                    'Create Free Account To Pay',
+                                    'Załóż konto i zapłać',
+                                )
+                            }}
+                            <i aria-hidden="true">→</i>
+                        </a>
+                        <p>
+                            {{ L('Already have an account?', 'Masz już konto?') }}
+                            <a href="/checkout/account?mode=login">{{
+                                L('Log In', 'Zaloguj się')
+                            }}</a>
+                        </p>
+                    </div>
+                    <template v-else>
                     <!-- PayPal Checkout Section -->
                     <div v-if="activeTab === 'paypal'" class="checkout-actions">
                         <!-- Official PayPal Smart Buttons Container -->
@@ -661,9 +830,16 @@ const checkoutStripe = async () => {
                         </button>
                     </div>
 
+                    </template>
+
                     <p class="secure-note">
-                        SSL 256-bit Encrypted Checkout · Instant Lesson Booking
-                        & PDF Access
+                        <PhLockKey weight="fill" />
+                        {{
+                            L(
+                                'Encrypted checkout. Your lessons and PDFs unlock right after payment.',
+                                'Szyfrowana płatność. Lekcje i pliki PDF odblokowują się zaraz po zapłacie.',
+                            )
+                        }}
                     </p>
                 </div>
             </template>
@@ -675,21 +851,22 @@ const checkoutStripe = async () => {
 .cart-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(10, 8, 12, 0.7);
-    backdrop-filter: blur(4px);
+    background: rgba(23, 10, 20, 0.62);
+    backdrop-filter: blur(5px);
     z-index: 999;
     display: flex;
     justify-content: flex-end;
 }
 
 .cart-drawer {
-    width: min(440px, 100%);
+    position: relative;
+    width: min(460px, 100%);
     height: 100%;
-    background: #ffffff;
+    background: #fff9fc;
     display: flex;
     flex-direction: column;
-    box-shadow: -10px 0 35px rgba(0, 0, 0, 0.2);
-    animation: slide-in 0.25s ease-out;
+    box-shadow: -14px 0 50px rgba(0, 0, 0, 0.28);
+    animation: slide-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes slide-in {
@@ -701,60 +878,201 @@ const checkoutStripe = async () => {
     }
 }
 
+/* glossy bubbles used across the drawer */
+.ch-bubble {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 30% 26%,
+            rgba(255, 255, 255, 1) 0 8%,
+            rgba(255, 255, 255, 0) 16%
+        ),
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 255, 255, 0) 56%,
+            rgba(255, 255, 255, 0.28) 66%,
+            rgba(186, 230, 255, 0.6) 74%,
+            rgba(255, 220, 90, 0.6) 82%,
+            rgba(255, 255, 255, 0.95) 90%,
+            rgba(255, 255, 255, 0) 93%
+        );
+    animation: ch-float 8s ease-in-out infinite;
+}
+
+@keyframes ch-float {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 4px -10px;
+    }
+}
+
 .cart-header {
-    padding: 18px 22px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 20px 22px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #f0e5ed;
-    background: #fff8fc;
+    background: var(--pink);
+    color: #fff;
+    border-radius: 0 0 26px 26px;
+    box-shadow: 0 10px 0 -4px #ffd21f;
+    z-index: 2;
+}
+
+.cart-header .b1 {
+    width: 120px;
+    height: 120px;
+    right: 40px;
+    top: -50px;
+}
+.cart-header .b2 {
+    width: 60px;
+    height: 60px;
+    left: 38%;
+    bottom: -22px;
+    animation-delay: -3s;
+}
+.cart-header .b3 {
+    width: 34px;
+    height: 34px;
+    left: 12px;
+    top: 8px;
+    animation-delay: -5s;
 }
 
 .cart-title {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+}
+
+.cart-title-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    background: #ffd21f;
+    color: var(--ink);
+    rotate: -6deg;
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
 }
 
 .cart-title h3 {
     margin: 0;
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 900;
-    color: var(--ink);
+    letter-spacing: -0.4px;
+    color: #fff;
+}
+
+.cart-title small {
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0.9;
 }
 
 .cart-close-btn {
-    background: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
     border: 0;
-    font-size: 18px;
-    font-weight: 900;
-    color: #7b7482;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
     cursor: pointer;
+    transition:
+        background-color 0.2s,
+        transform 0.3s;
+}
+
+.cart-close-btn:hover {
+    background: #fff;
+    color: var(--pink);
+    transform: rotate(90deg);
 }
 
 .cart-items-scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 16px 20px;
+    padding: 18px 18px 8px;
+}
+
+.cart-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.cart-trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid #fbd3e6;
+    font-size: 11px;
+    font-weight: 800;
+    color: #5d5663;
+}
+
+.cart-trust svg {
+    font-size: 14px;
+    color: var(--pink);
 }
 
 .cart-item-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid #f4eef3;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1.5px solid #f4e3ec;
+    box-shadow: 0 10px 22px -16px rgba(224, 6, 122, 0.4);
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+.cart-item-row:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -16px rgba(224, 6, 122, 0.5);
 }
 
 .item-icon-col {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: #fff0f8;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
     display: grid;
     place-items: center;
-    font-size: 20px;
+    font-size: 24px;
     flex-shrink: 0;
+}
+
+.tone-pink .item-icon-col {
+    background: var(--pink);
+    color: #fff;
+    rotate: -5deg;
+}
+
+.tone-yellow .item-icon-col {
+    background: #ffd21f;
+    color: var(--ink);
+    rotate: 5deg;
 }
 
 .item-info-col {
@@ -763,9 +1081,9 @@ const checkoutStripe = async () => {
 }
 
 .item-info-col h4 {
-    font-size: 13px;
-    font-weight: 800;
-    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 900;
+    margin: 0 0 3px;
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
@@ -773,7 +1091,7 @@ const checkoutStripe = async () => {
 }
 
 .item-unit-price {
-    font-size: 11px;
+    font-size: 11.5px;
     color: #8c8291;
     font-weight: 700;
 }
@@ -781,43 +1099,64 @@ const checkoutStripe = async () => {
 .item-qty-col {
     display: flex;
     align-items: center;
-    border: 1px solid #e5dbe4;
-    border-radius: 20px;
-    padding: 2px 6px;
-    gap: 6px;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: #fff0f7;
 }
 
 .qty-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
     border: 0;
-    background: none;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: var(--pink);
+    font-size: 15px;
     font-weight: 900;
+    line-height: 1;
     cursor: pointer;
-    padding: 2px 4px;
+    box-shadow: 0 2px 6px -2px rgba(224, 6, 122, 0.5);
+    transition: transform 0.15s;
+}
+
+.qty-btn:hover {
+    transform: scale(1.12);
 }
 
 .qty-num {
-    font-size: 11px;
-    font-weight: 800;
+    min-width: 20px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 900;
 }
 
 .item-total-col {
     text-align: right;
-    min-width: 65px;
+    min-width: 62px;
 }
 
 .item-total-col strong {
     display: block;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 900;
-    color: var(--pink);
+    color: var(--ink);
 }
 
 .item-remove-btn {
+    margin-top: 2px;
     background: none;
     border: 0;
-    font-size: 12px;
+    font-size: 14px;
     cursor: pointer;
-    color: #999;
+    color: #b8a9b3;
+    transition: color 0.2s;
+}
+
+.item-remove-btn:hover {
+    color: #d92d20;
 }
 
 .cart-empty-state {
@@ -826,36 +1165,302 @@ const checkoutStripe = async () => {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 40px 20px;
+    padding: 40px 28px;
     text-align: center;
 }
 
+.empty-art {
+    position: relative;
+    width: 170px;
+    height: 150px;
+    margin-bottom: 14px;
+    display: grid;
+    place-items: center;
+}
+
+.empty-art .eb1 {
+    width: 120px;
+    height: 120px;
+    left: 0;
+    top: 6px;
+}
+.empty-art .eb2 {
+    width: 54px;
+    height: 54px;
+    right: 8px;
+    bottom: 6px;
+    animation-delay: -4s;
+}
+
 .empty-emoji {
-    font-size: 50px;
-    margin-bottom: 12px;
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 28px;
+    display: grid;
+    place-items: center;
+    font-size: 44px;
+    background: #ffd21f;
+    color: var(--ink);
+    rotate: -6deg;
+    box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.35);
+}
+
+.cart-empty-state h4 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.cart-empty-state p {
+    margin: 0 0 18px;
+    max-width: 260px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #7b7482;
+}
+
+.cart-browse {
+    padding: 13px 22px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+    text-decoration: none;
+    box-shadow: 0 5px 0 #ffd21f;
+    transition: transform 0.15s;
+}
+
+.cart-browse:hover {
+    transform: translateY(-2px);
+}
+
+.cart-step {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 9px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.cart-step i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #ffd21f;
+    font-size: 11.5px;
+    font-style: normal;
 }
 
 .cart-checkout-form {
-    margin-top: 18px;
+    margin-top: 16px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 22px;
+    border: 1.5px dashed #f2bfd9;
+}
+
+.cart-account {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
     padding: 14px;
-    background: #faf7f9;
     border-radius: 14px;
-    border: 1px solid #f0e5ed;
+    background: linear-gradient(135deg, #fff0f7, #fff7cc);
+    border: 1px solid #fbd3e6;
+}
+
+.cart-account-in {
+    background: #f0faf4;
+    border-color: #cfe9d8;
+}
+
+.cart-account-icon {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    color: #fff;
+    background: var(--pink);
+}
+
+.cart-account-in .cart-account-icon {
+    background: #2e9b5f;
+}
+
+.cart-account strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.cart-account p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5d5663;
+}
+
+.cart-account small {
+    display: block;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #7d7483;
+}
+
+.cart-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.cart-account-primary,
+.cart-account-ghost {
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.cart-account-primary {
+    background: var(--pink);
+    color: #fff;
+}
+
+.cart-account-ghost {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid #e5d6e0;
+}
+
+.cart-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: f;
+}
+
+.cart-flow li {
+    counter-increment: f;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid #fbd3e6;
+    font-size: 11px;
+    font-weight: 800;
+    color: #3b3442;
+}
+
+.cart-flow li::before {
+    content: counter(f);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--pink);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.cart-gate-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 900;
+    text-decoration: none;
+    box-shadow: 0 5px 0 #ffd21f;
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+}
+
+.cart-gate-btn i {
+    font-style: normal;
+    font-size: 18px;
+    transition: transform 0.2s;
+}
+
+.cart-gate-btn:hover {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 #ffd21f;
+}
+
+.cart-gate-btn:hover i {
+    transform: translateX(4px);
+}
+
+.cart-gate p {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #7b7482;
+}
+
+.cart-gate p a {
+    color: var(--pink);
+    font-weight: 900;
+    text-decoration: underline;
+}
+
+.cart-account-after {
+    display: block;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff0f7;
+    border: 1px solid #fbd3e6;
+    color: var(--pink-dark, #b80064);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
 }
 
 .cart-input {
     width: 100%;
-    padding: 9px 12px;
-    border: 1px solid #ddd2dc;
-    border-radius: 8px;
-    font-size: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid #eadde5;
+    border-radius: 14px;
+    font-size: 13px;
     background: white;
     outline: none;
 }
 .cart-input:focus {
     border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(224, 6, 122, 0.12);
 }
 
+/* tail */
 .payment-tabs {
     display: flex;
     gap: 8px;
@@ -863,63 +1468,79 @@ const checkoutStripe = async () => {
 
 .tab-btn {
     flex: 1;
-    border: 1px solid #ddd2dc;
-    background: white;
-    border-radius: 8px;
-    padding: 8px;
-    font-size: 11px;
-    font-weight: 800;
+    border: 1.5px solid #eadde5;
+    background: #fff;
+    border-radius: 14px;
+    padding: 11px 8px;
+    font-size: 12.5px;
+    font-weight: 900;
     cursor: pointer;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        transform 0.15s;
+}
+
+.tab-btn:hover {
+    border-color: var(--pink);
 }
 
 .tab-btn.active {
     background: var(--ink);
-    color: white;
+    color: #ffd21f;
     border-color: var(--ink);
+    transform: translateY(-1px);
 }
 
 .cart-footer {
-    padding: 18px 22px;
-    border-top: 1px solid #f0e5ed;
-    background: #ffffff;
+    padding: 16px 20px 18px;
+    border-top: 2px dashed #f2bfd9;
+    background: #fff;
+    box-shadow: 0 -14px 26px -20px rgba(224, 6, 122, 0.45);
 }
 
 .cart-coupon {
     display: flex;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    padding: 5px;
+    border-radius: 999px;
+    background: #fff7cc;
+    border: 1.5px dashed #e6b800;
 }
 
 .cart-coupon input {
     flex: 1;
     min-width: 0;
-    padding: 9px 12px;
-    border: 1.5px solid #e6dfe4;
-    border-radius: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
 }
 
 .cart-coupon input:focus {
     outline: none;
-    border-color: #e0067a;
 }
 
 .cart-coupon button {
-    padding: 9px 14px;
+    padding: 8px 18px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 999px;
     background: #17151b;
-    color: #fff;
+    color: #ffd21f;
     font: inherit;
-    font-weight: 800;
-    font-size: 13px;
+    font-weight: 900;
+    font-size: 12.5px;
     cursor: pointer;
 }
 
 .cart-coupon button:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
@@ -933,29 +1554,35 @@ const checkoutStripe = async () => {
 .cart-discount-row {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: #e9f8ef;
     color: #137a44;
-    font-size: 13.5px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 900;
 }
 
 .cart-total-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
+    align-items: baseline;
+    margin-bottom: 12px;
 }
 
 .cart-total-row span {
-    font-size: 14px;
-    font-weight: 800;
-    color: #6d6874;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #8c8291;
 }
 
 .cart-total-row strong {
-    font-size: 22px;
+    font-size: 30px;
     font-weight: 900;
-    color: var(--ink);
+    letter-spacing: -0.8px;
+    color: var(--pink);
 }
 
 .paypal-btn {
@@ -963,20 +1590,20 @@ const checkoutStripe = async () => {
     background: #ffc439;
     color: #111;
     border: 0;
-    border-radius: 30px;
-    padding: 14px;
-    font-size: 13px;
+    border-radius: 999px;
+    padding: 15px;
+    font-size: 14px;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(255, 196, 57, 0.4);
+    box-shadow: 0 5px 0 #d9a21a;
     transition:
-        transform 0.2s,
-        background 0.2s;
+        transform 0.15s,
+        box-shadow 0.15s;
 }
 
 .paypal-btn:hover {
-    background: #f4b41a;
-    transform: translateY(-2px);
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 #d9a21a;
 }
 
 .stripe-btn {
@@ -984,55 +1611,102 @@ const checkoutStripe = async () => {
     background: #635bff;
     color: white;
     border: 0;
-    border-radius: 30px;
-    padding: 14px;
-    font-size: 13px;
+    border-radius: 999px;
+    padding: 15px;
+    font-size: 14px;
     font-weight: 900;
     cursor: pointer;
+    box-shadow: 0 5px 0 #4338ca;
     transition:
-        transform 0.2s,
-        background 0.2s;
+        transform 0.15s,
+        box-shadow 0.15s;
 }
 
 .stripe-btn:hover {
-    background: #5046e5;
-    transform: translateY(-2px);
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 #4338ca;
 }
 
 .secure-note {
-    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 700;
     color: #8c8291;
     text-align: center;
-    margin: 10px 0 0;
+    margin: 12px 0 0;
+}
+
+.secure-note svg {
+    flex-shrink: 0;
+    color: #2e9b5f;
+    font-size: 14px;
 }
 
 .cart-success-view {
+    position: relative;
+    overflow: hidden;
     flex: 1;
     padding: 40px 24px;
     text-align: center;
 }
 
+.cart-success-view .sb1 {
+    width: 150px;
+    height: 150px;
+    right: -50px;
+    top: 10px;
+}
+.cart-success-view .sb2 {
+    width: 80px;
+    height: 80px;
+    left: -20px;
+    bottom: 80px;
+    animation-delay: -4s;
+}
+
 .success-confetti {
-    font-size: 54px;
-    margin-bottom: 14px;
+    font-size: 78px;
+    line-height: 1;
+    color: #2e9b5f;
+    margin-bottom: 12px;
+    animation: ch-float 4s ease-in-out infinite;
 }
 
 .cart-success-view h3 {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 900;
     color: var(--ink);
     margin: 0 0 10px;
 }
 
 .order-summary-box {
-    background: #fff8fc;
-    border: 1px solid #f3b9d7;
-    border-radius: 12px;
-    padding: 14px;
+    position: relative;
+    background: #fff;
+    border: 1.5px dashed #f2bfd9;
+    border-radius: 18px;
+    padding: 16px;
     text-align: left;
-    font-size: 12px;
+    font-size: 12.5px;
     margin: 20px 0;
     display: grid;
-    gap: 8px;
+    gap: 9px;
+}
+
+.order-summary-box > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ch-bubble,
+    .success-confetti,
+    .cart-drawer {
+        animation: none;
+    }
 }
 </style>

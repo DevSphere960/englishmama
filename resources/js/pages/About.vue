@@ -19,6 +19,7 @@ import SiteFooter from '../components/SiteFooter.vue';
 import YellowCreativeSection from '../components/YellowCreativeSection.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
+import PageHero from '../components/PageHero.vue';
 import TopicMarquee from '../components/TopicMarquee.vue';
 import { useTranslations } from '../composables/useTranslations';
 import '../../css/english-coach.css';
@@ -191,7 +192,22 @@ const credentials = [
         <SiteHeader />
 
         <main>
-            <!-- Meet your coach: same design as the coach intro on the home page -->
+            <!-- Same pink header (with breadcrumb) as Services, Contact and Free Trial -->
+            <PageHero
+                big-bubbles
+                :crumb="L('About Us', 'O nas')"
+                :eyebrow="L('Our story', 'Nasza historia')"
+                :title="L('Learn English with', 'Ucz się angielskiego z')"
+                :highlight="L('two friendly coaches', 'dwiema życzliwymi trenerkami')"
+                :description="
+                    L(
+                        'Warm, honest and fun lessons from London, built around how Polish speakers really learn.',
+                        'Ciepłe, szczere i zabawne lekcje z Londynu, stworzone z myślą o tym, jak naprawdę uczą się Polacy.',
+                    )
+                "
+            />
+
+            <!-- Meet your coaches: same design as the coach intro on the home page -->
             <YellowCreativeSection
                 variant="about"
                 :stats="stats"
@@ -776,21 +792,21 @@ const credentials = [
 }
 
 .soap.w1 {
-    width: 110px;
-    height: 110px;
+    width: 240px;
+    height: 240px;
     top: 120px;
     right: 12%;
 }
 .soap.w2 {
-    width: 54px;
-    height: 54px;
+    width: 140px;
+    height: 140px;
     bottom: 120px;
     left: 6%;
     animation-delay: -4s;
 }
 .soap.w3 {
-    width: 76px;
-    height: 76px;
+    width: 190px;
+    height: 190px;
     bottom: 60px;
     right: 30%;
     animation-delay: -2s;
@@ -1309,30 +1325,30 @@ const credentials = [
 }
 
 .s1 {
-    width: 120px;
-    height: 120px;
-    top: -40px;
-    left: 46%;
+    width: 300px;
+    height: 300px;
+    top: -110px;
+    left: 44%;
 }
 .s2 {
-    width: 64px;
-    height: 64px;
-    top: 30%;
-    right: 3%;
+    width: 210px;
+    height: 210px;
+    top: 24%;
+    right: -2%;
     animation-delay: -3s;
 }
 .s3 {
-    width: 40px;
-    height: 40px;
-    bottom: 16%;
-    left: 3%;
+    width: 170px;
+    height: 170px;
+    bottom: 8%;
+    left: -1%;
     animation-delay: -6s;
 }
 .s4 {
-    width: 86px;
-    height: 86px;
-    bottom: -20px;
-    right: 22%;
+    width: 230px;
+    height: 230px;
+    bottom: -60px;
+    right: 20%;
     animation-delay: -1.5s;
     z-index: 2;
 }
@@ -1340,10 +1356,10 @@ const credentials = [
 .soap-photo {
     z-index: 3;
     top: 0;
-    left: 38%;
-    width: 136px;
-    height: 136px;
-    padding: 10px;
+    left: 36%;
+    width: 200px;
+    height: 200px;
+    padding: 12px;
     animation-duration: 7s;
 }
 
@@ -1556,10 +1572,24 @@ const credentials = [
         left: 0;
     }
     .soap-photo {
-        width: 96px;
-        height: 96px;
-        padding: 7px;
-        left: 36%;
+        width: 130px;
+        height: 130px;
+        padding: 8px;
+        left: 30%;
+    }
+    .s1 {
+        width: 190px;
+        height: 190px;
+        top: -70px;
+    }
+    .s3 {
+        width: 120px;
+        height: 120px;
+    }
+    .s4 {
+        width: 150px;
+        height: 150px;
+        right: 4%;
     }
     .xp-shout {
         font-size: 13px;

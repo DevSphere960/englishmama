@@ -421,7 +421,7 @@ const saveSettings = () => {
               class="dash-story-row"
             >
               <div class="story-preview-bubble" :class="{ 'is-trending': story.is_trending }">
-                <img :src="story.thumbnail_url || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80'" :alt="story.title" />
+                <img :src="story.thumbnail_url || '/images/coach-avatar.jpg'" :alt="story.title" />
               </div>
               <div class="flex-1">
                 <div class="flex items-center gap-2">
@@ -820,7 +820,7 @@ const saveSettings = () => {
           <label class="block text-xs font-bold mb-1">Select Page to Edit SEO Tags:</label>
           <select v-model="selectedSeoKey" class="dash-input max-w-sm" @change="onSelectSeoPage">
             <option value="home">Home Page (Strona Główna)</option>
-            <option value="about">About Me (O Mnie)</option>
+            <option value="about">About Us (O Nas)</option>
             <option value="services">Services & Packages (Usługi i Pakiety)</option>
             <option value="booking">Booking / Trial Consultation (Rezerwacja)</option>
             <option value="contact">Contact & WhatsApp (Kontakt)</option>
