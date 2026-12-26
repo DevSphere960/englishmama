@@ -184,10 +184,10 @@ test('an enquiry is saved even when the mail server is broken', function () {
 });
 
 test('the coach-only pages are closed to students and visitors', function () {
-    $urls = ['/coach', '/coach/email', '/coach/payments', '/coach/calendar', '/coach/coupons', '/coach/signature'];
+    $urls = ['/coach/email', '/coach/payments', '/coach/calendar', '/coach/coupons', '/coach/signature'];
 
     foreach ($urls as $url) {
-        $this->get($url)->assertRedirect('/login');
+        $this->get($url)->assertRedirect('/coach');
     }
 
     $this->actingAs(student());

@@ -28,7 +28,7 @@ class CoachLoginController extends Controller
 
         if ($user) {
             return $user->isAdmin()
-                ? app()->call([OverviewController::class, 'index'])
+                ? app()->call([app(OverviewController::class), 'index'])
                 : redirect('/student');
         }
 

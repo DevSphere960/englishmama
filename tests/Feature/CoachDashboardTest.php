@@ -60,7 +60,10 @@ test('students get the student dashboard and cannot open coach pages', function 
 
     $this->actingAs($student)->get('/student')->assertInertia(fn ($p) => $p->component('StudentDashboard')->has('messages'));
 
-    foreach (['/coach', '/coach/calendar', '/coach/students', '/coach/revenue', '/coach/coupons', '/coach/messages', '/coach/enquiries'] as $url) {
+    // /coach itself is the coach door: students are simply sent to their own space.
+    $this->actingAs($student)->get('/coach')->assertRedirect('/student');
+
+    foreach (['/coach/calendar', '/coach/students', '/coach/revenue', '/coach/coupons', '/coach/messages', '/coach/enquiries'] as $url) {
         $this->actingAs($student)->get($url)->assertForbidden();
     }
 });
