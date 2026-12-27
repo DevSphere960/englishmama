@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\DemoLesson;
+use App\Models\LearningMaterial;
+use App\Models\Order;
 use App\Models\Story;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -99,6 +101,7 @@ test('a Short goes in the stories bar and a Video stays in the video lists only'
 });
 
 test('demo lesson videos can be uploaded in pieces', function () {
+    Storage::fake('public');
     $coach = demoCoach();
     $id = (string) Str::uuid();
 
@@ -152,4 +155,39 @@ test('demo lesson covers refuse scripted SVG and other file types', function () 
     $this->actingAs($coach)->post('/admin/demo-lessons', ['title' => 'Doc', 'media_url' => 'https://youtu.be/x', 'thumbnail_file' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])
         ->assertSessionHasErrors('thumbnail_file');
     expect(DemoLesson::count())->toBe(0);
+});
+
+test('the shop lists free and paid PDFs and never reveals a paid file address', function () {
+    LearningMaterial::create(['slug' => 'free-one', 'title' => 'Free One', 'price' => 0, 'file_url' => '/storage/x/free.pdf', 'category' => 'speaking', 'level' => 'B1', 'type' => 'PDF', 'is_active' => true]);
+    LearningMaterial::create(['slug' => 'paid-one', 'title' => 'Paid One', 'price' => 5, 'file_url' => '/storage/x/secret.pdf', 'category' => 'speaking', 'level' => 'B1', 'type' => 'PDF', 'is_active' => true]);
+
+    $this->get('/shop')->assertOk()->assertInertia(fn ($p) => $p
+        ->component('Shop')
+        ->has('items', 2)
+        ->where('items', fn ($items) => ! str_contains(json_encode($items), 'secret.pdf')));
+
+    // other pages do not leak the paid file either
+    $this->get('/services')->assertInertia(fn ($p) => $p
+        ->where('materials', fn ($m) => ! str_contains(json_encode($m), 'secret.pdf')));
+});
+
+test('paid PDFs download only after purchase, free ones for everyone', function () {
+    Storage::fake('public');
+    $paid = LearningMaterial::create(['slug' => 'paid-two', 'title' => 'Paid Two', 'price' => 5, 'file_url' => 'https://files.example.com/p.pdf', 'category' => 'speaking', 'level' => 'B1', 'type' => 'PDF', 'is_active' => true]);
+    LearningMaterial::create(['slug' => 'free-two', 'title' => 'Free Two', 'price' => 0, 'file_url' => 'https://files.example.com/f.pdf', 'category' => 'speaking', 'level' => 'B1', 'type' => 'PDF', 'is_active' => true]);
+
+    $this->get('/shop/download/free-two')->assertRedirect('https://files.example.com/f.pdf');
+    expect(LearningMaterial::where('slug', 'free-two')->value('downloads_count'))->toBe(1);
+
+    $student = User::factory()->create(['role' => 'student']);
+    $this->actingAs($student)->get('/shop/download/paid-two')->assertRedirect('/shop?q=Paid+Two');
+
+    Order::create([
+        'order_number' => 'EM-TEST1', 'user_id' => $student->id, 'customer_name' => 'S', 'customer_email' => $student->email,
+        'payment_method' => 'paypal', 'items' => [['id' => 'mat-'.$paid->id, 'name' => 'Paid Two', 'price' => 5]],
+        'subtotal' => 5, 'discount' => 0, 'total' => 5, 'currency' => 'GBP', 'payment_status' => 'completed',
+    ]);
+
+    $this->actingAs($student)->get('/shop/download/paid-two')->assertRedirect('https://files.example.com/p.pdf');
+    $this->actingAs($student)->get('/shop')->assertInertia(fn ($p) => $p->where('owned', [$paid->id]));
 });

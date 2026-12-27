@@ -21,7 +21,8 @@ const dictionary: Record<string, Record<Locale, string>> = {
     // Navigation
     'nav.home': { en: 'Home', pl: 'Start' },
     'nav.about': { en: 'About Us', pl: 'O Nas' },
-    'nav.services': { en: 'Packages & Shop', pl: 'Pakiety & Sklep' },
+    'nav.services': { en: 'Packages', pl: 'Pakiety' },
+    'nav.shop': { en: 'Shop', pl: 'Sklep' },
     'nav.booking': { en: 'Free Trial', pl: 'Darmowa Lekcja' },
     'nav.contact': { en: 'Contact', pl: 'Kontakt' },
     'nav.stories': { en: 'Instagram Stories', pl: 'Relacje Instagram' },
@@ -77,12 +78,12 @@ const dictionary: Record<string, Record<Locale, string>> = {
         pl: 'Codzienna Dawka Wiedzy',
     },
     'stories.title': {
-        en: 'Trending Lessons & PDFs',
-        pl: 'Relacje & Rolki na Instagramie',
+        en: 'Latest Stories by English Mama',
+        pl: 'Najnowsze relacje English Mama',
     },
     'stories.desc': {
-        en: 'Tap any bubble to watch real-life British tips or download cheat sheet PDFs!',
-        pl: 'Kliknij kółko, aby obejrzeć filmik lub pobrać darmowy poradnik PDF!',
+        en: 'Tap any bubble to watch quick, real-life British English tips from your coaches.',
+        pl: 'Kliknij kółko, aby obejrzeć krótkie, prawdziwe wskazówki brytyjskiej angielszczyzny od Waszych trenerek.',
     },
     'stories.trending': { en: 'TRENDING', pl: 'NA CZASIE' },
     'stories.video': { en: 'Video', pl: 'Wideo' },

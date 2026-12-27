@@ -36,7 +36,6 @@ test('home page renders successfully with stories and packages', function () {
         ->has('stories')
         ->has('packages')
         ->has('demoLessons')
-        ->has('learningTabs')
     );
 });
 

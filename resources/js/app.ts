@@ -39,6 +39,7 @@ void createInertiaApp({
             'Category',
             'Detail',
             'CoachLogin',
+            'Shop',
         ];
         if (publicPages.includes(name)) {
             return null;

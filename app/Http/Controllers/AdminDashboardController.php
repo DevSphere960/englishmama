@@ -145,6 +145,7 @@ class AdminDashboardController extends Controller
             ['about', 'About me', '/about', 'Your story and credentials.'],
             ['services', 'Services & packages', '/services', 'Your lessons and prices. Also used for any category without its own text.'],
             ['booking', 'Book a lesson', '/booking', 'The free consultation and booking page.'],
+            ['shop', 'Shop', '/shop', 'Your free and paid PDFs.'],
             ['contact', 'Contact', '/contact', 'How to get in touch.'],
         ] as [$key, $label, $path, $hint]) {
             $add($key, 'Main pages', $label, $path, $hint);

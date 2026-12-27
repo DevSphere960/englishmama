@@ -79,6 +79,14 @@ class DemoLessonController extends Controller
         return back()->with('success', $demoLesson->is_active ? 'Lesson is now on the website.' : 'Lesson is hidden from the website.');
     }
 
+    /** Star a lesson so it is shown first (the big card) on the website. */
+    public function feature(DemoLesson $demoLesson): RedirectResponse
+    {
+        $demoLesson->update(['is_featured' => ! $demoLesson->is_featured]);
+
+        return back();
+    }
+
     public function destroy(DemoLesson $demoLesson): RedirectResponse
     {
         $demoLesson->delete();

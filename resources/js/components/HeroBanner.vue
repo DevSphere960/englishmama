@@ -133,6 +133,9 @@ const onHeroLeave = () => {
 
                 <!-- Outlined Circles -->
                 <span class="m-shape m-circle c1 float-s3"></span>
+                <!-- Glossy soap bubbles on the pink side -->
+                <span class="m-bubble mb1"></span>
+                <span class="m-bubble mb2"></span>
                 <span class="m-shape m-circle c2 float-s1"></span>
 
                 <!-- Zigzag Lightning Squiggles -->
@@ -475,6 +478,46 @@ const onHeroLeave = () => {
 .c2 {
     bottom: 32%;
     right: 42%;
+}
+
+/* Glossy soap bubbles (pink side) */
+.m-bubble {
+    position: absolute;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 9%, transparent 22%),
+        radial-gradient(circle at 70% 78%, rgba(255, 255, 255, 0.35) 0 6%, transparent 18%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.4) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+        inset -10px -12px 26px rgba(255, 255, 255, 0.22),
+        0 14px 30px -12px rgba(120, 0, 60, 0.45);
+    animation: bubble-bob 6s ease-in-out infinite alternate;
+}
+.mb1 {
+    width: 150px;
+    height: 150px;
+    left: 1.5%;
+    bottom: 9%;
+}
+.mb2 {
+    width: 84px;
+    height: 84px;
+    left: 17%;
+    top: 9%;
+    animation-duration: 4.6s;
+    animation-delay: -2s;
+}
+@keyframes bubble-bob {
+    0% { transform: translateY(0) translateX(0); }
+    100% { transform: translateY(-16px) translateX(6px); }
+}
+@media (max-width: 1100px) {
+    .mb1 { width: 110px; height: 110px; }
+    .mb2 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .m-bubble { animation: none; }
 }
 
 /* Zigzag Squiggles */

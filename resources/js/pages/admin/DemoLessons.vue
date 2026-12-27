@@ -4,6 +4,11 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import {
     PhCheckCircle,
     PhEye,
+    PhEyeSlash,
+    PhMagicWand,
+    PhMagnifyingGlass,
+    PhUsers,
+    PhVideoCamera,
     PhImage,
     PhInfo,
     PhLink,
@@ -15,7 +20,8 @@ import {
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import FileUploader from '@/components/admin/FileUploader.vue';
-import { isDirectVideo, readVideoDuration } from '@/lib/duration';
+import MediaPlayer from '@/components/MediaPlayer.vue';
+import { captureVideoFrame, isDirectVideo, readVideoDuration } from '@/lib/duration';
 
 const props = defineProps<{
     lessons: Array<Record<string, any>>;
@@ -54,7 +60,9 @@ watch(source, (v) => {
 
 const thumbPreview = ref('');
 const setThumbFile = (e: Event) => {
-    const file = (e.target as HTMLInputElement).files?.[0] ?? null;
+    setCover((e.target as HTMLInputElement).files?.[0] ?? null);
+};
+const setCover = (file: File | null) => {
     form.thumbnail_file = file;
     if (thumbPreview.value.startsWith('blob:')) URL.revokeObjectURL(thumbPreview.value);
     // Browsers cannot preview TIFF; it is converted to PNG when you save.
@@ -75,12 +83,32 @@ onBeforeUnmount(() => {
 const shown = computed(() => props.lessons.filter((l) => l.is_active).length);
 const plays = computed(() => props.lessons.reduce((n, l) => n + (l.views_count || 0), 0));
 
+// List tools: search + show/hide filter
+const search = ref('');
+const filter = ref<'all' | 'live' | 'hidden'>('all');
+const visible = computed(() => {
+    const q = search.value.trim().toLowerCase();
+
+    return props.lessons.filter((l) => {
+        if (filter.value === 'live' && !l.is_active) return false;
+        if (filter.value === 'hidden' && l.is_active) return false;
+
+        return !q || `${l.title} ${l.title_pl ?? ''} ${l.description ?? ''} ${l.level ?? ''}`.toLowerCase().includes(q);
+    });
+});
+
+const preview = ref<Record<string, any> | null>(null);
+const feature = (l: Record<string, any>) =>
+    router.post(`/admin/demo-lessons/${l.id}/feature`, {}, { preserveScroll: true });
+
 const edit = (l?: Record<string, any>) => {
     session.value++;
     form.clearErrors();
     form.defaults(blank());
     form.reset();
     thumbPreview.value = '';
+    pickedFile.value = null;
+    coverNote.value = '';
     if (l)
         Object.assign(
             form,
@@ -96,9 +124,35 @@ const edit = (l?: Record<string, any>) => {
     open.value = true;
 };
 
+// The video the coach just picked, kept so a cover can be taken from it.
+const pickedFile = ref<File | null>(null);
+const coverBusy = ref(false);
+const coverNote = ref('');
+
+const coverFromVideo = async (quiet = false) => {
+    const src = pickedFile.value ?? (isDirectVideo(form.media_url) ? form.media_url : null);
+    if (!src) {
+        if (!quiet) coverNote.value = 'A cover can only be taken from an uploaded video or a direct video file. For YouTube, upload a picture instead.';
+        return;
+    }
+    coverBusy.value = true;
+    coverNote.value = '';
+    const file = await captureVideoFrame(src);
+    coverBusy.value = false;
+    if (file) {
+        setCover(file);
+        coverNote.value = 'Cover picked from your video. You can change it below.';
+    } else if (!quiet) {
+        coverNote.value = 'Could not read a picture from this video. Please upload a cover picture.';
+    }
+};
+
 const autoLength = async (file: File) => {
+    pickedFile.value = file;
     const d = await readVideoDuration(file);
     if (d) form.duration = d;
+    // No cover yet? Use a frame from the video, so every lesson has a picture.
+    if (!coverSrc.value) await coverFromVideo(true);
 };
 watch(
     () => form.media_url,
@@ -132,60 +186,71 @@ const remove = (l: Record<string, any>) => {
             <span class="a-kicker">Content</span>
             <h1 class="a-title">Demo Lessons</h1>
             <p class="a-sub">
-                Free sample lessons that visitors can watch on the Free Trial
-                page before they book. {{ shown }} on the website,
-                {{ plays }} plays so far.
+                Free sample lessons that visitors watch on the Home and Free
+                Trial pages before they book.
             </p>
         </div>
         <div class="a-head-actions">
-            <button type="button" class="a-btn primary" @click="edit()">
-                + Add Demo Lesson
-            </button>
+            <a href="/booking" target="_blank" rel="noopener" class="a-btn">View On Website</a>
+            <button type="button" class="a-btn primary" @click="edit()">+ Add Demo Lesson</button>
         </div>
     </div>
 
-    <section v-if="!lessons.length" class="a-card">
-        <div class="a-empty">
-            <strong>No demo lessons yet</strong>
-            Add a short sample lesson. Visitors watch it on the Free Trial page
-            and are much more likely to book.
+    <section class="dl-stats" aria-label="Summary">
+        <div class="dl-stat"><span class="ic pink"><PhVideoCamera weight="duotone" /></span><div><strong>{{ lessons.length }}</strong><small>Lessons</small></div></div>
+        <div class="dl-stat"><span class="ic green"><PhEye weight="duotone" /></span><div><strong>{{ shown }}</strong><small>Live on website</small></div></div>
+        <div class="dl-stat"><span class="ic grey"><PhEyeSlash weight="duotone" /></span><div><strong>{{ lessons.length - shown }}</strong><small>Hidden</small></div></div>
+        <div class="dl-stat"><span class="ic yellow"><PhUsers weight="duotone" /></span><div><strong>{{ plays }}</strong><small>Total plays</small></div></div>
+    </section>
+
+    <section v-if="lessons.length" class="dl-tools-bar">
+        <label class="dl-search">
+            <PhMagnifyingGlass />
+            <input v-model="search" type="search" placeholder="Search your lessons…" aria-label="Search lessons" />
+        </label>
+        <div class="dl-seg" role="tablist">
+            <button v-for="f in [['all', 'All'], ['live', 'Live'], ['hidden', 'Hidden']]" :key="f[0]" type="button" role="tab" :class="{ on: filter === f[0] }" :aria-selected="filter === f[0]" @click="filter = f[0] as any">{{ f[1] }}</button>
         </div>
     </section>
 
+    <section v-if="!lessons.length" class="dl-empty">
+        <span class="dl-empty-ic"><PhVideoCamera weight="duotone" /></span>
+        <h2>Add your first demo lesson</h2>
+        <p>A short sample lesson makes visitors far more likely to book. Upload a video (up to 100 MB) or paste a YouTube link. The length and cover picture are filled in for you.</p>
+        <button type="button" class="a-btn primary" @click="edit()">+ Add Demo Lesson</button>
+    </section>
+
+    <p v-else-if="!visible.length" class="dl-none">No lessons match your search.</p>
+
     <div v-else class="dl-grid">
-        <article
-            v-for="l in lessons"
-            :key="l.id"
-            class="dl-card"
-            :class="{ off: !l.is_active }"
-        >
-            <div class="dl-thumb">
+        <article v-for="l in visible" :key="l.id" class="dl-card" :class="{ off: !l.is_active }">
+            <button type="button" class="dl-thumb" :aria-label="`Preview ${l.title}`" @click="preview = l">
                 <img v-if="l.thumbnail_url" :src="l.thumbnail_url" alt="" loading="lazy" />
+                <video v-else-if="isDirectVideo(l.media_url)" :src="`${l.media_url}#t=1`" preload="metadata" muted playsinline tabindex="-1"></video>
                 <span class="dl-play"><PhPlay weight="fill" /></span>
-                <div class="dl-badges">
-                    <span class="dl-badge star" v-if="l.is_featured"><PhStar weight="fill" /> Featured</span>
-                    <span v-else></span>
-                    <span class="dl-badge" v-if="l.duration">{{ l.duration }}</span>
-                </div>
-            </div>
+                <span class="dl-status" :class="l.is_active ? 'live' : 'hid'">{{ l.is_active ? 'Live' : 'Hidden' }}</span>
+                <span v-if="l.duration" class="dl-dur">{{ l.duration }}</span>
+            </button>
+            <button type="button" class="dl-star" :class="{ on: l.is_featured }" :title="l.is_featured ? 'Featured. Click to remove.' : 'Click to feature'" :aria-label="l.is_featured ? 'Remove from featured' : 'Make featured'" @click="feature(l)">
+                <PhStar :weight="l.is_featured ? 'fill' : 'regular'" />
+            </button>
             <div class="dl-body">
-                <span v-if="l.level" class="a-pill pink" style="align-self: flex-start">{{ l.level }}</span>
+                <div class="dl-tags">
+                    <span v-if="l.level" class="a-pill pink">{{ l.level }}</span>
+                    <span v-if="l.is_featured" class="a-pill yellow">Featured</span>
+                </div>
                 <h3>{{ l.title }}</h3>
                 <p>{{ l.description || 'No description yet.' }}</p>
             </div>
             <div class="dl-foot">
                 <span class="dl-views"><PhEye /> {{ l.views_count }} plays</span>
                 <div class="dl-tools">
-                    <label class="sf-switch" :title="l.is_active ? 'Shown on the website' : 'Hidden from the website'">
+                    <label class="sf-switch" :title="l.is_active ? 'Live on the website. Click to hide.' : 'Hidden. Click to show.'">
                         <input type="checkbox" role="switch" :checked="l.is_active" @change="toggle(l)" />
                         <span class="sf-track"><span class="sf-thumb"></span></span>
                     </label>
-                    <button type="button" class="a-btn ghost sm icon" :aria-label="`Edit ${l.title}`" @click="edit(l)">
-                        <PhPencilSimple />
-                    </button>
-                    <button type="button" class="a-btn ghost sm icon danger" :aria-label="`Delete ${l.title}`" @click="remove(l)">
-                        <PhTrash />
-                    </button>
+                    <button type="button" class="a-btn ghost sm icon" :aria-label="`Edit ${l.title}`" @click="edit(l)"><PhPencilSimple /></button>
+                    <button type="button" class="a-btn ghost sm icon danger" :aria-label="`Delete ${l.title}`" @click="remove(l)"><PhTrash /></button>
                 </div>
             </div>
         </article>
@@ -267,7 +332,13 @@ const remove = (l: Record<string, any>) => {
                                 <label for="dl-thumb">Or paste a picture link <span class="sf-opt">Optional</span></label>
                                 <input id="dl-thumb" v-model="form.thumbnail_url" class="a-input" placeholder="https://…" />
                             </div>
-                            <button v-if="coverSrc" type="button" class="sf-linkbtn" @click="clearCover">Remove Picture</button>
+                            <div class="dl-cover-btns">
+                                <button type="button" class="a-btn sm" :disabled="coverBusy" @click="coverFromVideo()">
+                                    <PhMagicWand /> {{ coverBusy ? 'Taking picture…' : 'Use A Frame From The Video' }}
+                                </button>
+                                <button v-if="coverSrc" type="button" class="sf-linkbtn" @click="clearCover">Remove Picture</button>
+                            </div>
+                            <span v-if="coverNote" class="sf-hint">{{ coverNote }}</span>
                         </div>
                     </div>
                 </section>
@@ -381,6 +452,13 @@ const remove = (l: Record<string, any>) => {
                 {{ form.processing ? 'Publishing…' : busy > 0 ? 'Uploading Video…' : form.id ? 'Save Changes' : 'Publish Lesson' }}
             </button>
         </template>
+    </AdmModal>
+
+    <AdmModal :open="!!preview" :title="preview?.title || 'Preview'" wide @close="preview = null">
+        <div v-if="preview" class="dl-preview">
+            <MediaPlayer :src="preview.media_url" :poster="preview.thumbnail_url || ''" :autoplay="true" />
+            <p v-if="preview.description">{{ preview.description }}</p>
+        </div>
     </AdmModal>
 </template>
 
@@ -848,119 +926,113 @@ const remove = (l: Record<string, any>) => {
     }
 }
 
-/* Demo lesson cards */
-.dl-grid {
+/* Demo lesson page */
+.dl-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
 }
-.dl-card {
+.dl-stat {
     display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
     border: 1px solid var(--a-line);
     border-radius: 18px;
     background: var(--a-surface);
+}
+.dl-stat strong { display: block; font-size: 26px; line-height: 1; font-weight: 800; }
+.dl-stat small { color: var(--a-muted); font-size: 12.5px; font-weight: 600; }
+.dl-stat .ic {
+    display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; font-size: 24px;
+}
+.ic.pink { background: #ffe3f1; color: var(--a-pink); }
+.ic.green { background: #dcf7e8; color: #0b8a4b; }
+.ic.grey { background: #ececf1; color: #6b6573; }
+.ic.yellow { background: #fff1b8; color: #8a6700; }
+
+.dl-tools-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.dl-search {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; max-width: 420px; height: 44px; padding: 0 14px;
+    border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-surface); color: var(--a-muted);
+}
+.dl-search:focus-within { border-color: var(--a-pink); box-shadow: 0 0 0 3px rgba(224, 6, 122, 0.12); }
+.dl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--a-ink); }
+.dl-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--a-surface); border: 1px solid var(--a-line); }
+.dl-seg button {
+    padding: 8px 18px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 700; color: var(--a-muted);
+}
+.dl-seg button.on { background: var(--a-ink, #17151b); color: #fff; }
+
+.dl-empty {
+    max-width: 560px; margin: 30px auto; padding: 40px 28px; text-align: center;
+    border: 2px dashed var(--a-line); border-radius: 24px; background: var(--a-surface);
+}
+.dl-empty-ic {
+    display: inline-grid; place-items: center; width: 84px; height: 84px; margin-bottom: 12px; border-radius: 50%;
+    background: #ffe3f1; color: var(--a-pink); font-size: 42px;
+}
+.dl-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
+.dl-empty p { margin: 0 0 18px; color: var(--a-muted); line-height: 1.55; }
+.dl-none { padding: 30px; text-align: center; color: var(--a-muted); }
+
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.dl-card {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--a-line); border-radius: 20px; background: var(--a-surface);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.dl-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 34px -18px rgba(23, 21, 27, 0.35);
-}
-.dl-card.off {
-    opacity: 0.62;
-}
+.dl-card:hover { transform: translateY(-3px); box-shadow: 0 20px 36px -20px rgba(23, 21, 27, 0.4); }
+.dl-card.off .dl-thumb { filter: grayscale(0.85); opacity: 0.8; }
 .dl-thumb {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: linear-gradient(135deg, var(--a-pink), #ff7ab8 55%, #ffd21f);
-    display: grid;
-    place-items: center;
-    color: #fff;
+    position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; overflow: hidden;
+    aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--a-pink), #ff7ab8 55%, #ffd21f);
 }
-.dl-thumb img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+.dl-thumb img, .dl-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.dl-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.45)); }
 .dl-play {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--a-pink);
-    font-size: 24px;
-    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.4);
+    position: absolute; z-index: 2; left: 50%; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+    border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: var(--a-pink); font-size: 24px;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5); transition: transform 0.2s ease;
 }
-.dl-badges {
-    position: absolute;
-    left: 10px;
-    top: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
+.dl-thumb:hover .dl-play { transform: scale(1.1); }
+.dl-status {
+    position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    letter-spacing: 0.04em; text-transform: uppercase;
 }
-.dl-badge {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(23, 21, 27, 0.78);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 700;
+.dl-status.live { background: #0b8a4b; color: #fff; }
+.dl-status.hid { background: #3b3644; color: #fff; }
+.dl-dur {
+    position: absolute; z-index: 2; right: 12px; bottom: 12px; padding: 3px 10px; border-radius: 8px;
+    background: rgba(23, 21, 27, 0.85); color: #fff; font-size: 12.5px; font-weight: 700;
 }
-.dl-badge.star {
-    background: #ffd21f;
-    color: #17151b;
+.dl-star {
+    position: absolute; z-index: 3; right: 12px; top: 12px; display: grid; place-items: center; width: 36px; height: 36px;
+    border: 0; border-radius: 50%; cursor: pointer; background: rgba(255, 255, 255, 0.92); color: #6b6573; font-size: 19px;
+    transition: transform 0.15s ease;
 }
-.dl-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 6px;
-    padding: 14px 16px 12px;
-}
-.dl-body h3 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-}
+.dl-star:hover { transform: scale(1.12); }
+.dl-star.on { background: #ffd21f; color: #17151b; }
+.dl-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 14px 18px 12px; }
+.dl-tags { display: flex; gap: 6px; flex-wrap: wrap; min-height: 22px; }
+.dl-body h3 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 800; }
 .dl-body p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--a-dim, #6b6573);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--a-muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .dl-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: auto;
-    padding: 10px 14px;
-    border-top: 1px solid var(--a-line);
-    font-size: 12.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px 12px 18px; border-top: 1px solid var(--a-line); font-size: 12.5px;
 }
-.dl-views {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--a-dim, #6b6573);
-}
-.dl-tools {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
+.dl-views { display: inline-flex; align-items: center; gap: 5px; color: var(--a-muted); font-weight: 600; }
+.dl-tools { display: flex; align-items: center; gap: 6px; }
+.dl-preview { display: flex; flex-direction: column; gap: 12px; }
+.dl-preview p { margin: 0; color: var(--a-muted); line-height: 1.55; }
+.dl-cover-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@media (max-width: 820px) { .dl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 .dl-cover-prev {
     position: relative;
     flex: none;

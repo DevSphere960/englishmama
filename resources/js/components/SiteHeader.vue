@@ -49,6 +49,7 @@ const navLinks = [
     { labelKey: 'nav.home', href: '/', icon: PhHouse },
     { labelKey: 'nav.about', href: '/about', icon: PhUserCircle },
     { labelKey: 'nav.services', href: '/services', icon: PhPackage },
+    { labelKey: 'nav.shop', href: '/shop', icon: PhShoppingBagOpen },
     { labelKey: 'nav.booking', href: '/booking', icon: PhCalendarCheck },
     { labelKey: 'nav.contact', href: '/contact', icon: PhEnvelopeSimple },
 ];

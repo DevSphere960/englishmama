@@ -18,9 +18,9 @@ use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GoogleAuthController;
-use App\Http\Controllers\ShopController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPaymentController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -161,6 +161,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/demo-lessons', [DemoLessonController::class, 'index'])->name('admin.demo-lessons');
     Route::post('/admin/demo-lessons', [DemoLessonController::class, 'store'])->name('admin.demo-lessons.store');
     Route::post('/admin/demo-lessons/{demoLesson}/toggle', [DemoLessonController::class, 'toggle'])->name('admin.demo-lessons.toggle');
+    Route::post('/admin/demo-lessons/{demoLesson}/feature', [DemoLessonController::class, 'feature'])->name('admin.demo-lessons.feature');
     Route::delete('/admin/demo-lessons/{demoLesson}', [DemoLessonController::class, 'destroy'])->name('admin.demo-lessons.delete');
     Route::get('/coach/packages', [AdminDashboardController::class, 'packages'])->name('admin.packages');
     Route::get('/coach/reviews', [AdminDashboardController::class, 'reviews'])->name('admin.reviews');

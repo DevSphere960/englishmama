@@ -6,7 +6,7 @@ import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
 import AboutStorySection from '../components/AboutStorySection.vue';
 import YellowCreativeSection from '../components/YellowCreativeSection.vue';
 import BenefitStrip from '../components/BenefitStrip.vue';
-import LearningHub from '../components/LearningHub.vue';
+import ShopStrip from '../components/ShopStrip.vue';
 import ServicesPackages from '../components/ServicesPackages.vue';
 import BookingBanner from '../components/BookingBanner.vue';
 import LazySection from '../components/LazySection.vue';
@@ -35,10 +35,6 @@ const props = defineProps({
         default: () => [],
     },
     demoLessons: {
-        type: Array,
-        default: () => [],
-    },
-    learningTabs: {
         type: Array,
         default: () => [],
     },
@@ -82,7 +78,7 @@ const props = defineProps({
             <!-- Free sample lessons by the coaches -->
             <DemoLessonsShowcase :lessons="demoLessons" />
 
-            <LearningHub :tabs="learningTabs" />
+            <ShopStrip />
 
             <ServicesPackages :packages="packages" />
 
