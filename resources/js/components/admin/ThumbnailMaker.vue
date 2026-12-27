@@ -5,7 +5,9 @@
  * chooses "Use This Cover" inside a form, or downloads the picture.
  */
 import { PhArrowCounterClockwise, PhCheckCircle, PhDownloadSimple } from '@phosphor-icons/vue';
+import { router } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { stashCover } from '@/lib/coverHandoff';
 
 const props = withDefaults(defineProps<{ mode?: 'page' | 'picker'; initialText?: string }>(), {
     mode: 'page',
@@ -24,14 +26,12 @@ const looks: Look[] = [
     { id: 'sky', name: 'Sky', from: '#2f80ed', to: '#56ccf2', ink: '#ffffff', accent: '#ffd21f' },
     { id: 'paper', name: 'Paper', from: '#fff7d6', to: '#ffe9a3', ink: '#17151b', accent: '#e0067a' },
 ];
-const stickers = ['', '🎧', '🗣️', '📚', '✏️', '💬', '🎯', '⭐', '🔥', '🎤', '🌍', '💡'];
 
 const form = reactive({
     text: props.initialText || 'Listening\nMastery',
     label: 'Lesson',
     look: 'pink',
     shape: 'rounded' as 'square' | 'rounded' | 'circle',
-    sticker: '🎧',
     size: 100,
     bubbles: true,
     brand: true,
@@ -118,32 +118,14 @@ const draw = () => {
         bubble(ctx, 118, 120, 22, 0.8);
     }
 
-    // Sticker (emoji) in a white badge, top left
     let top = 70;
-    if (form.sticker) {
-        ctx.save();
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0,0,0,0.25)';
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 6;
-        ctx.beginPath();
-        ctx.arc(SIZE / 2, 118, 58, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        ctx.font = '70px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-        ctx.fillStyle = '#17151b';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(form.sticker, SIZE / 2, 124);
-        top = 200;
-    }
 
     // Small label pill
     if (form.label.trim()) {
         ctx.font = '900 26px Nunito, system-ui, sans-serif';
         const label = form.label.trim().toUpperCase();
         const w = ctx.measureText(label).width + 44;
-        const y = form.sticker ? 196 : 64;
+        const y = 72;
         ctx.fillStyle = L.accent;
         ctx.beginPath();
         ctx.roundRect(SIZE / 2 - w / 2, y, w, 44, 22);
@@ -222,12 +204,25 @@ const download = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
+const where = ref(false);
 const useIt = async () => {
+    // Inside a form the cover goes straight in. On the Cover Maker page we ask where.
+    if (props.mode === 'page') {
+        where.value = !where.value;
+
+        return;
+    }
     const f = await toFile();
     if (f) emit('use', f);
 };
+const sendTo = async (url: string) => {
+    const f = await toFile();
+    if (!f) return;
+    await stashCover(f);
+    router.visit(url);
+};
 const reset = () => {
-    Object.assign(form, { text: props.initialText || 'Listening\nMastery', label: 'Lesson', look: 'pink', shape: 'rounded', sticker: '🎧', size: 100, bubbles: true, brand: true });
+    Object.assign(form, { text: props.initialText || 'Listening\nMastery', label: 'Lesson', look: 'pink', shape: 'rounded', size: 100, bubbles: true, brand: true });
 };
 </script>
 
@@ -238,11 +233,17 @@ const reset = () => {
                 <canvas ref="canvas" width="512" height="512" aria-label="Preview of your cover"></canvas>
             </div>
             <p class="tm-size">512 × 512 px · PNG</p>
+            <div v-if="where" class="tm-where" role="menu">
+                <b>Where should it go?</b>
+                <button type="button" role="menuitem" @click="sendTo('/coach/demo-lessons')">A New Demo Lesson</button>
+                <button type="button" role="menuitem" @click="sendTo('/coach/stories')">A New Story Or Video</button>
+                <button type="button" role="menuitem" @click="sendTo('/coach/worksheets')">A New Worksheet</button>
+            </div>
             <div class="tm-actions">
-                <button v-if="mode === 'picker'" type="button" class="a-btn primary" @click="useIt">
-                    <PhCheckCircle weight="fill" /> Use This Cover
+                <button type="button" class="a-btn primary" @click="useIt">
+                    <PhCheckCircle weight="fill" /> Use It
                 </button>
-                <button type="button" class="a-btn" :class="{ primary: mode === 'page' }" @click="download">
+                <button type="button" class="a-btn" @click="download">
                     <PhDownloadSimple weight="bold" /> Download PNG
                 </button>
             </div>
@@ -263,15 +264,6 @@ const reset = () => {
                 <label>Colours</label>
                 <div class="tm-looks">
                     <button v-for="l in looks" :key="l.id" type="button" class="tm-look" :class="{ on: form.look === l.id }" :style="{ background: `linear-gradient(135deg, ${l.from}, ${l.to})` }" :title="l.name" :aria-label="l.name" :aria-pressed="form.look === l.id" @click="form.look = l.id"></button>
-                </div>
-            </div>
-
-            <div class="tm-field">
-                <label>Little Picture</label>
-                <div class="tm-stickers">
-                    <button v-for="s in stickers" :key="s || 'none'" type="button" class="tm-sticker" :class="{ on: form.sticker === s }" :aria-pressed="form.sticker === s" @click="form.sticker = s">
-                        {{ s || 'None' }}
-                    </button>
                 </div>
             </div>
 
@@ -307,6 +299,16 @@ const reset = () => {
 }
 .tm-checker canvas { display: block; width: 100%; height: 100%; }
 .tm-size { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--a-muted); }
+.tm-where {
+    display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 340px; padding: 12px;
+    border: 1px solid var(--a-line); border-radius: 16px; background: var(--a-surface); box-shadow: 0 14px 30px -18px rgba(23, 21, 27, 0.4);
+}
+.tm-where b { font-size: 13px; }
+.tm-where button {
+    padding: 10px 14px; border: 1px solid var(--a-line); border-radius: 12px; background: #fff; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 700; text-align: left; transition: border-color 0.15s, background 0.15s;
+}
+.tm-where button:hover { border-color: var(--a-pink); background: #fff0f8; }
 .tm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tm-form { display: flex; flex-direction: column; gap: 14px; }
 .tm-field { display: flex; flex-direction: column; gap: 6px; }
@@ -316,13 +318,6 @@ const reset = () => {
 .tm-looks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
 .tm-look { aspect-ratio: 1; border: 3px solid transparent; border-radius: 14px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
 .tm-look.on { border-color: var(--a-ink, #17151b); box-shadow: 0 0 0 2px #fff inset; }
-.tm-stickers { display: flex; flex-wrap: wrap; gap: 6px; }
-.tm-sticker {
-    min-width: 44px; height: 42px; padding: 0 10px; border: 1px solid var(--a-line); border-radius: 12px; background: var(--a-surface);
-    cursor: pointer; font-size: 22px; line-height: 1; font-family: inherit;
-}
-.tm-sticker:first-child { font-size: 12.5px; font-weight: 800; }
-.tm-sticker.on { border-color: var(--a-pink); background: #ffe3f1; box-shadow: 0 0 0 2px rgba(224, 6, 122, 0.2); }
 .tm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .tm-seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--a-line); background: var(--a-surface); }
 .tm-seg button { flex: 1; padding: 7px 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--a-muted); }

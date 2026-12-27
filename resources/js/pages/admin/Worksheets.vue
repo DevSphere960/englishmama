@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, onMounted } from 'vue';
 import {
     PhArrowSquareOut,
     PhCheckCircle,
@@ -18,6 +18,7 @@ import {
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import ThumbnailMaker from '@/components/admin/ThumbnailMaker.vue';
+import { takeCover } from '@/lib/coverHandoff';
 import FileUploader from '@/components/admin/FileUploader.vue';
 import { money } from '@/lib/admin';
 
@@ -123,6 +124,14 @@ const remove = (m: Record<string, any>) => {
     if (window.confirm(`Delete "${m.title}"?`))
         router.delete(`/admin/materials/${m.id}`, { preserveScroll: true });
 };
+
+// A cover made on the Cover Maker page arrives here, with a new form already open.
+onMounted(async () => {
+    const f = await takeCover();
+    if (!f) return;
+    edit();
+    madeCover(f);
+});
 </script>
 
 <template>
