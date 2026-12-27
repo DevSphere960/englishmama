@@ -270,16 +270,16 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     animation: sun-bubble-bob 6s ease-in-out infinite alternate;
 }
 .sb1 {
-    width: clamp(70px, 11vw, 160px);
+    width: clamp(60px, 8vw, 118px);
     aspect-ratio: 1;
-    left: 2%;
-    bottom: 12%;
+    left: 0.5%;
+    bottom: 20%;
 }
 .sb2 {
     width: clamp(40px, 6vw, 88px);
     aspect-ratio: 1;
-    left: 36%;
-    top: 20%;
+    left: 47%;
+    top: 22%;
     animation-duration: 4.6s;
     animation-delay: -2s;
 }
