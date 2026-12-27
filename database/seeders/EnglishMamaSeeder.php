@@ -30,7 +30,7 @@ class EnglishMamaSeeder extends Seeder
             'brand_main' => 'Mama',
             'brand_name' => 'English Mama',
             'tagline' => 'Learn • Speak • Achieve with Joy',
-            'contact_email' => 'hello@englishmama.co.uk',
+            'contact_email' => 'support@englishmama.network',
             'phone' => '+44 7700 900077',
             'whatsapp_number' => '447700900077',
             'instagram_url' => 'https://www.instagram.com/english_smart_llama?gwpx=MTRzMHRudHlxb2Iwaw%3D%3D&utm_source=qr',

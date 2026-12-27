@@ -18,7 +18,7 @@ const brandSub = computed(() => siteSettings.value.brand_sub || 'English');
 const brandMain = computed(() => siteSettings.value.brand_main || 'Mama');
 const siteLogo = computed(() => siteSettings.value.site_logo || '');
 const contactEmail = computed(
-    () => siteSettings.value.contact_email || 'hello@englishmama.co.uk',
+    () => siteSettings.value.contact_email || 'support@englishmama.network',
 );
 const contactPhone = computed(
     () => siteSettings.value.phone || '+44 7700 900077',

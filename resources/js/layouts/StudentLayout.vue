@@ -202,7 +202,7 @@ watch(
     .ss-group a { white-space: nowrap; padding: 8px 12px; background: #f7f3f9; }
     .ss-foot { border-top: 0; padding-top: 0; }
 }
-.ss-confirm { display: flex; align-items: center; gap: 14px; margin: 18px clamp(16px, 2.5vw, 36px) 0; padding: 14px 18px; border-radius: 14px; background: #fff3c4; color: #3d3000; font-size: 14px; }
+.ss-confirm { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding: 14px 18px; border-radius: 14px; background: #fff3c4; color: #3d3000; font-size: 14px; }
 .ss-confirm > svg { flex: none; font-size: 22px; }
 .ss-confirm p { flex: 1; margin: 0; line-height: 1.5; }
 .ss-confirm b { display: block; }

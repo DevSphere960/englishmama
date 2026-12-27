@@ -198,7 +198,7 @@ const save = () =>
                         v-model="form.settings.contact_email"
                         type="email"
                         class="a-input"
-                        placeholder="hello@englishmama.co.uk"
+                        placeholder="support@englishmama.network"
                     />
                 </div>
 

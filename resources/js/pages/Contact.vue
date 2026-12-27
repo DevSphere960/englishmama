@@ -1,4 +1,5 @@
 <script setup>
+import { usePage } from '@inertiajs/vue3';
 import { ref, computed, defineAsyncComponent } from 'vue';
 import {
     PhEnvelopeSimple,
@@ -29,7 +30,8 @@ defineProps({
 const { locale } = useTranslations();
 const L = (en, pl) => (locale.value === 'pl' ? pl : en);
 
-const EMAIL = 'hello@englishmama.co.uk';
+// The address saved in Coach Studio > Settings
+const EMAIL = usePage().props.siteSettings?.contact_email || 'support@englishmama.network';
 const WHATSAPP = '447700900077';
 
 const name = ref('');

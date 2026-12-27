@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     PhChatsCircle as MessageCircle,
     PhBriefcase as Briefcase,
@@ -90,6 +90,8 @@ const featureTiles = [
             'Stop memorizing tables. Master tricky tenses and false friends intuitively.',
     },
 ];
+
+const contactEmail = usePage().props.siteSettings?.contact_email || 'support@englishmama.network';
 </script>
 
 <template>
@@ -297,9 +299,9 @@ const featureTiles = [
                                 <BrandIcon name="whatsapp" />
                             </a>
                             <a
-                                href="mailto:hello@englishmama.co.uk"
+                                :href="`mailto:${contactEmail}`"
                                 class="social-tile"
-                                aria-label="Email hello@englishmama.co.uk"
+                                :aria-label="`Email ${contactEmail}`"
                                 title="Email"
                             >
                                 <Mail />
