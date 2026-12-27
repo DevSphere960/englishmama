@@ -255,3 +255,21 @@ test('the calendar lists what needs attention and the enquiry knows its lesson',
     $this->actingAs($coach)->put("/admin/bookings/{$waiting->id}", ['status' => 'confirmed'])->assertSessionHasNoErrors();
     expect($waiting->fresh()->status)->toBe('confirmed');
 });
+
+test('the revenue page shows which lesson packages sold and who bought them', function () {
+    $coach = User::factory()->create(['role' => 'admin']);
+    $pkg = Package::create(['slug' => 'rev-pack', 'name' => 'Revenue Pack', 'category' => '1-to-1', 'price' => 50, 'description' => 'x', 'is_active' => true]);
+    Order::create([
+        'order_number' => 'EM-REV-1', 'customer_name' => 'Anna Buyer', 'customer_email' => 'anna@example.pl',
+        'items' => [['id' => $pkg->id, 'name' => 'Revenue Pack', 'price' => 50, 'quantity' => 2], ['id' => 'mat-9', 'name' => 'A PDF', 'price' => 4, 'quantity' => 1]],
+        'subtotal' => 104, 'discount' => 0, 'total' => 104, 'currency' => 'GBP', 'payment_method' => 'paypal', 'payment_status' => 'completed',
+    ]);
+
+    $this->actingAs($coach)->get('/coach/revenue?range=12m')->assertOk()->assertInertia(fn ($p) => $p
+        ->where('split.packages', 100)
+        ->where('split.pdfs', 4)
+        ->where('packageSales.0.units', 2)
+        ->where('packageSales.0.buyers', 1)
+        ->where('recentPackageBuys.0.customer_name', 'Anna Buyer')
+        ->where('orders.0.kind', 'mixed'));
+});
