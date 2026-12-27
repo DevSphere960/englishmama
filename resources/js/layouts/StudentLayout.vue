@@ -153,7 +153,7 @@ watch(
 .ss-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid #ece7f0; }
 .ss-out { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font: inherit; font-weight: 700; font-size: 13px; color: #6b6573; cursor: pointer; padding: 8px 10px; border-radius: 10px; }
 .ss-out:hover { background: #f7f3f9; color: #17151b; }
-.ss-main { min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1180px; width: 100%; }
+.ss-main { min-width: 0; padding: 28px clamp(16px, 2.5vw, 36px) 60px; width: 100%; }
 
 @media (max-width: 900px) {
     .stu-side { grid-template-columns: minmax(0, 1fr); }
