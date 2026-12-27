@@ -74,6 +74,11 @@ const groups = computed<NavGroup[]>(() =>
                           icon: PhFolderSimple,
                       },
                       {
+                          title: 'Packages',
+                          href: '/coach/packages',
+                          icon: PhPackage,
+                      },
+                      {
                           title: 'Stories & Videos',
                           href: '/coach/stories',
                           icon: PhFilmSlate,
@@ -170,11 +175,6 @@ const groups = computed<NavGroup[]>(() =>
                           title: 'Coupons',
                           href: '/coach/coupons',
                           icon: PhTicket,
-                      },
-                      {
-                          title: 'Packages',
-                          href: '/coach/packages',
-                          icon: PhPackage,
                       },
                   ],
               },
