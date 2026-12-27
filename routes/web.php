@@ -18,6 +18,7 @@ use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StudentDashboardController;
@@ -36,6 +37,8 @@ Route::redirect('/home-3', '/', 301);
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/booking', [PageController::class, 'booking'])->name('booking');
+Route::get('/shop', [ShopController::class, 'index'])->name('shop');
+Route::get('/shop/download/{slug}', [ShopController::class, 'download'])->middleware('throttle:30,1')->name('shop.download');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/api/demo-lessons/{demoLesson}/view', [DemoLessonController::class, 'view'])->middleware('throttle:30,1')->name('demo-lessons.view');
 

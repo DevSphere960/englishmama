@@ -243,7 +243,7 @@ const resetBooking = () => {
                 "
             />
 
-            <DemoLessonsShowcase :lessons="demoLessons" />
+            <DemoLessonsShowcase :lessons="demoLessons" tuck />
 
             <section class="section-wrap booking-section">
                 <span class="bk-bubble bk1" aria-hidden="true"></span>

@@ -35,7 +35,7 @@ test('home page renders successfully with stories and packages', function () {
         ->component('Home')
         ->has('stories')
         ->has('packages')
-        ->has('categoryVideos')
+        ->has('demoLessons')
         ->has('learningTabs')
     );
 });
@@ -236,18 +236,11 @@ test('the final homepage design: old preview URLs redirect and short lessons are
     $this->get('/home-2')->assertRedirect('/');
     $this->get('/home-3')->assertRedirect('/');
 
-    // more than 12 trending videos in one category
-    foreach (range(1, 15) as $i) {
-        Story::create(['title' => "Extra {$i}", 'category' => 'grammar', 'type' => 'video', 'media_url' => '/videos/demo-story.mp4', 'is_trending' => true, 'is_active' => true]);
-    }
-
     $this->get('/')
         ->assertSee('em-site', false)
         ->assertInertia(fn ($page) => $page
             ->component('Home')
-            ->has('trendingVideos', 12)
-            ->where('trendingVideos.0.is_trending', true)
-            ->where('categoryVideos', fn ($cats) => collect($cats)->every(fn ($c) => count($c['videos']) <= 12))
+            ->has('demoLessons')
             ->missing('homeStyle')
             ->missing('siteStyle'));
 });

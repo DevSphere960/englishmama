@@ -2,8 +2,6 @@
 import { ref, defineAsyncComponent } from 'vue';
 import {
     PhPlay as Play,
-    PhFilePdf as FileText,
-    PhPlus as Plus,
 } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import { sizedImage, plain, imgFallback, PLACEHOLDER_IMAGE } from '../lib/ui';
@@ -85,9 +83,8 @@ const closeStory = () => {
                             decoding="async"
                             @error="imgFallback"
                         />
-                        <span class="type-badge" :class="story.type">
-                            <Play v-if="story.type === 'video'" />
-                            <FileText v-else />
+                        <span class="type-badge video">
+                            <Play />
                         </span>
                     </div>
                 </div>
@@ -105,20 +102,6 @@ const closeStory = () => {
                     }}</span>
                 </div>
             </button>
-
-            <!-- Add Story / Ask Mama button -->
-            <a href="#contact" class="story-bubble-wrap ask-bubble">
-                <div class="story-ring ask-ring">
-                    <div class="story-avatar ask-avatar">
-                        <Plus />
-                    </div>
-                </div>
-                <div class="story-label-box">
-                    <span class="story-label font-bold text-pink-600">{{
-                        t('stories.have_request')
-                    }}</span>
-                </div>
-            </a>
         </div>
 
         <!-- Fullscreen Instagram Story Viewer -->
@@ -324,9 +307,6 @@ const closeStory = () => {
     fill: currentColor;
 }
 
-.type-badge.pdf {
-    background: var(--pink);
-}
 
 .story-label-box {
     margin-top: 8px;
@@ -362,30 +342,9 @@ const closeStory = () => {
     overflow: hidden;
 }
 
-.ask-ring {
-    background: #f1e9f0;
-    box-shadow: none;
-}
 
-.ask-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff;
-    color: var(--pink);
-    font-size: 26px;
-}
 
-.ask-bubble:hover .ask-avatar {
-    background: var(--pink);
-    color: #fff;
-}
 
-.ask-avatar {
-    transition:
-        background-color 0.25s,
-        color 0.25s;
-}
 
 @media (max-width: 600px) {
     .stories-title-wrap {

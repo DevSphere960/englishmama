@@ -87,10 +87,6 @@ const dictionary: Record<string, Record<Locale, string>> = {
     'stories.trending': { en: 'TRENDING', pl: 'NA CZASIE' },
     'stories.video': { en: 'Video', pl: 'Wideo' },
     'stories.pdf': { en: 'PDF Guide', pl: 'Poradnik PDF' },
-    'stories.have_request': {
-        en: 'Have a topic request?',
-        pl: 'Masz pomysł na temat?',
-    },
     'stories.suggest_topic': {
         en: 'Tell English Mama what to explain next',
         pl: 'Napisz, co English Mama ma wyjaśnić',

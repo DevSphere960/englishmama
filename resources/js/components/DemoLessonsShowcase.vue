@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { PhArrowDown, PhClock, PhPlay, PhSparkle, PhX } from '@phosphor-icons/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MediaPlayer from '@/components/MediaPlayer.vue';
@@ -16,7 +17,10 @@ type Lesson = {
     thumbnail_url?: string | null;
 };
 
-const props = defineProps<{ lessons: Lesson[] }>();
+const props = withDefaults(
+    defineProps<{ lessons: Lesson[]; tuck?: boolean }>(),
+    { tuck: false },
+);
 
 const { locale } = useTranslations();
 const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
@@ -48,7 +52,10 @@ const close = () => (active.value = null);
 
 const toBooking = () => {
     close();
-    document.querySelector('.booking-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const form = document.querySelector('.booking-section');
+    // On the Free Trial page scroll to the form; anywhere else go to that page.
+    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else router.visit('/booking');
 };
 
 const onKey = (e: KeyboardEvent) => {
@@ -67,7 +74,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section v-if="featured" class="demo" aria-labelledby="demo-title">
+    <section v-if="featured" class="demo" :class="{ tuck }" aria-labelledby="demo-title">
         <span class="d-bubble db1" aria-hidden="true"></span>
         <span class="d-bubble db2" aria-hidden="true"></span>
         <span class="d-bubble db3" aria-hidden="true"></span>
@@ -158,10 +165,13 @@ onBeforeUnmount(() => {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    margin-top: -104px; /* tuck under the dripping edge of the pink header */
-    padding: 150px 18px 64px;
+    padding: 64px 18px;
     background: var(--yellow, #ffd21f);
     color: #17151b;
+}
+.demo.tuck {
+    margin-top: -104px; /* tuck under the dripping edge of the pink header */
+    padding-top: 150px;
 }
 .demo-inner {
     position: relative;
@@ -378,7 +388,8 @@ onBeforeUnmount(() => {
 .demo-fade-enter-from, .demo-fade-leave-to { opacity: 0; }
 
 @media (max-width: 860px) {
-    .demo { margin-top: -62px; padding: 100px 14px 52px; }
+    .demo { padding: 44px 14px 52px; }
+    .demo.tuck { margin-top: -62px; padding-top: 100px; }
     .demo-grid { grid-template-columns: 1fr; }
     .feat-body strong { font-size: 20px; }
     .bigplay { width: 68px; height: 68px; margin: -34px 0 0 -34px; font-size: 28px; }

@@ -35,11 +35,12 @@ class PageController extends Controller
         $materials = LearningMaterial::where('is_active', true)->get();
         $seo = SeoMeta::where('page_key', 'services')->first();
         $settings = SiteSetting::pluck('value', 'key');
-        $stories = Story::where('is_active', true)->where('format', 'short')->get();
+        $stories = Story::where('is_active', true)->where('type', 'video')
+            ->where('format', 'short')->get();
 
         return Inertia::render('Services', [
             'packages' => $packages,
-            'materials' => $materials,
+            'materials' => $materials->map->toVisitorArray()->values(),
             'seo' => $seo,
             'settings' => $settings,
             'stories' => $stories,
@@ -81,6 +82,7 @@ class PageController extends Controller
 
         // Round stories specifically for this category or all
         $stories = Story::where('is_active', true)
+            ->where('type', 'video')
             ->where('format', 'short')
             ->where(function ($query) use ($slug) {
                 $query->where('category', $slug)
@@ -110,7 +112,7 @@ class PageController extends Controller
             'videosHasMore' => $videoPage['hasMore'],
             'videosTotal' => Story::where('type', 'video')->where('is_active', true)->where('category', $slug)->count(),
             'packages' => $packages,
-            'materials' => $materials,
+            'materials' => $materials->map->toVisitorArray()->values(),
             'seo' => $seo,
             'settings' => $settings,
         ]);
@@ -164,6 +166,7 @@ class PageController extends Controller
 
         // Stories for this package category (round instagram stories on detail page)
         $stories = Story::where('is_active', true)
+            ->where('type', 'video')
             ->where('format', 'short')
             ->where(function ($query) use ($package) {
                 $query->where('category', $package->category)
@@ -207,6 +210,7 @@ class PageController extends Controller
 
         // Round stories for this category
         $stories = Story::where('is_active', true)
+            ->where('type', 'video')
             ->where('format', 'short')
             ->where(function ($query) use ($material) {
                 $query->where('category', $material->category)
@@ -261,7 +265,7 @@ class PageController extends Controller
             'image_url' => $material->preview_image,
             'video_url' => $material->trial_video_url,
             'trial_video_url' => $material->trial_video_url,
-            'file_url' => $material->file_url,
+            'file_url' => $material->isFree() ? $material->file_url : null,
             'free_preview_text' => $material->free_preview_text,
             'locked_content_summary' => $material->locked_content_summary,
             'storage_provider' => $material->storage_provider,
@@ -274,7 +278,7 @@ class PageController extends Controller
             'stories' => $stories,
             'comments' => $comments,
             'seo' => $seo,
-            'related' => $relatedMaterials,
+            'related' => $relatedMaterials->map->toVisitorArray()->values(),
             'settings' => $settings,
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Comment;
+use App\Models\DemoLesson;
 use App\Models\LearningMaterial;
 use App\Models\Package;
 use App\Models\SeoMeta;
@@ -15,12 +16,11 @@ use Inertia\Response;
 class HomeController extends Controller
 {
     /** Most videos shown at once in "Short lessons by category". */
-    private const MAX_VIDEOS = 12;
-
     public function index(): Response
     {
         $stories = Story::where('is_active', true)
-            ->where('format', 'short') // only shorts go in the round stories bar
+            ->where('type', 'video')
+            ->where('format', 'short') // only video shorts go in the round stories bar
             ->orderBy('sort_order', 'asc')
             ->get();
 
@@ -43,7 +43,7 @@ class HomeController extends Controller
                     'label' => $cat->name,
                     'label_pl' => $cat->name_pl,
                     'icon' => $cat->icon ?: '📚',
-                    'materials' => $items,
+                    'materials' => $items->map->toVisitorArray()->values(),
                 ];
                 $seenMaterialCats[] = $cat->slug;
             }
@@ -55,7 +55,7 @@ class HomeController extends Controller
                     'label' => ucfirst(str_replace('-', ' ', $catSlug)),
                     'label_pl' => ucfirst(str_replace('-', ' ', $catSlug)),
                     'icon' => '📚',
-                    'materials' => $items->values(),
+                    'materials' => $items->map->toVisitorArray()->values(),
                 ];
             }
         }
@@ -65,50 +65,13 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
-        // "Short lessons by category": at most 12 videos, trending first.
-        // "All" shows the 12 trending videos; a category filter shows that category's 12.
-        $videoQuery = fn () => Story::where('type', 'video')->where('is_active', true)
-            ->orderByDesc('is_trending')->orderBy('sort_order')->orderByDesc('id');
-        $videos = fn (string $category) => $videoQuery()->where('category', $category)->take(self::MAX_VIDEOS)->get();
-        $trendingVideos = $videoQuery()->take(self::MAX_VIDEOS)->get();
-
-        $categoryVideos = [];
-        $seenVideoCats = [];
-        foreach ($dbCategories as $cat) {
-            $catVids = $videos($cat->slug);
-            $categoryVideos[] = [
-                'slug' => $cat->slug,
-                'title' => $cat->name,
-                'title_pl' => $cat->name_pl ?: $cat->name,
-                'icon' => $cat->icon ?: '🎬',
-                'desc' => $cat->description ?: '',
-                'desc_pl' => $cat->description_pl ?: ($cat->description ?: ''),
-                'videos' => $catVids,
-            ];
-            $seenVideoCats[] = $cat->slug;
-        }
-        foreach ($trendingVideos->pluck('category')->merge(Story::where('type', 'video')->where('is_active', true)->distinct()->pluck('category'))->unique() as $extraSlug) {
-            if ($extraSlug && $extraSlug !== 'all' && ! in_array($extraSlug, $seenVideoCats, true)) {
-                $categoryVideos[] = [
-                    'slug' => $extraSlug,
-                    'title' => ucfirst(str_replace('-', ' ', $extraSlug)),
-                    'title_pl' => ucfirst(str_replace('-', ' ', $extraSlug)),
-                    'icon' => '🎬',
-                    'desc' => '',
-                    'desc_pl' => '',
-                    'videos' => $videos($extraSlug),
-                ];
-            }
-        }
-
         $seo = SeoMeta::where('page_key', 'home')->first();
         $settings = SiteSetting::pluck('value', 'key');
 
         return Inertia::render('Home', [
             'stories' => $stories,
             'packages' => $packages,
-            'categoryVideos' => $categoryVideos,
-            'trendingVideos' => $trendingVideos,
+            'demoLessons' => DemoLesson::visible()->get(),
             'learningTabs' => $groupedMaterials,
             'comments' => $comments,
             'seo' => $seo,

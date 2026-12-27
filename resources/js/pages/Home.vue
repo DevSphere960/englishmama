@@ -1,16 +1,5 @@
 <script setup>
-import {
-    ref,
-    computed,
-    watch,
-    onBeforeUnmount,
-    defineAsyncComponent,
-} from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
-
-const hasCategoryPage = (slug) =>
-    (usePage().props.navCategories || []).some((c) => c.slug === slug);
-import { PhPlay as Play, PhX as X } from '@phosphor-icons/vue';
+import { defineAsyncComponent } from 'vue';
 import SiteHeader from '../components/SiteHeader.vue';
 import HeroSunflower from '../components/heroes/HeroSunflower.vue';
 import InstagramStoriesBar from '../components/InstagramStoriesBar.vue';
@@ -25,16 +14,7 @@ import SiteFooter from '../components/SiteFooter.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import SeoHead from '../components/SeoHead.vue';
 import TopicMarquee from '../components/TopicMarquee.vue';
-import MediaPlayer from '../components/MediaPlayer.vue';
-import { useTranslations } from '../composables/useTranslations';
-import {
-    categoryIcon,
-    sizedImage,
-    plain,
-    imgFallback,
-    PLACEHOLDER_IMAGE,
-} from '../lib/ui';
-
+import DemoLessonsShowcase from '../components/DemoLessonsShowcase.vue';
 import '../../css/english-coach.css';
 
 // Not needed for first paint: split into their own chunks
@@ -54,7 +34,7 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
-    categoryVideos: {
+    demoLessons: {
         type: Array,
         default: () => [],
     },
@@ -74,68 +54,8 @@ const props = defineProps({
         type: Object,
         default: () => ({}),
     },
-    // Up to 12 trending videos for the default "Trending" view
-    trendingVideos: {
-        type: Array,
-        default: () => [],
-    },
 });
 
-const { locale } = useTranslations();
-const L = (en, pl) => (locale.value === 'pl' ? pl : en);
-
-// Short lessons by category: max 12 videos. "Trending" by default; a category filter swaps the videos.
-const MAX_VIDEOS = 12;
-const selectedCatFilter = ref('all');
-
-// Only show categories that actually have videos (avoids empty "(0)" filters)
-const categoriesWithVideos = computed(() =>
-    props.categoryVideos.filter((c) => c.videos && c.videos.length),
-);
-
-const selectedCategory = computed(
-    () =>
-        categoriesWithVideos.value.find(
-            (c) => c.slug === selectedCatFilter.value,
-        ) || null,
-);
-
-const shownVideos = computed(() => {
-    const list = selectedCategory.value
-        ? selectedCategory.value.videos
-        : props.trendingVideos;
-    return (list || []).slice(0, MAX_VIDEOS);
-});
-
-// Modal state for playing short video trials
-const activeTrialVideo = ref(null);
-const openTrial = (video) => {
-    activeTrialVideo.value = video;
-};
-const closeTrial = () => {
-    activeTrialVideo.value = null;
-};
-
-const onKeydown = (e) => {
-    if (e.key === 'Escape') closeTrial();
-};
-
-watch(activeTrialVideo, (video) => {
-    if (typeof document === 'undefined') return;
-    document.body.style.overflow = video ? 'hidden' : '';
-    if (video) {
-        window.addEventListener('keydown', onKeydown);
-    } else {
-        window.removeEventListener('keydown', onKeydown);
-    }
-});
-
-onBeforeUnmount(() => {
-    if (typeof document !== 'undefined') {
-        document.body.style.overflow = '';
-        window.removeEventListener('keydown', onKeydown);
-    }
-});
 </script>
 
 <template>
@@ -159,230 +79,8 @@ onBeforeUnmount(() => {
 
             <BenefitStrip />
 
-            <!-- Category-wise video gallery -->
-            <section
-                v-if="trendingVideos.length || categoriesWithVideos.length"
-                class="section-wrap video-gallery"
-            >
-                <div v-reveal class="gallery-head">
-                    <div>
-                        <span class="eyebrow">{{
-                            L('Video lessons', 'Lekcje wideo')
-                        }}</span>
-                        <h2 class="gallery-title">
-                            {{
-                                L(
-                                    'Short lessons by category',
-                                    'Krótkie lekcje według kategorii',
-                                )
-                            }}
-                        </h2>
-                        <p class="gallery-sub">
-                            {{
-                                L(
-                                    'Watch free trial lessons in every category: real UK slang, executive communication and grammar tricks with Mama Asia.',
-                                    'Obejrzyj darmowe lekcje próbne w każdej kategorii: brytyjski slang, komunikacja w biznesie i triki gramatyczne z Mamą Asią.',
-                                )
-                            }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Category Selector Tabs -->
-                <div v-reveal class="cat-video-filter-bar" role="tablist">
-                    <button
-                        type="button"
-                        role="tab"
-                        class="cat-filter-btn"
-                        :class="{ active: selectedCatFilter === 'all' }"
-                        :aria-selected="selectedCatFilter === 'all'"
-                        @click="selectedCatFilter = 'all'"
-                    >
-                        {{ L('Trending', 'Na czasie') }}
-                        <span class="count-pill">{{
-                            Math.min(trendingVideos.length, MAX_VIDEOS)
-                        }}</span>
-                    </button>
-                    <button
-                        v-for="cat in categoriesWithVideos"
-                        :key="cat.slug"
-                        type="button"
-                        role="tab"
-                        class="cat-filter-btn"
-                        :class="{ active: selectedCatFilter === cat.slug }"
-                        :aria-selected="selectedCatFilter === cat.slug"
-                        @click="selectedCatFilter = cat.slug"
-                    >
-                        {{
-                            locale === 'pl' && cat.title_pl
-                                ? cat.title_pl
-                                : cat.title
-                        }}
-                        <span class="count-pill">{{
-                            Math.min(cat.videos.length, MAX_VIDEOS)
-                        }}</span>
-                    </button>
-                </div>
-
-                <!-- One grid of at most 12 videos: trending, or the chosen category -->
-                <div class="cat-group-container">
-                    <div class="cat-group-header">
-                        <div class="cat-group-heading">
-                            <span class="icon-chip is-dark">
-                                <component
-                                    :is="
-                                        selectedCategory
-                                            ? categoryIcon(
-                                                  selectedCategory.slug,
-                                              )
-                                            : Play
-                                    "
-                                />
-                            </span>
-                            <div>
-                                <h3 v-if="selectedCategory">
-                                    {{
-                                        locale === 'pl' &&
-                                        selectedCategory.title_pl
-                                            ? selectedCategory.title_pl
-                                            : selectedCategory.title
-                                    }}
-                                </h3>
-                                <h3 v-else>
-                                    {{
-                                        L(
-                                            'Trending short lessons',
-                                            'Najpopularniejsze krótkie lekcje',
-                                        )
-                                    }}
-                                </h3>
-                                <p v-if="selectedCategory">
-                                    {{
-                                        locale === 'pl' &&
-                                        selectedCategory.desc_pl
-                                            ? selectedCategory.desc_pl
-                                            : selectedCategory.desc
-                                    }}
-                                </p>
-                                <p v-else>
-                                    {{
-                                        L(
-                                            'The most-watched videos right now. Pick a category above to see its lessons.',
-                                            'Najchętniej oglądane filmy. Wybierz dział powyżej, aby zobaczyć jego lekcje.',
-                                        )
-                                    }}
-                                </p>
-                            </div>
-                        </div>
-                        <Link
-                            v-if="selectedCategory"
-                            :href="`/category/${selectedCategory.slug}`"
-                            class="cat-view-all-link"
-                        >
-                            {{ L('Explore category', 'Zobacz dział') }}
-                        </Link>
-                    </div>
-
-                    <div
-                        :key="selectedCatFilter"
-                        class="video-grid"
-                        aria-live="polite"
-                    >
-                        <article
-                            v-for="(video, vIdx) in shownVideos"
-                            :key="video.id"
-                            v-reveal="(vIdx % 4) * 70"
-                            v-spotlight
-                            class="home-video-card spotlight"
-                        >
-                            <button
-                                type="button"
-                                class="home-video-thumb-wrap"
-                                :aria-label="`${L('Play', 'Odtwórz')}: ${plain(video.title)}`"
-                                @click="openTrial(video)"
-                            >
-                                <img
-                                    :src="
-                                        sizedImage(
-                                            video.thumbnail_url,
-                                            480,
-                                            PLACEHOLDER_IMAGE,
-                                        )
-                                    "
-                                    :alt="video.title"
-                                    class="home-video-thumb"
-                                    width="480"
-                                    height="300"
-                                    loading="lazy"
-                                    decoding="async"
-                                    @error="imgFallback"
-                                />
-                                <span
-                                    class="thumb-shade"
-                                    aria-hidden="true"
-                                ></span>
-                                <span
-                                    v-if="video.is_trending"
-                                    class="home-video-trending-badge"
-                                >
-                                    {{ L('Trending', 'Na czasie') }}
-                                </span>
-                                <span class="home-video-duration-badge">
-                                    {{ video.duration || '0:40' }}
-                                </span>
-                                <span
-                                    class="home-video-play-btn"
-                                    aria-hidden="true"
-                                    ><Play
-                                /></span>
-                            </button>
-
-                            <div class="video-card-body">
-                                <span class="video-cat-tag">{{
-                                    video.category
-                                }}</span>
-                                <h4>
-                                    {{
-                                        plain(
-                                            locale === 'pl' && video.title_pl
-                                                ? video.title_pl
-                                                : video.title,
-                                        )
-                                    }}
-                                </h4>
-                                <p v-if="video.caption">
-                                    {{ plain(video.caption) }}
-                                </p>
-
-                                <div class="video-card-actions">
-                                    <button
-                                        type="button"
-                                        class="button button-primary button-tiny"
-                                        @click="openTrial(video)"
-                                    >
-                                        {{ L('Watch trial', 'Oglądaj') }}
-                                    </button>
-                                    <Link
-                                        v-if="hasCategoryPage(video.category)"
-                                        :href="`/category/${video.category}`"
-                                        class="button button-outline button-tiny"
-                                    >
-                                        {{ L('Details', 'Szczegóły') }}
-                                    </Link>
-                                </div>
-                            </div>
-                        </article>
-                        <p v-if="!shownVideos.length" class="video-empty">
-                            {{
-                                L(
-                                    'No videos here yet.',
-                                    'Brak filmów w tym dziale.',
-                                )
-                            }}
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <!-- Free sample lessons by the coaches -->
+            <DemoLessonsShowcase :lessons="demoLessons" />
 
             <LearningHub :tabs="learningTabs" />
 
@@ -400,79 +98,6 @@ onBeforeUnmount(() => {
                 />
             </LazySection>
         </main>
-
-        <!-- Short video trial player modal -->
-        <transition name="modal">
-            <div
-                v-if="activeTrialVideo"
-                class="trial-modal-backdrop"
-                role="dialog"
-                aria-modal="true"
-                :aria-label="activeTrialVideo.title"
-                @click.self="closeTrial"
-            >
-                <div class="trial-modal-content">
-                    <div class="trial-modal-header">
-                        <div>
-                            <span class="eyebrow">{{
-                                L('Free trial lesson', 'Darmowa lekcja próbna')
-                            }}</span>
-                            <h4>
-                                {{
-                                    plain(
-                                        locale === 'pl' &&
-                                            activeTrialVideo.title_pl
-                                            ? activeTrialVideo.title_pl
-                                            : activeTrialVideo.title,
-                                    )
-                                }}
-                            </h4>
-                        </div>
-                        <button
-                            type="button"
-                            class="trial-close-btn"
-                            :aria-label="L('Close', 'Zamknij')"
-                            @click="closeTrial"
-                        >
-                            <X />
-                        </button>
-                    </div>
-
-                    <div class="trial-video-player-wrap">
-                        <MediaPlayer
-                            :src="
-                                activeTrialVideo.trial_video_url ||
-                                activeTrialVideo.media_url
-                            "
-                            :poster="
-                                sizedImage(activeTrialVideo.thumbnail_url, 960)
-                            "
-                            autoplay
-                            controls
-                           
-                        />
-                    </div>
-
-                    <div class="trial-modal-footer">
-                        <p>
-                            {{
-                                L(
-                                    'Enjoyed this sample? Book a full 1-to-1 session with Mama Asia to master natural pronunciation and slang.',
-                                    'Podobała Ci się lekcja? Zarezerwuj pełną sesję 1:1 z Mamą Asią i opanuj naturalną wymowę oraz slang.',
-                                )
-                            }}
-                        </p>
-                        <Link
-                            href="/booking"
-                            class="button button-primary button-small"
-                            @click="closeTrial"
-                        >
-                            {{ L('Book free trial', 'Umów darmową lekcję') }}
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </transition>
 
         <CartDrawer />
 

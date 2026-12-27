@@ -26,6 +26,26 @@ class LearningMaterial extends Model
         'is_active',
     ];
 
+    public function isFree(): bool
+    {
+        return (float) $this->price <= 0;
+    }
+
+    /**
+     * The material as visitors may see it. A paid file's address is never sent
+     * to the browser: it is delivered only after purchase (see ShopController).
+     */
+    public function toVisitorArray(): array
+    {
+        $data = $this->toArray();
+        $data['is_free'] = $this->isFree();
+        if (! $this->isFree()) {
+            unset($data['file_url']);
+        }
+
+        return $data;
+    }
+
     protected $casts = [
         'price' => 'decimal:2',
         'downloads_count' => 'integer',

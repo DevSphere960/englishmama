@@ -6,7 +6,6 @@ import {
     PhPlay,
     PhPause,
     PhX,
-    PhFilePdf,
 } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import { parseMediaUrl } from '../lib/media';
@@ -28,8 +27,9 @@ const { t, locale } = useTranslations();
 const currentIndex = ref(props.initialIndex);
 const progress = ref(0);
 const isPaused = ref(false);
-// Browsers only autoplay video without sound; the speaker button turns sound on.
-const isMuted = ref(true);
+// Opening a story is a tap, so browsers allow sound right away. If a browser
+// still refuses, playVideo() falls back to muted; the speaker button turns sound on.
+const isMuted = ref(false);
 const isLoading = ref(false);
 const failed = ref(false);
 const videoRef = ref(null);
@@ -46,7 +46,7 @@ const parsedStoryMedia = computed(() =>
 const isIframeStory = () =>
     isVideo() && parsedStoryMedia.value.kind === 'iframe';
 
-/** PDF stories (and videos whose length is unknown) advance on a timer. */
+/** Embedded videos (and videos whose length is unknown) advance on a timer. */
 const startTimer = (duration) => {
     clearInterval(timer);
     const interval = 50;
@@ -214,11 +214,7 @@ const handleKeydown = (e) => {
                             <strong>English Mama </strong>
                             <small
                                 >{{ currentStory()?.category?.toUpperCase() }} ·
-                                {{
-                                    currentStory()?.type === 'video'
-                                        ? 'Reel'
-                                        : 'PDF Guide'
-                                }}</small
+                                {{ currentStory()?.format === 'video' ? 'Video' : 'Reel' }}</small
                             >
                         </div>
                     </div>
@@ -276,7 +272,6 @@ const handleKeydown = (e) => {
                             :src="parsedStoryMedia.src"
                             :poster="currentStory()?.thumbnail_url || undefined"
                             autoplay
-                            muted
                             playsinline
                             preload="auto"
                             class="story-video"
@@ -310,31 +305,6 @@ const handleKeydown = (e) => {
                             aria-hidden="true"
                         >
                             <PhPlay weight="fill" />
-                        </div>
-                    </template>
-
-                    <!-- PDF Story -->
-                    <template v-else>
-                        <div class="story-pdf-card">
-                            <div class="pdf-stamp">PDF GUIDE</div>
-                            <div class="pdf-icon-huge"><PhFilePdf /></div>
-                            <h3>
-                                {{
-                                    locale === 'pl' && currentStory()?.title_pl
-                                        ? currentStory()?.title_pl
-                                        : currentStory()?.title
-                                }}
-                            </h3>
-                            <p>{{ currentStory()?.caption }}</p>
-                            <a
-                                :href="currentStory()?.media_url"
-                                target="_blank"
-                                download
-                                class="pdf-download-btn"
-                                @click.stop
-                            >
-                                Download PDF Worksheet
-                            </a>
                         </div>
                     </template>
                 </div>
@@ -520,61 +490,12 @@ const handleKeydown = (e) => {
     object-fit: cover;
 }
 
-.story-pdf-card {
-    padding: 30px 24px;
-    background: linear-gradient(135deg, #1f1b24, #2a2233);
-    border-radius: 20px;
-    margin: 20px;
-    text-align: center;
-    color: white;
-    border: 1px solid rgba(224, 6, 122, 0.3);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-}
 
-.pdf-stamp {
-    display: inline-block;
-    background: var(--pink);
-    color: white;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 3px 10px;
-    border-radius: 20px;
-    margin-bottom: 15px;
-}
 
-.pdf-icon-huge {
-    font-size: 54px;
-    margin-bottom: 12px;
-}
 
-.story-pdf-card h3 {
-    font-size: 18px;
-    font-weight: 800;
-    margin: 0 0 8px;
-}
 
-.story-pdf-card p {
-    font-size: 12px;
-    color: #ccc;
-    line-height: 1.5;
-    margin-bottom: 20px;
-}
 
-.pdf-download-btn {
-    display: inline-block;
-    background: var(--yellow);
-    color: var(--ink);
-    font-weight: 900;
-    font-size: 12px;
-    padding: 10px 20px;
-    border-radius: 30px;
-    text-decoration: none;
-    transition: transform 0.2s;
-}
 
-.pdf-download-btn:hover {
-    transform: scale(1.05);
-}
 
 .story-footer {
     position: absolute;
