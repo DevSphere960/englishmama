@@ -29,7 +29,7 @@ class HomeController extends Controller
             ->get();
 
         $seo = SeoMeta::where('page_key', 'home')->first();
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
 
         return Inertia::render('Home', [
             'stories' => $stories,

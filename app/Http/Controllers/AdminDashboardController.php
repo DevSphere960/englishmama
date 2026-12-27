@@ -12,6 +12,7 @@ use App\Models\SiteSetting;
 use App\Models\Story;
 use App\Services\CloudflareR2Service;
 use App\Support\Autoresponder;
+use App\Support\Images;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -304,7 +305,7 @@ class AdminDashboardController extends Controller
             }
 
             if ($request->hasFile('thumbnail_file')) {
-                $validated['thumbnail_url'] = $this->storeUploadedAsset($request->file('thumbnail_file'), 'stories/thumbnails', $provider);
+                $validated['thumbnail_url'] = $this->storeUploadedAsset(Images::shrinkUpload($request->file('thumbnail_file')), 'stories/thumbnails', $provider);
             }
         } catch (RuntimeException $e) {
             return redirect()->back()->withErrors(['media_url' => $e->getMessage()])->withInput();
@@ -381,7 +382,7 @@ class AdminDashboardController extends Controller
             }
 
             if ($request->hasFile('preview_image_file')) {
-                $validated['preview_image'] = $this->storeUploadedAsset($request->file('preview_image_file'), 'materials/previews', $provider);
+                $validated['preview_image'] = $this->storeUploadedAsset(Images::shrinkUpload($request->file('preview_image_file')), 'materials/previews', $provider);
             }
         } catch (RuntimeException $e) {
             return redirect()->back()->withErrors(['file_url' => $e->getMessage()])->withInput();

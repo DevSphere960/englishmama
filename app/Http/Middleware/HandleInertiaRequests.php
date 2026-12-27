@@ -69,7 +69,7 @@ class HandleInertiaRequests extends Middleware
                     ->get(['id', 'slug', 'name', 'name_pl', 'description', 'description_pl', 'icon'])
                 : [],
             'siteSettings' => fn () => Schema::hasTable('site_settings')
-                ? SiteSetting::pluck('value', 'key')
+                ? SiteSetting::forVisitors()
                 : [],
             // Badges in the coach dashboard sidebar
             'adminCounts' => fn () => $this->adminCounts($request),

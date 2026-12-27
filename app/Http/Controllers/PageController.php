@@ -21,7 +21,7 @@ class PageController extends Controller
     public function about(): Response
     {
         $seo = SeoMeta::where('page_key', 'about')->first();
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
 
         return Inertia::render('About', [
             'seo' => $seo,
@@ -32,7 +32,7 @@ class PageController extends Controller
     public function booking(): Response
     {
         $seo = SeoMeta::where('page_key', 'booking')->first();
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
         $packages = Package::where('is_active', true)->select('id', 'name', 'name_pl', 'price', 'category')->get();
 
         return Inertia::render('Booking', [
@@ -46,7 +46,7 @@ class PageController extends Controller
     public function contact(): Response
     {
         $seo = SeoMeta::where('page_key', 'contact')->first();
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
 
         return Inertia::render('Contact', [
             'seo' => $seo,
@@ -84,7 +84,7 @@ class PageController extends Controller
             ->where('category', $slug)
             ->get();
 
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
 
         return Inertia::render('Category', [
             'categorySlug' => $slug,
@@ -173,7 +173,7 @@ class PageController extends Controller
         ];
 
         $relatedPackages = Package::where('id', '!=', $package->id)->take(3)->get();
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
 
         return Inertia::render('Detail', [
             'item' => $package,
@@ -217,7 +217,7 @@ class PageController extends Controller
         ];
 
         $relatedMaterials = LearningMaterial::where('id', '!=', $material->id)->take(3)->get();
-        $settings = SiteSetting::pluck('value', 'key');
+        $settings = SiteSetting::forVisitors();
 
         $item = [
             'id' => $material->id,

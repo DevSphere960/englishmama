@@ -115,6 +115,8 @@ watch(
     { deep: true },
 );
 
+// PayPal is a heavy script, so it loads only when a signed-in student opens the cart
+let paypalLoading = false;
 const loadPayPalSdk = () => {
     if (typeof window === 'undefined') return;
     if (window.paypal) {
@@ -123,6 +125,8 @@ const loadPayPalSdk = () => {
         return;
     }
 
+    if (paypalLoading) return;
+    paypalLoading = true;
     const clientId =
         page.props.siteSettings?.paypal_client_id ||
         'BAAIdjeEuNVKDdn-GNPX7yW10xbnIVXA0MMD8pg6L4q9BmbyvHRP93xg-jxTOSP80WdOH2XDuPQuG9to4g';
@@ -134,6 +138,7 @@ const loadPayPalSdk = () => {
         renderPayPalButton();
     };
     script.onerror = () => {
+        paypalLoading = false;
         console.warn(
             'PayPal SDK could not be loaded directly, using direct API fallback.',
         );
@@ -264,7 +269,7 @@ watch([isCartOpen, activeTab, account], ([open, tab, acct]) => {
 });
 
 onMounted(() => {
-    if (typeof window !== 'undefined' && account.value) {
+    if (typeof window !== 'undefined' && account.value && isCartOpen.value) {
         loadPayPalSdk();
     }
 });

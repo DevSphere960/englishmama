@@ -141,9 +141,9 @@ test('demo lesson covers can be PNG, JPG, SVG or TIFF', function () {
     }
 
     $urls = DemoLesson::orderBy('id')->pluck('thumbnail_url', 'title');
-    expect($urls['Cover png'])->toEndWith('.png')
+    expect($urls['Cover png'])->toEndWith('.webp')
         ->and($urls['Cover svg'])->toEndWith('.svg')
-        ->and($urls['Cover tiff'])->toEndWith('.png'); // TIFF is turned into PNG so every browser can show it
+        ->and($urls['Cover tiff'])->toEndWith('.webp'); // TIFF is converted so every browser can show it
 });
 
 test('demo lesson covers refuse scripted SVG and other file types', function () {

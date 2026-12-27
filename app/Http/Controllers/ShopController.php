@@ -76,7 +76,7 @@ class ShopController extends Controller
             'content' => ShopContent::get(),
             'owned' => $this->ownedIds($request),
             'seo' => SeoMeta::where('page_key', 'shop')->first(),
-            'settings' => SiteSetting::pluck('value', 'key'),
+            'settings' => SiteSetting::forVisitors(),
             'q' => Str::limit((string) $request->query('q', ''), 80, ''),
         ]);
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DemoLesson;
 use App\Services\CloudflareR2Service;
+use App\Support\Images;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class DemoLessonController extends Controller
                 $data['media_url'] = $this->storeAsset($request->file('media_file'), 'demo-lessons/media', $provider);
             }
             if ($request->hasFile('thumbnail_file')) {
-                $data['thumbnail_url'] = $this->storeAsset($this->preparedCover($request->file('thumbnail_file')), 'demo-lessons/covers', $provider);
+                $data['thumbnail_url'] = $this->storeAsset(Images::shrinkUpload($this->preparedCover($request->file('thumbnail_file'))), 'demo-lessons/covers', $provider);
             }
         } catch (RuntimeException $e) {
             return back()->withErrors(['media_url' => $e->getMessage()])->withInput();
