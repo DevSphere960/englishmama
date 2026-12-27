@@ -51,7 +51,7 @@ const name = (e: Ev) => (e.group ? (e.title ?? L('Group class', 'Zajęcia grupow
                 <h1>{{ L('My Calendar', 'Mój kalendarz') }}</h1>
                 <p>{{ L('Your lessons and the group classes of your programs. Your coach keeps this up to date for you.', 'Twoje lekcje i zajęcia grupowe z Twoich programów. Trener aktualizuje go za Ciebie.') }}</p>
             </div>
-            <Link href="/booking" class="sp-btn"><PhVideoCamera /> {{ L('Book a Lesson', 'Zarezerwuj lekcję') }}</Link>
+            <Link href="/student/book" class="sp-btn"><PhVideoCamera /> {{ L('Book a Lesson', 'Zarezerwuj lekcję') }}</Link>
         </header>
 
         <div class="cal-wrap">

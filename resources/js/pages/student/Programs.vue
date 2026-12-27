@@ -53,7 +53,7 @@ const past = computed(() => props.enrollments.filter((e) => !['active', 'paused'
         <section v-else class="sp-card sp-empty">
             <strong>{{ L('You are not in a program yet', 'Nie jesteś jeszcze w żadnym programie') }}</strong>
             {{ L('Pick a package and your coach will set you up. It will appear here straight after payment.', 'Wybierz pakiet, a trener Cię zapisze. Po płatności pojawi się tutaj.') }}
-            <div style="margin-top: 14px"><Link href="/shop" class="sp-btn"><PhStorefront /> {{ L('See Packages', 'Zobacz pakiety') }}</Link></div>
+            <div style="margin-top: 14px"><Link href="/student/packages" class="sp-btn"><PhStorefront /> {{ L('See Packages', 'Zobacz pakiety') }}</Link></div>
         </section>
 
         <section v-if="past.length" class="sp-card">
@@ -70,7 +70,7 @@ const past = computed(() => props.enrollments.filter((e) => !['active', 'paused'
             <h2>{{ L('Keep Going', 'Kontynuuj naukę') }}</h2>
             <p class="sp-sub">{{ L('Other programs you can join.', 'Inne programy, do których możesz dołączyć.') }}</p>
             <div class="sp-grid">
-                <Link v-for="p in more" :key="p.id" href="/shop" class="pr-more">
+                <Link v-for="p in more" :key="p.id" href="/student/packages" class="pr-more">
                     <strong>{{ p.name }}</strong>
                     <span>{{ money(p.price, p.currency) }}<small v-if="p.unit"> / {{ p.unit }}</small></span>
                 </Link>

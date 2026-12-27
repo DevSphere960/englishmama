@@ -183,10 +183,10 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                 </p>
             </div>
             <div class="dash-actions">
-                <Link href="/shop" class="d-btn d-btn-ghost">{{
+                <Link href="/student/packages" class="d-btn d-btn-ghost">{{
                     L('Browse packages', 'Zobacz pakiety')
                 }}</Link>
-                <Link href="/booking" class="d-btn d-btn-brand">{{
+                <Link href="/student/book" class="d-btn d-btn-brand">{{
                     L('Book a lesson', 'Zarezerwuj lekcję')
                 }}</Link>
             </div>
@@ -256,7 +256,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                     </p>
                 </div>
                 <div class="ns-actions">
-                    <Link href="/booking" class="d-btn ns-join">{{
+                    <Link href="/student/book" class="d-btn ns-join">{{
                         L('Book free consultation', 'Umów konsultację')
                     }}</Link>
                 </div>
@@ -382,7 +382,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                             }}
                         </p>
                     </div>
-                    <Link href="/booking" class="d-btn d-btn-ghost d-btn-sm">{{
+                    <Link href="/student/book" class="d-btn d-btn-ghost d-btn-sm">{{
                         L('New booking', 'Nowa rezerwacja')
                     }}</Link>
                 </div>
@@ -471,7 +471,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                             </div>
                         </li>
                     </ul>
-                    <Link href="/shop" class="offer-shop">{{ L('Browse packages', 'Zobacz pakiety') }} →</Link>
+                    <Link href="/student/packages" class="offer-shop">{{ L('Browse packages', 'Zobacz pakiety') }} →</Link>
                 </div>
             </section>
 
@@ -549,7 +549,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                             }}
                         </p>
                     </div>
-                    <button type="button" class="bank-btn" @click="showBank = !showBank">
+                    <button type="button" class="bank-btn" @click="$inertia.visit('/student/payments')">
                         <PhUploadSimple weight="bold" />
                         {{ showBank ? L('Close', 'Zamknij') : L('Upload invoice', 'Dodaj fakturę') }}
                     </button>
@@ -629,7 +629,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                             }}
                         </p>
                     </div>
-                    <Link href="/shop" class="d-btn d-btn-ghost d-btn-sm">{{
+                    <Link href="/student/packages" class="d-btn d-btn-ghost d-btn-sm">{{
                         L('View all', 'Wszystkie')
                     }}</Link>
                 </div>

@@ -101,6 +101,11 @@ Route::middleware(['auth'])->group(function () {
     // Students mark a coach message as read
     Route::get('/student/programs', [StudentSpaceController::class, 'programs'])->name('student.programs');
     Route::get('/student/calendar', [StudentSpaceController::class, 'calendar'])->name('student.calendar');
+    Route::get('/student/messages', [StudentSpaceController::class, 'messages'])->name('student.messages');
+    Route::get('/student/book', [StudentSpaceController::class, 'book'])->name('student.book');
+    Route::post('/student/book', [StudentSpaceController::class, 'bookStore'])->middleware('throttle:10,1')->name('student.book.store');
+    Route::get('/student/packages', [StudentSpaceController::class, 'packages'])->name('student.packages');
+    Route::post('/student/packages/{package}/request', [StudentSpaceController::class, 'requestProgram'])->middleware('throttle:10,1')->name('student.packages.request');
     Route::get('/student/payments', [StudentSpaceController::class, 'payments'])->name('student.payments');
     Route::post('/student/messages/{recipient}/read', [StudentDashboardController::class, 'markRead'])->name('student.messages.read');
     // Students upload the invoice of a bank transfer and open their own invoices

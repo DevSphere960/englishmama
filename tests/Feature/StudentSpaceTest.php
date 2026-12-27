@@ -2,12 +2,17 @@
 
 use App\Models\BankPayment;
 use App\Models\Booking;
+use App\Models\Enquiry;
 use App\Models\Enrollment;
+use App\Models\Message;
+use App\Models\MessageRecipient;
 use App\Models\Order;
 use App\Models\Package;
 use App\Models\User;
+use App\Support\Availability;
 use App\Support\Enrollments;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 
 function pkg(string $name = 'Conversation Plus'): Package
 {
@@ -120,4 +125,32 @@ test('coaches are sent away from the student pages', function () {
         $this->actingAs($coach)->get($url)->assertRedirect('/coach');
     }
     $this->get('/student/programs')->assertRedirect();
+});
+
+test('the student reads messages, books a lesson and asks to join a program inside the student space', function () {
+    Mail::fake();
+    $u = stu('mia@example.com');
+    $m = Message::create(['subject' => 'Hello', 'body' => 'Welcome!', 'audience' => 'all']);
+    $r = MessageRecipient::create(['message_id' => $m->id, 'email' => $u->email, 'name' => 'Mia']);
+
+    $this->actingAs($u)->get('/student/messages')->assertInertia(fn ($p) => $p->component('student/Messages')->has('messages', 1)->where('studentUnread', 1));
+    $this->actingAs($u)->post("/student/messages/{$r->id}/read")->assertRedirect();
+    $this->actingAs($u)->get('/student/messages')->assertInertia(fn ($p) => $p->where('studentUnread', 0));
+
+    // booking uses the signed-in student's own name and email
+    $date = now()->addDays(3)->toDateString();
+    $slot = Availability::openSlots($date)[0] ?? null;
+    expect($slot)->not->toBeNull();
+    $this->actingAs($u)->post('/student/book', ['booking_date' => $date, 'time_slot' => $slot, 'lesson_type' => '1to1', 'platform' => 'zoom'])
+        ->assertRedirect()->assertSessionHas('success');
+    expect(Booking::where('student_email', 'mia@example.com')->where('student_name', 'Anna')->count())->toBe(1);
+    $this->actingAs($u)->post('/student/book', ['booking_date' => $date, 'time_slot' => $slot, 'lesson_type' => '1to1', 'platform' => 'zoom'])
+        ->assertSessionHasErrors('time_slot'); // already taken now
+
+    $p = pkg('Join Me');
+    $this->actingAs($u)->post("/student/packages/{$p->id}/request")->assertSessionHas('success');
+    $this->actingAs($u)->post("/student/packages/{$p->id}/request"); // twice makes one enquiry
+    expect(Enquiry::where('topic', 'Program request: Join Me')->count())->toBe(1);
+    $this->actingAs($u)->get('/student/packages')->assertInertia(fn ($pg) => $pg->component('student/Packages')->where('packages.0.name', 'Join Me'));
+    $this->actingAs($u)->get('/student/book')->assertOk();
 });

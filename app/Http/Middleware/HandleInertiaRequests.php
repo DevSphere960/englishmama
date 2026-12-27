@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Enquiry;
+use App\Models\MessageRecipient;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -69,6 +70,10 @@ class HandleInertiaRequests extends Middleware
                 : [],
             // Badges in the coach dashboard sidebar
             'adminCounts' => fn () => $this->adminCounts($request),
+            // Unread coach messages: the red number next to Messages in the student sidebar
+            'studentUnread' => fn () => $request->user() && ! $request->user()->isAdmin() && Schema::hasTable('message_recipients')
+                ? MessageRecipient::whereRaw('LOWER(email) = ?', [strtolower($request->user()->email)])->whereNull('read_at')->count()
+                : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

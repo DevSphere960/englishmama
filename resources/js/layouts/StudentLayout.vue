@@ -10,10 +10,11 @@ import {
     PhCalendarDots,
     PhCheckCircle,
     PhCreditCard,
+    PhEnvelopeSimple,
+    PhPackage,
     PhGearSix,
     PhHouseLine,
     PhSignOut,
-    PhStorefront,
     PhVideoCamera,
     PhWarningCircle,
 } from '@phosphor-icons/vue';
@@ -29,7 +30,8 @@ const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 const user = computed(() => (page.props.auth as { user?: Record<string, string> })?.user ?? {});
 const path = computed(() => (page.url || '').split('?')[0]);
 
-type Item = { href: string; label: string; icon: unknown; exact?: boolean; prefix?: string };
+type Item = { href: string; label: string; icon: unknown; exact?: boolean; prefix?: string; badge?: number };
+const unread = computed(() => Number((page.props as { studentUnread?: number }).studentUnread ?? 0));
 const groups = computed<Array<{ title: string; items: Item[] }>>(() => [
     {
         title: L('My Learning', 'Moja nauka'),
@@ -37,19 +39,23 @@ const groups = computed<Array<{ title: string; items: Item[] }>>(() => [
             { href: '/student', label: L('Overview', 'Przegląd'), icon: PhHouseLine, exact: true },
             { href: '/student/programs', label: L('My Programs', 'Moje programy'), icon: PhBooks },
             { href: '/student/calendar', label: L('My Calendar', 'Mój kalendarz'), icon: PhCalendarDots },
+            { href: '/student/book', label: L('Book a Lesson', 'Zarezerwuj lekcję'), icon: PhVideoCamera },
         ],
+    },
+    {
+        title: L('Coach', 'Trener'),
+        items: [{ href: '/student/messages', label: L('Messages', 'Wiadomości'), icon: PhEnvelopeSimple, badge: unread.value }],
     },
     {
         title: L('Payments', 'Płatności'),
-        items: [{ href: '/student/payments', label: L('Payments & Invoices', 'Płatności i faktury'), icon: PhCreditCard }],
+        items: [
+            { href: '/student/packages', label: L('Packages', 'Pakiety'), icon: PhPackage },
+            { href: '/student/payments', label: L('Payments & Invoices', 'Płatności i faktury'), icon: PhCreditCard },
+        ],
     },
     {
-        title: L('Explore', 'Odkrywaj'),
-        items: [
-            { href: '/booking', label: L('Book a Lesson', 'Zarezerwuj lekcję'), icon: PhVideoCamera },
-            { href: '/shop', label: L('Packages & Shop', 'Pakiety i Sklep'), icon: PhStorefront },
-            { href: '/settings/profile', label: L('My Account', 'Moje konto'), icon: PhGearSix, prefix: '/settings' },
-        ],
+        title: L('Account', 'Konto'),
+        items: [{ href: '/settings/profile', label: L('My Account', 'Moje konto'), icon: PhGearSix, prefix: '/settings' }],
     },
 ]);
 const isActive = (l: Item) => (l.exact ? path.value === l.href : path.value.startsWith(l.prefix ?? l.href));
@@ -72,7 +78,7 @@ watch(
 <template>
     <div class="stu stu-side">
         <aside class="ss-bar">
-            <Link href="/" class="ss-brand">
+            <Link href="/student" class="ss-brand">
                 <span class="adm-brand-mark" aria-hidden="true">EM</span>
                 <span>English Mama</span>
             </Link>
@@ -100,6 +106,7 @@ watch(
                     >
                         <component :is="l.icon" weight="duotone" />
                         <span>{{ l.label }}</span>
+                        <em v-if="l.badge" class="ss-badge" :aria-label="`${l.badge} new`">{{ l.badge }}</em>
                     </Link>
                 </div>
             </nav>
@@ -146,6 +153,8 @@ watch(
     display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
     font-weight: 700; font-size: 14px; color: #2a2630; text-decoration: none; transition: background 0.15s, color 0.15s;
 }
+.ss-badge { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #e0067a; color: #fff; font-style: normal; font-size: 12px; font-weight: 800; text-align: center; }
+.ss-group a.is-active .ss-badge { background: #b0045f; }
 .ss-group a svg { width: 20px; height: 20px; flex: none; color: #8a8393; }
 .ss-group a:hover { background: #f7f3f9; }
 .ss-group a.is-active { background: #fde7f2; color: #b0045f; }
