@@ -142,7 +142,7 @@ const remove = (s: Record<string, any>) => {
         </div>
         <div class="a-head-actions">
             <button type="button" class="a-btn primary" @click="edit()">
-                + Add Story
+                + Add Story or Video
             </button>
         </div>
     </div>
@@ -242,7 +242,7 @@ const remove = (s: Record<string, any>) => {
 
     <AdmModal
         :open="open"
-        :title="form.id ? 'Edit story' : 'Add story'"
+        :title="form.id ? 'Edit Story or Video' : 'Add Story or Video'"
         wide
         xl
         @close="open = false"
@@ -613,7 +613,7 @@ const remove = (s: Record<string, any>) => {
                           ? 'Uploading File…'
                           : form.id
                             ? 'Save Changes'
-                            : 'Publish Story'
+                            : 'Publish Now'
                 }}
             </button>
         </template>
