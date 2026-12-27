@@ -194,7 +194,6 @@ const credentials = [
         <main>
             <!-- Same pink header (with breadcrumb) as Services, Contact and Free Trial -->
             <PageHero
-                big-bubbles
                 :crumb="L('About Us', 'O nas')"
                 :eyebrow="L('Our story', 'Nasza historia')"
                 :title="L('Learn English with', 'Ucz się angielskiego z')"

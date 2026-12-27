@@ -11,12 +11,11 @@ defineProps({
     highlight: { type: String, default: '' },
     description: { type: String, default: '' },
     crumb: { type: String, default: '' },
-    bigBubbles: { type: Boolean, default: false },
 });
 </script>
 
 <template>
-    <section class="page-hero" :class="{ big: bigBubbles }">
+    <section class="page-hero">
         <div class="page-hero-bg" aria-hidden="true">
             <span v-for="b in bubbles" :key="b" class="bubble" :class="b"></span>
             <span class="dots dots-yellow"></span>
@@ -157,44 +156,6 @@ defineProps({
     right: 12%;
     bottom: -40px;
     animation-delay: -7s;
-}
-
-/* extra-large bubbles (About page) */
-.big .bb1 {
-    width: 520px;
-    height: 520px;
-    left: -110px;
-    top: 4%;
-}
-.big .bb2 {
-    width: 200px;
-    height: 200px;
-    left: 17%;
-    bottom: -20px;
-}
-.big .bb3 {
-    width: 430px;
-    height: 430px;
-    right: -70px;
-    top: -40px;
-}
-.big .bb4 {
-    width: 120px;
-    height: 120px;
-    right: 26%;
-    bottom: 8%;
-}
-.big .bb5 {
-    width: 76px;
-    height: 76px;
-    left: 36%;
-    top: 10%;
-}
-.big .bb6 {
-    width: 270px;
-    height: 270px;
-    right: 8%;
-    bottom: -110px;
 }
 
 @keyframes bubble-float {
@@ -352,16 +313,6 @@ p {
         width: 170px;
         height: 170px;
         right: -50px;
-    }
-    .big .bb1 {
-        width: 300px;
-        height: 300px;
-        left: -110px;
-    }
-    .big .bb3 {
-        width: 260px;
-        height: 260px;
-        right: -100px;
     }
     .bb5,
     .bb2,
