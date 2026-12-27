@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
@@ -25,6 +26,24 @@ class Booking extends Model
         'status',
         'meeting_link',
     ];
+
+    /** The coach may paste "zoom.us/j/123": it is saved as a full web address, so it always opens. */
+    protected function meetingLink(): Attribute
+    {
+        return Attribute::set(function (?string $link) {
+            $link = trim((string) $link);
+
+            return $link === '' ? null : (preg_match('#^https?://#i', $link) ? $link : 'https://'.$link);
+        });
+    }
+
+    /** @param Builder<Booking> $query  Online lessons still to come that have no meeting link yet. */
+    public function scopeMissingLink(Builder $query): void
+    {
+        $query->whereIn('status', ['pending', 'confirmed'])->whereIn('platform', ['zoom', 'google_meet'])
+            ->whereDate('booking_date', '>=', now()->toDateString())
+            ->where(fn ($q) => $q->whereNull('meeting_link')->orWhere('meeting_link', ''));
+    }
 
     /**
      * What one student may see: their own lessons, plus the group classes of the programs they are in.

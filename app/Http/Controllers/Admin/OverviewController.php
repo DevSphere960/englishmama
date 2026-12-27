@@ -126,7 +126,11 @@ class OverviewController extends Controller
         $enquiriesNew = Enquiry::where('status', 'new')->count();
 
         /* ---------- What needs the coach today ---------- */
+        $noLink = Booking::missingLink()->whereDate('booking_date', '<=', now()->addDays(7)->toDateString())->orderBy('booking_date')->get(['id', 'booking_date']);
+
         $attention = [
+            'links' => $noLink->count(),
+            'linksFrom' => $noLink->first()?->booking_date->toDateString(),
             'bookings' => Booking::where('status', 'pending')->count(),
             'enquiries' => $enquiriesNew,
             'bankInvoices' => BankPayment::where('status', 'pending')->count(),

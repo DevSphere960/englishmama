@@ -95,6 +95,7 @@ const name = (e: Ev) => (e.group ? (e.title ?? L('Group class', 'Zajęcia grupow
                             <span v-if="e.status === 'pending'" class="sp-pill warn">{{ L('Waiting for confirmation', 'Czeka na potwierdzenie') }}</span>
                         </div>
                         <a v-if="e.meeting_link" :href="e.meeting_link" target="_blank" rel="noopener" class="sp-btn sm">{{ L('Join', 'Dołącz') }}</a>
+                        <small v-else-if="e.platform !== 'whatsapp'" class="cal-soon">{{ L('Link coming soon', 'Link wkrótce') }}</small>
                     </li>
                 </ul>
                 <p v-else class="sp-empty">
@@ -140,4 +141,5 @@ const name = (e: Ev) => (e.group ? (e.title ?? L('Group class', 'Zajęcia grupow
 .cal-what small { color: #6b6573; }
 .sp-btn.sm { padding: 8px 14px; font-size: 13px; }
 @media (max-width: 1000px) { .cal-wrap { grid-template-columns: 1fr; } }
+.cal-soon { color: #6b6472; font-size: 13px; white-space: nowrap; }
 </style>

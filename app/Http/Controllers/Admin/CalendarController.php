@@ -212,7 +212,12 @@ class CalendarController extends Controller
         $moved = $booking->booking_date->toDateString() !== Carbon::parse($validated['booking_date'])->toDateString()
             || $booking->time_slot !== $validated['time_slot'];
 
+        $oldLink = $booking->meeting_link;
         $booking->update($validated);
+
+        if (! $moved && Autoresponder::lessonLink($booking, $oldLink)) {
+            return back()->with('success', 'Lesson updated. The student was sent the meeting link.');
+        }
 
         if ($moved && $booking->status !== 'cancelled' && $booking->student_email) {
             Autoresponder::send('booking_changed', $booking->student_email, Autoresponder::bookingVars($booking->fresh(), $oldWhen));

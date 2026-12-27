@@ -493,10 +493,14 @@ class AdminDashboardController extends Controller
         ]);
 
         $before = $booking->status;
+        $oldLink = $booking->meeting_link;
         $booking->update($validated);
         $this->tellStudentAboutStatus($booking, $before);
 
-        return redirect()->back()->with('success', 'Booking status updated!');
+        // A status email already carries the link
+        $linkSent = $booking->status === $before && Autoresponder::lessonLink($booking, $oldLink);
+
+        return redirect()->back()->with('success', $linkSent ? 'Link saved and emailed to the student.' : 'Lesson updated.');
     }
 
     /** Cancelled: say so. Confirmed (or brought back from cancelled): send the lesson details. */

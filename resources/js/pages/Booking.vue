@@ -347,17 +347,16 @@ const resetBooking = () => {
                                     }}
                                 </dd>
                             </div>
-                            <div v-if="bookingConfirmed.meeting_link">
+                            <div>
                                 <dt>
                                     {{ L('Meeting link', 'Link do spotkania') }}
                                 </dt>
                                 <dd>
-                                    <a
-                                        :href="bookingConfirmed.meeting_link"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        >{{ bookingConfirmed.meeting_link }}</a
-                                    >
+                                    {{
+                                        bookingConfirmed.platform === 'whatsapp'
+                                            ? L('We will message you on WhatsApp', 'Napiszemy do Ciebie na WhatsApp')
+                                            : L('We will email it to you before the lesson', 'Wyślemy go e-mailem przed lekcją')
+                                    }}
                                 </dd>
                             </div>
                         </dl>
@@ -373,15 +372,6 @@ const resetBooking = () => {
                         </p>
 
                         <div class="success-actions">
-                            <a
-                                v-if="bookingConfirmed.meeting_link"
-                                :href="bookingConfirmed.meeting_link"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="button button-primary"
-                            >
-                                {{ L('Open meeting link', 'Otwórz link') }}
-                            </a>
                             <button
                                 class="button button-outline"
                                 type="button"

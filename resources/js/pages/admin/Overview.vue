@@ -50,7 +50,7 @@ const props = defineProps<{
         group: number;
     };
     enquiries: { month: number; prev: number; new: number };
-    attention: { bookings: number; enquiries: number; bankInvoices: number; chats: number; homework: number; reviews: number };
+    attention: { links: number; linksFrom: string | null; bookings: number; enquiries: number; bankInvoices: number; chats: number; homework: number; reviews: number };
     today: Row[];
     upcoming: Row[];
     recentEnquiries: Row[];
@@ -132,6 +132,7 @@ const sourceLabel = (s: string) => SOURCES.find((x) => x.key === s)?.label ?? s;
 const attention = computed(() =>
     [
         { n: props.attention.bookings, icon: PhHourglassMedium, text: 'lessons to confirm', one: 'lesson to confirm', href: '/coach/bookings?status=pending&when=all' },
+        { n: props.attention.links, icon: PhVideoCamera, text: 'lessons this week need a meeting link', one: 'lesson this week needs a meeting link', href: `/coach/calendar?date=${props.attention.linksFrom}` },
         { n: props.attention.enquiries, icon: PhEnvelopeSimple, text: 'enquiries to answer', one: 'enquiry to answer', href: '/coach/enquiries' },
         { n: props.attention.bankInvoices, icon: PhBank, text: 'bank invoices to confirm', one: 'bank invoice to confirm', href: '/coach/payments?tab=bank' },
         { n: props.attention.chats, icon: PhChatsCircle, text: 'chats to answer', one: 'chat to answer', href: '/coach/chat' },

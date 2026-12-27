@@ -94,6 +94,7 @@ const offerNote = (o: Record<string, any>) =>
                 <span>{{ next.time_slot }} · {{ platformLabel(next.platform) }}<template v-if="next.status === 'pending'"> · {{ L('Waiting for confirmation', 'Czeka na potwierdzenie') }}</template></span>
             </div>
             <a v-if="next.meeting_link" :href="next.meeting_link" target="_blank" rel="noopener" class="nx-join"><PhVideoCamera weight="fill" /> {{ L('Join Lesson', 'Dołącz do lekcji') }}</a>
+            <span v-else-if="next.platform !== 'whatsapp'" class="nx-soon">{{ L('Your coach will add the meeting link here', 'Trener doda tutaj link do spotkania') }}</span>
         </section>
         <section v-else class="nx">
             <div class="nx-text">
@@ -262,4 +263,5 @@ const offerNote = (o: Record<string, any>) =>
     .nx-text h2 { font-size: 19px; }
     .nx-join { width: 100%; justify-content: center; }
 }
+.nx-soon { max-width: 210px; font-size: 14px; line-height: 1.45; color: #fff; }
 </style>

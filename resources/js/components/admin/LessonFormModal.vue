@@ -336,7 +336,7 @@ const save = () => {
                             placeholder="https://zoom.us/j/…"
                             maxlength="255"
                         />
-                        <span class="lf-hint">You can add it later from the lesson details.</span>
+                        <span class="lf-hint">You can add it later. The student gets an email with the link.</span>
                     </div>
                     <div class="lf-field">
                         <label for="lf-notes"><PhChatCircleText /> Notes <em>Optional</em></label>

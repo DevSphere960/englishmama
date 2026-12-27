@@ -168,9 +168,6 @@ class StudentSpaceController extends Controller
             'student_email' => $user->email,
             'timezone' => 'UK (GMT)',
             'status' => 'confirmed',
-            'meeting_link' => $data['platform'] === 'zoom'
-                ? 'https://zoom.us/j/demo-'.rand(100000000, 999999999)
-                : 'https://meet.google.com/eng-mama-'.strtolower(bin2hex(random_bytes(2))),
         ]);
 
         Autoresponder::send('booking_confirmed', $booking->student_email, Autoresponder::bookingVars($booking));

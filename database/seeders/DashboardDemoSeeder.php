@@ -68,7 +68,6 @@ class DashboardDemoSeeder extends Seeder
                 'platform' => $platforms[mt_rand(0, count($platforms) - 1)],
                 'english_level' => $level,
                 'status' => $status,
-                'meeting_link' => 'https://zoom.us/j/demo-'.mt_rand(100000000, 999999999),
             ]);
         }
 

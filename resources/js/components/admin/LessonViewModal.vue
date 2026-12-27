@@ -227,6 +227,7 @@ const joinHref = computed(() =>
                                     <PhCheck v-if="copied" weight="bold" /><PhCopySimple v-else />
                                 </button>
                             </div>
+                            <p class="lv-link-hint">Paste your Zoom or Google Meet link. {{ booking.student_email ? 'The student gets it by email and in their dashboard.' : 'Students see it in their calendar.' }}</p>
                             <a v-if="joinHref" :href="joinHref" target="_blank" rel="noopener" class="a-btn primary lv-join">
                                 <PhVideoCamera /> Join the Lesson
                             </a>
@@ -525,4 +526,5 @@ const joinHref = computed(() =>
         padding: 14px;
     }
 }
+.lv-link-hint { margin: 6px 0 0; font-size: 13px; color: #6b6472; }
 </style>

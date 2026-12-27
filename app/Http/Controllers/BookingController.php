@@ -38,9 +38,6 @@ class BookingController extends Controller
             ...$validated,
             'user_id' => $request->user()?->id,
             'status' => 'confirmed',
-            'meeting_link' => $validated['platform'] === 'zoom'
-                ? 'https://zoom.us/j/demo-'.rand(100000000, 999999999)
-                : 'https://meet.google.com/eng-mama-'.strtolower(bin2hex(random_bytes(2))),
         ]);
 
         Autoresponder::send('booking_confirmed', $booking->student_email, Autoresponder::bookingVars($booking));
@@ -48,7 +45,7 @@ class BookingController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Consultation booked successfully! Check your email for the meeting link.',
+            'message' => 'Your lesson is booked! We will send you the meeting link before it starts.',
             'booking' => $booking,
         ]);
     }

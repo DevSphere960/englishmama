@@ -48,6 +48,13 @@ class Autoresponder
                 'subject' => 'Your lesson has moved to {date} at {time}',
                 'body' => "Hi {first_name},\n\nYour lesson has been moved.\n\nWas: {old_when}\nNow: {date} at {time}\nWhere: {platform}\n{meeting_link}\n\nIf this time does not work for you, just reply to this email and we will find another.\n\n{site_name}",
             ],
+            'booking_link' => [
+                'to' => 'student', 'label' => 'Meeting Link Added', 'when' => 'Sent to a student when you add or change the Zoom or Google Meet link of their lesson.',
+                'vars' => [['date', 'Lesson date'], ['time', 'Lesson time'], ['lesson_type', 'Kind of lesson'], ['platform', 'Zoom, Google Meet or WhatsApp'], ['meeting_link', 'Meeting link']],
+                'button' => ['Open My Dashboard', '/student'],
+                'subject' => 'Your lesson link for {date} at {time}',
+                'body' => "Hi {first_name},\n\nHere is the link for your lesson.\n\nDate: {date}\nTime: {time}\nWhere: {platform}\n{meeting_link}\n\nSee you soon,\n{site_name}",
+            ],
             'booking_cancelled' => [
                 'to' => 'student', 'label' => 'Lesson Cancelled', 'when' => 'Sent to a student when you cancel their lesson.',
                 'vars' => [['date', 'Lesson date'], ['time', 'Lesson time'], ['lesson_type', 'Kind of lesson']],
@@ -269,6 +276,19 @@ class Autoresponder
     }
 
     /** Placeholder values for a lesson. */
+    /** The coach added or changed the meeting link of a lesson that is still to come. */
+    public static function lessonLink(Booking $b, ?string $before): bool
+    {
+        if (blank($b->meeting_link) || $b->meeting_link === $before || ! $b->student_email
+            || ! in_array($b->status, ['pending', 'confirmed'], true) || $b->booking_date->toDateString() < now()->toDateString()) {
+            return false;
+        }
+
+        self::send('booking_link', $b->student_email, self::bookingVars($b));
+
+        return true;
+    }
+
     public static function bookingVars(Booking $b, ?string $oldWhen = null): array
     {
         return [
@@ -277,7 +297,7 @@ class Autoresponder
             'date' => $b->booking_date->format('l, j F Y'), 'time' => $b->time_slot,
             'lesson_type' => self::LESSONS[$b->lesson_type] ?? ucfirst((string) $b->lesson_type),
             'platform' => self::PLATFORMS[$b->platform] ?? ucfirst((string) $b->platform),
-            'meeting_link' => $b->meeting_link ?: ($b->platform === 'whatsapp' ? 'We will message you on WhatsApp.' : 'The link will follow.'),
+            'meeting_link' => $b->meeting_link ?: ($b->platform === 'whatsapp' ? 'We will message you on WhatsApp.' : 'We will send you the meeting link before the lesson.'),
             'notes' => $b->notes ?: '-',
         ];
     }
