@@ -106,6 +106,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
 
     // Coach dashboard pages
+    Route::inertia('/coach/thumbnails', 'admin/Thumbnails')->name('admin.thumbnails');
     Route::get('/coach/sign-pdf', [PdfSignatureController::class, 'tool'])->name('admin.sign-pdf');
     Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'store'])->middleware('throttle:60,1')->name('admin.sign-pdf.store');
     Route::get('/coach/sign-pdf/{signed}/preview', [PdfSignatureController::class, 'preview'])->name('admin.sign-pdf.preview');

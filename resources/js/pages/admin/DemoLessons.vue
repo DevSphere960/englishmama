@@ -6,6 +6,7 @@ import {
     PhEye,
     PhEyeSlash,
     PhMagicWand,
+    PhPaintBrushBroad,
     PhMagnifyingGlass,
     PhUsers,
     PhVideoCamera,
@@ -21,6 +22,7 @@ import {
 import AdmModal from '@/components/admin/AdmModal.vue';
 import FileUploader from '@/components/admin/FileUploader.vue';
 import MediaPlayer from '@/components/MediaPlayer.vue';
+import ThumbnailMaker from '@/components/admin/ThumbnailMaker.vue';
 import { captureVideoFrame, isDirectVideo, readVideoDuration } from '@/lib/duration';
 
 const props = defineProps<{
@@ -98,6 +100,12 @@ const visible = computed(() => {
 });
 
 const preview = ref<Record<string, any> | null>(null);
+const maker = ref(false);
+const madeCover = (file: File) => {
+    setCover(file);
+    coverNote.value = 'Cover made with the Cover Maker.';
+    maker.value = false;
+};
 const feature = (l: Record<string, any>) =>
     router.post(`/admin/demo-lessons/${l.id}/feature`, {}, { preserveScroll: true });
 
@@ -333,6 +341,9 @@ const remove = (l: Record<string, any>) => {
                                 <input id="dl-thumb" v-model="form.thumbnail_url" class="a-input" placeholder="https://…" />
                             </div>
                             <div class="dl-cover-btns">
+                                <button type="button" class="a-btn sm" @click="maker = true">
+                                    <PhPaintBrushBroad /> Make A Cover
+                                </button>
                                 <button type="button" class="a-btn sm" :disabled="coverBusy" @click="coverFromVideo()">
                                     <PhMagicWand /> {{ coverBusy ? 'Taking picture…' : 'Use A Frame From The Video' }}
                                 </button>
@@ -452,6 +463,10 @@ const remove = (l: Record<string, any>) => {
                 {{ form.processing ? 'Publishing…' : busy > 0 ? 'Uploading Video…' : form.id ? 'Save Changes' : 'Publish Lesson' }}
             </button>
         </template>
+    </AdmModal>
+
+    <AdmModal :open="maker" title="Cover Maker" wide @close="maker = false">
+        <ThumbnailMaker v-if="maker" mode="picker" :initial-text="form.title" @use="madeCover" />
     </AdmModal>
 
     <AdmModal :open="!!preview" :title="preview?.title || 'Preview'" wide @close="preview = null">

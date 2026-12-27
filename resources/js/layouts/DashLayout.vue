@@ -18,6 +18,7 @@ import {
     PhList,
     PhMagnifyingGlass,
     PhPackage,
+    PhPaintBrushBroad,
     PhSignature,
     PhStamp,
     PhBank,
@@ -74,11 +75,6 @@ const groups = computed<NavGroup[]>(() =>
                           icon: PhFolderSimple,
                       },
                       {
-                          title: 'Packages',
-                          href: '/coach/packages',
-                          icon: PhPackage,
-                      },
-                      {
                           title: 'Stories & Videos',
                           href: '/coach/stories',
                           icon: PhFilmSlate,
@@ -92,6 +88,11 @@ const groups = computed<NavGroup[]>(() =>
                           title: 'Demo Lessons',
                           href: '/coach/demo-lessons',
                           icon: PhPlayCircle,
+                      },
+                      {
+                          title: 'Packages',
+                          href: '/coach/packages',
+                          icon: PhPackage,
                       },
                       {
                           title: 'Reviews',
@@ -108,6 +109,11 @@ const groups = computed<NavGroup[]>(() =>
                           title: 'Sign a PDF',
                           href: '/coach/sign-pdf',
                           icon: PhSignature,
+                      },
+                      {
+                          title: 'Cover Maker',
+                          href: '/coach/thumbnails',
+                          icon: PhPaintBrushBroad,
                       },
                       {
                           title: 'Signature Settings',
