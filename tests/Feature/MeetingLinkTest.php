@@ -1,14 +1,18 @@
 <?php
 
-use App\Mail\AutoMail;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\Availability;
-use Illuminate\Support\Facades\Mail;
 
 function lessonWithoutLink(array $more = []): Booking
 {
     return Booking::create([...['student_name' => 'Ola', 'student_email' => 'ola@example.com', 'booking_date' => now()->addDays(2), 'time_slot' => '10:00 - 10:30', 'lesson_type' => '1to1', 'platform' => 'zoom', 'status' => 'confirmed'], ...$more]);
+}
+
+/** Subjects of every email sent in this test. */
+function sentSubjects(): array
+{
+    return app('mailer')->getSymfonyTransport()->messages()->map(fn ($m) => $m->getOriginalMessage()->getSubject())->all();
 }
 
 test('a lesson booked online never gets a made-up link', function () {
@@ -28,23 +32,21 @@ test('the coach adds a link and the student gets it once by email and in the das
     $lesson = lessonWithoutLink();
     $this->actingAs($coach)->get('/coach')->assertInertia(fn ($p) => $p->where('attention.links', 1));
 
-    Mail::fake();
     $save = fn () => $this->actingAs($coach)->put("/admin/bookings/{$lesson->id}", ['meeting_link' => 'zoom.us/j/12345'])->assertSessionHasNoErrors();
     $save();
     $save();
 
     expect($lesson->fresh()->meeting_link)->toBe('https://zoom.us/j/12345');
-    expect(Mail::sent(AutoMail::class)->count() + Mail::queued(AutoMail::class)->count())->toBe(1);
+    expect(sentSubjects())->toHaveCount(1)->and(sentSubjects()[0])->toStartWith('Your lesson link for');
     $this->get('/coach')->assertInertia(fn ($p) => $p->where('attention.links', 0));
     $this->actingAs($student)->get('/student')->assertInertia(fn ($p) => $p->where('upcoming.0.meeting_link', 'https://zoom.us/j/12345'));
 });
 
 test('no link email for past or cancelled lessons', function () {
-    Mail::fake();
     $this->actingAs(User::factory()->create(['role' => 'admin']));
     foreach ([lessonWithoutLink(['booking_date' => now()->subDay()]), lessonWithoutLink(['status' => 'cancelled'])] as $lesson) {
         $this->put("/admin/bookings/{$lesson->id}", ['meeting_link' => 'https://meet.google.com/abc-defg-hij'])->assertRedirect();
     }
 
-    Mail::assertNothingOutgoing();
+    expect(sentSubjects())->toBe([]);
 });
