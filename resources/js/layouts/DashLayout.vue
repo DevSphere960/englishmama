@@ -194,6 +194,11 @@ const groups = computed<NavGroup[]>(() =>
                           icon: PhMagnifyingGlass,
                       },
                       {
+                          title: 'Shop Page Text',
+                          href: '/coach/shop-page',
+                          icon: PhStorefront,
+                      },
+                      {
                           title: 'Keys & Tracking',
                           href: '/coach/settings',
                           icon: PhKey,

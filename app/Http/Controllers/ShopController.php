@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Package;
 use App\Models\SeoMeta;
 use App\Models\SiteSetting;
+use App\Support\ShopContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -72,6 +73,7 @@ class ShopController extends Controller
         return Inertia::render('Shop', [
             'items' => $items,
             'packages' => $packages,
+            'content' => ShopContent::get(),
             'owned' => $this->ownedIds($request),
             'seo' => SeoMeta::where('page_key', 'shop')->first(),
             'settings' => SiteSetting::pluck('value', 'key'),

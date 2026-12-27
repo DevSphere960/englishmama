@@ -107,6 +107,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
 
     // Coach dashboard pages
     Route::inertia('/coach/thumbnails', 'admin/Thumbnails')->name('admin.thumbnails');
+    Route::get('/coach/shop-page', [\App\Http\Controllers\Admin\ShopPageController::class, 'index'])->name('admin.shop-page');
+    Route::post('/admin/shop-page', [\App\Http\Controllers\Admin\ShopPageController::class, 'update'])->name('admin.shop-page.update');
+    Route::post('/admin/shop-page/reset', [\App\Http\Controllers\Admin\ShopPageController::class, 'reset'])->name('admin.shop-page.reset');
     Route::get('/coach/sign-pdf', [PdfSignatureController::class, 'tool'])->name('admin.sign-pdf');
     Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'store'])->middleware('throttle:60,1')->name('admin.sign-pdf.store');
     Route::get('/coach/sign-pdf/{signed}/preview', [PdfSignatureController::class, 'preview'])->name('admin.sign-pdf.preview');

@@ -21,7 +21,6 @@ const props = defineProps<{
 const typeOptions = computed(() =>
     Array.from(new Set(['1-to-1', 'group', 'conversational', 'business', ...props.types])),
 );
-const ICONS = ['👩‍🏫', '👥', '💬', '💼', '📚', '🎧', '⭐', '🎁', '🚀', '🏆'];
 const UNITS = ['per hour', 'per lesson', 'per person / hour', 'pack of 4', 'pack of 10', 'one-off'];
 const LEVELS = ['All levels', 'A1-A2', 'A2-B2', 'B1-B2', 'B2-C1'];
 const includedList = computed(() =>
@@ -154,7 +153,7 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
                 <span v-if="!p.is_active" class="a-pill">Hidden</span>
             </div>
             <h2 class="a-card-title pk-name">
-                <span class="pk-icon">{{ p.icon }}</span> {{ p.name }}
+                {{ p.name }}
             </h2>
             <p class="a-dim" style="margin: 4px 0 0">{{ p.level }}</p>
             <div class="pk-price">
@@ -303,7 +302,7 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
                         <span class="a-pill pink">{{ form.category || 'type' }}</span>
                         <span v-if="form.featured" class="a-pill yellow">Featured</span>
                     </div>
-                    <h4><span class="pf-card-icon">{{ form.icon }}</span> {{ form.name || 'Package name' }}</h4>
+                    <h4>{{ form.name || 'Package name' }}</h4>
                     <p class="pf-card-level">{{ form.level }}</p>
                     <div class="pf-card-price">
                         {{ symbol(form.currency) }}{{ form.price === '' ? '0' : form.price }}
@@ -314,14 +313,6 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
                         <li v-for="(f, i) in includedList" :key="i"><PhCheck weight="bold" /> {{ f }}</li>
                     </ul>
                 </article>
-
-                <div class="pf-box">
-                    <header><div><h3>Icon</h3></div></header>
-                    <div class="pf-icons">
-                        <button v-for="e in ICONS" :key="e" type="button" :class="{ on: form.icon === e }" :aria-label="`Use ${e}`" @click="form.icon = e">{{ e }}</button>
-                        <input v-model="form.icon" class="a-input pf-icon-input" maxlength="20" aria-label="Or type any emoji" placeholder="or any emoji" />
-                    </div>
-                </div>
 
                 <div class="pf-switches">
                     <label class="pf-switch">
