@@ -43,7 +43,7 @@ const submit = () => {
                     v-model="form.email"
                     type="email"
                     autocomplete="username"
-                    placeholder="you@englishmama.co.uk"
+                    placeholder="you@englishmama.network"
                     autofocus
                     required
                 />

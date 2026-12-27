@@ -892,7 +892,7 @@ const saveSettings = () => {
 
           <div>
             <label class="block text-xs font-bold mb-1">Contact Email Address</label>
-            <input v-model="settingsForm.contact_email" type="email" class="dash-input" placeholder="asia@englishmama.co.uk" />
+            <input v-model="settingsForm.contact_email" type="email" class="dash-input" placeholder="support@englishmama.network" />
           </div>
 
           <button class="button button-primary button-small mt-2" type="submit">

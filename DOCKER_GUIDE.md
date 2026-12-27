@@ -85,7 +85,7 @@ docker compose up -d --build
 | :------------------ | :---------------------------------- | :--------------------------------------------------------------------------------------- |
 | **Main Website**    | `http://<your-server-ip>`           | Public                                                                                   |
 | **Admin Dashboard** | `http://<your-server-ip>/dashboard` | Log in via Google or register                                                            |
-| **pgAdmin 4 GUI**   | `http://<your-server-ip>:5050`      | Email: `admin@englishmama.co.uk`<br>Password: `AdminPgPassword123!` (or value in `.env`) |
+| **pgAdmin 4 GUI**   | `http://<your-server-ip>:5050`      | Email: `support@englishmama.network`<br>Password: the `PGADMIN_PASSWORD` you set in `.env` |
 
 > 💡 **Tip:** When you open pgAdmin, **"English Mama Production PostgreSQL"** is already pre-configured in the server list! Just enter your `DB_PASSWORD` to connect and view all tables (`stories`, `packages`, `learning_materials`, `orders`, `bookings`).
 
