@@ -12,12 +12,16 @@ use Illuminate\Support\Str;
 class ChunkUploadController extends Controller
 {
     private const FOLDERS = [
-        'stories/media' => ['mp4', 'webm', 'mov', 'm4v', 'pdf'],
+        'stories/media' => ['mp4', 'webm', 'mov', 'm4v'],
+        'demo-lessons/media' => ['mp4', 'webm', 'mov', 'm4v'],
         'materials/files' => ['pdf', 'zip', 'mp3', 'mp4', 'webm', 'mov'],
         'materials/trials' => ['mp4', 'webm', 'mov', 'm4v'],
     ];
 
-    private const MAX_BYTES = 2147483648; // 2 GB
+    private const MAX_BYTES = 2147483648; // 2 GB (worksheet files)
+
+    /** Stories, shorts and demo lessons are videos, so they stay small: 100 MB. */
+    private const VIDEO_MAX_BYTES = 104857600;
 
     public function chunk(Request $request): JsonResponse
     {
@@ -51,6 +55,9 @@ class ChunkUploadController extends Controller
         for ($i = 0; $i < $data['total']; $i++) {
             abort_unless(is_file("{$dir}/{$i}"), 422, 'A piece is missing. Please upload again.');
             $size += filesize("{$dir}/{$i}");
+        }
+        if (in_array($data['folder'], ['stories/media', 'demo-lessons/media', 'materials/trials'], true)) {
+            abort_if($size > self::VIDEO_MAX_BYTES, 422, 'This video is larger than 100 MB. Please make it smaller or paste a YouTube link instead.');
         }
         abort_if($size > self::MAX_BYTES, 422, 'File is larger than 2 GB.');
 

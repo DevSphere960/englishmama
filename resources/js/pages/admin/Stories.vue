@@ -16,6 +16,7 @@ import {
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import FileUploader from '@/components/admin/FileUploader.vue';
+import { isDirectVideo, readVideoDuration } from '@/lib/duration';
 
 const props = defineProps<{
     stories: Array<Record<string, any>>;
@@ -47,7 +48,7 @@ const blank = () => ({
     trial_video_file: null as File | null,
     thumbnail_url: '',
     thumbnail_file: null as File | null,
-    duration: '0:30',
+    duration: '',
     is_trending: true,
     caption: '',
 });
@@ -114,6 +115,21 @@ const edit = (s?: Record<string, any>) => {
     if (!s) form.storage_provider = 'local';
     open.value = true;
 };
+
+// Read the length from the chosen file, or from a pasted direct video link.
+const autoLength = async (file: File) => {
+    const d = await readVideoDuration(file);
+    if (d) form.duration = d;
+};
+watch(
+    () => form.media_url,
+    async (url) => {
+        if (source.value === 'link' && url && isDirectVideo(url)) {
+            const d = await readVideoDuration(url);
+            if (d) form.duration = d;
+        }
+    },
+);
 
 const save = () =>
     form.post('/admin/stories', {
@@ -373,7 +389,7 @@ const remove = (s: Record<string, any>) => {
                             class="a-input"
                             placeholder="0:30"
                         />
-                        <span class="sf-hint">Minutes and seconds, e.g. 1:15</span>
+                        <span class="sf-hint">Filled in automatically from your video. For a YouTube link, type it like 1:15.</span>
                     </div>
                 </div>
 
@@ -432,12 +448,14 @@ const remove = (s: Record<string, any>) => {
                         :key="session"
                         folder="stories/media"
                         accept=".mp4,.webm,.mov,.m4v"
+                        :max-mb="100"
+                        @picked="autoLength"
                         @uploaded="(url) => (form.media_url = url)"
                         @busy="(n) => (busy += n)"
                     />
                     <span class="sf-hint">
-                        MP4, WebM or MOV, up to 2 GB. Large files upload in
-                        pieces, so keep this window open until it finishes.
+                        MP4, WebM or MOV, up to 100 MB. Keep this window open
+                        until it finishes.
                     </span>
                     <div v-if="form.id && form.media_url && source === 'upload'" class="sf-current">
                         <PhCheckCircle weight="fill" />

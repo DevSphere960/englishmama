@@ -34,10 +34,10 @@ class DemoLessonController extends Controller
             'level' => 'nullable|string|max:40',
             'duration' => 'nullable|string|max:20',
             'media_url' => 'nullable|string',
-            'media_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:524288',
+            'media_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-m4v|max:102400',
             'storage_provider' => 'nullable|string|in:cloudflare,custom,local',
             'thumbnail_url' => 'nullable|string',
-            'thumbnail_file' => 'nullable|image|max:10240',
+            'thumbnail_file' => 'nullable|file|mimes:png,jpg,jpeg,svg,tif,tiff|max:10240',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
         ]);
@@ -49,7 +49,7 @@ class DemoLessonController extends Controller
                 $data['media_url'] = $this->storeAsset($request->file('media_file'), 'demo-lessons/media', $provider);
             }
             if ($request->hasFile('thumbnail_file')) {
-                $data['thumbnail_url'] = $this->storeAsset($request->file('thumbnail_file'), 'demo-lessons/covers', $provider);
+                $data['thumbnail_url'] = $this->storeAsset($this->preparedCover($request->file('thumbnail_file')), 'demo-lessons/covers', $provider);
             }
         } catch (RuntimeException $e) {
             return back()->withErrors(['media_url' => $e->getMessage()])->withInput();
@@ -94,6 +94,37 @@ class DemoLessonController extends Controller
         }
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Cover pictures may be PNG, JPG, SVG or TIFF. Browsers cannot show TIFF,
+     * so it is turned into a PNG first. SVG files that contain scripts are refused.
+     */
+    private function preparedCover(UploadedFile $file): UploadedFile
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        if ($ext === 'svg') {
+            $svg = (string) file_get_contents($file->getRealPath());
+            if (preg_match('/<script|\son[a-z]+\s*=|javascript:|<foreignObject/i', $svg)) {
+                throw new RuntimeException('This SVG contains code that is not allowed. Please export it again as a plain picture.');
+            }
+        }
+
+        if (in_array($ext, ['tif', 'tiff'], true)) {
+            if (! class_exists(\Imagick::class)) {
+                throw new RuntimeException('TIFF pictures are not supported on this server. Please save the picture as PNG or JPG.');
+            }
+            $image = new \Imagick($file->getRealPath().'[0]');
+            $image->setImageFormat('png');
+            $tmp = tempnam(sys_get_temp_dir(), 'cover').'.png';
+            $image->writeImage($tmp);
+            $image->clear();
+
+            return new UploadedFile($tmp, 'cover.png', 'image/png', null, true);
+        }
+
+        return $file;
     }
 
     private function storeAsset(UploadedFile $file, string $directory, string $provider): string

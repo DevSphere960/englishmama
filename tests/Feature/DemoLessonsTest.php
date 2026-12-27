@@ -3,6 +3,9 @@
 use App\Models\DemoLesson;
 use App\Models\Story;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 function demoCoach(): User
 {
@@ -93,4 +96,60 @@ test('a Short goes in the stories bar and a Video stays in the video lists only'
 
     $this->get('/')->assertInertia(fn ($p) => $p
         ->where('stories', fn ($stories) => collect($stories)->pluck('title')->all() === ['Short One']));
+});
+
+test('demo lesson videos can be uploaded in pieces', function () {
+    $coach = demoCoach();
+    $id = (string) Str::uuid();
+
+    $this->actingAs($coach)->post('/admin/uploads/chunk', [
+        'upload_id' => $id, 'index' => 0,
+        'chunk' => UploadedFile::fake()->create('chunk', 64),
+    ])->assertOk();
+
+    $this->actingAs($coach)->post('/admin/uploads/finish', [
+        'upload_id' => $id, 'total' => 1, 'name' => 'lesson.mp4', 'folder' => 'demo-lessons/media',
+    ])->assertOk()->assertJsonPath('url', fn ($u) => str_starts_with($u, '/storage/demo-lessons/media/'));
+});
+
+test('demo lesson covers can be PNG, JPG, SVG or TIFF', function () {
+    Storage::fake('public');
+    $coach = demoCoach();
+    $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>');
+
+    $tiff = tempnam(sys_get_temp_dir(), 't').'.tiff';
+    $im = new Imagick;
+    $im->newImage(20, 20, new ImagickPixel('pink'));
+    $im->setImageFormat('tiff');
+    $im->writeImage($tiff);
+
+    $files = [
+        'png' => UploadedFile::fake()->image('a.png'),
+        'jpg' => UploadedFile::fake()->image('a.jpg'),
+        'jpeg' => UploadedFile::fake()->image('a.jpeg'),
+        'svg' => $svg,
+        'tiff' => new UploadedFile($tiff, 'a.tiff', 'image/tiff', null, true),
+    ];
+
+    foreach ($files as $ext => $file) {
+        $this->actingAs($coach)->post('/admin/demo-lessons', [
+            'title' => "Cover {$ext}", 'media_url' => 'https://youtu.be/x', 'storage_provider' => 'local', 'thumbnail_file' => $file,
+        ])->assertSessionHasNoErrors();
+    }
+
+    $urls = DemoLesson::orderBy('id')->pluck('thumbnail_url', 'title');
+    expect($urls['Cover png'])->toEndWith('.png')
+        ->and($urls['Cover svg'])->toEndWith('.svg')
+        ->and($urls['Cover tiff'])->toEndWith('.png'); // TIFF is turned into PNG so every browser can show it
+});
+
+test('demo lesson covers refuse scripted SVG and other file types', function () {
+    $coach = demoCoach();
+    $bad = UploadedFile::fake()->createWithContent('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+    $this->actingAs($coach)->post('/admin/demo-lessons', ['title' => 'Bad', 'media_url' => 'https://youtu.be/x', 'thumbnail_file' => $bad])
+        ->assertSessionHasErrors('media_url');
+    $this->actingAs($coach)->post('/admin/demo-lessons', ['title' => 'Doc', 'media_url' => 'https://youtu.be/x', 'thumbnail_file' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])
+        ->assertSessionHasErrors('thumbnail_file');
+    expect(DemoLesson::count())->toBe(0);
 });

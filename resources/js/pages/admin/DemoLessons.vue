@@ -15,6 +15,7 @@ import {
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import FileUploader from '@/components/admin/FileUploader.vue';
+import { isDirectVideo, readVideoDuration } from '@/lib/duration';
 
 const props = defineProps<{
     lessons: Array<Record<string, any>>;
@@ -56,7 +57,9 @@ const setThumbFile = (e: Event) => {
     const file = (e.target as HTMLInputElement).files?.[0] ?? null;
     form.thumbnail_file = file;
     if (thumbPreview.value.startsWith('blob:')) URL.revokeObjectURL(thumbPreview.value);
-    thumbPreview.value = file ? URL.createObjectURL(file) : '';
+    // Browsers cannot preview TIFF; it is converted to PNG when you save.
+    thumbPreview.value =
+        file && !/\.tiff?$/i.test(file.name) ? URL.createObjectURL(file) : '';
 };
 const coverSrc = computed(() => thumbPreview.value || form.thumbnail_url);
 const clearCover = () => {
@@ -92,6 +95,20 @@ const edit = (l?: Record<string, any>) => {
     if (!l) form.storage_provider = 'local';
     open.value = true;
 };
+
+const autoLength = async (file: File) => {
+    const d = await readVideoDuration(file);
+    if (d) form.duration = d;
+};
+watch(
+    () => form.media_url,
+    async (url) => {
+        if (source.value === 'link' && url && isDirectVideo(url)) {
+            const d = await readVideoDuration(url);
+            if (d) form.duration = d;
+        }
+    },
+);
 
 const save = () =>
     form.post('/admin/demo-lessons', {
@@ -222,7 +239,7 @@ const remove = (l: Record<string, any>) => {
                         <div class="sf-field">
                             <label for="dl-du">Video length <span class="sf-opt">Optional</span></label>
                             <input id="dl-du" v-model="form.duration" class="a-input" placeholder="2:30" />
-                            <span class="sf-hint">Minutes and seconds, e.g. 2:30</span>
+                            <span class="sf-hint">Filled in automatically from your video. For a YouTube link, type it like 2:30.</span>
                         </div>
                     </div>
                 </section>
@@ -243,7 +260,8 @@ const remove = (l: Record<string, any>) => {
                         <div class="sf-cover-fields">
                             <div class="sf-field">
                                 <label for="dl-thumb-file">Upload a picture</label>
-                                <input id="dl-thumb-file" type="file" accept="image/*" class="sf-file" @change="setThumbFile" />
+                                <input id="dl-thumb-file" type="file" accept=".png,.jpg,.jpeg,.svg,.tif,.tiff,image/png,image/jpeg,image/svg+xml,image/tiff" class="sf-file" @change="setThumbFile" />
+                                <span class="sf-hint">PNG, JPG, SVG or TIFF, up to 10 MB.</span>
                             </div>
                             <div class="sf-field">
                                 <label for="dl-thumb">Or paste a picture link <span class="sf-opt">Optional</span></label>
@@ -277,11 +295,13 @@ const remove = (l: Record<string, any>) => {
                             :key="session"
                             folder="demo-lessons/media"
                             accept=".mp4,.webm,.mov,.m4v"
+                            :max-mb="100"
+                            @picked="autoLength"
                             @uploaded="(url) => (form.media_url = url)"
                             @busy="(n) => (busy += n)"
                         />
                         <span class="sf-hint">
-                            MP4, WebM or MOV, up to 2 GB. Large files upload in pieces, so keep this window open until it finishes.
+                            MP4, WebM or MOV, up to 100 MB. Keep this window open until it finishes.
                         </span>
                         <div v-if="form.id && form.media_url && source === 'upload'" class="sf-current">
                             <PhCheckCircle weight="fill" />

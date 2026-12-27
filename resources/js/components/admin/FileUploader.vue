@@ -2,13 +2,15 @@
 import 'filepond/dist/filepond.min.css';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
-const props = defineProps<{ folder: string; accept: string }>();
+const props = defineProps<{ folder: string; accept: string; maxMb?: number }>();
 const emit = defineEmits<{
+    picked: [file: File];
     uploaded: [url: string];
     busy: [change: 1 | -1];
 }>();
 
-const CHUNK = 5 * 1024 * 1024;
+// Small pieces so uploads work even on servers with the default (small) PHP limits.
+const CHUNK = 1.5 * 1024 * 1024;
 const input = ref<HTMLInputElement | null>(null);
 const message = ref('');
 let pond: any = null;
@@ -52,6 +54,14 @@ const process = (
     progress: (known: boolean, done: number, total: number) => void,
     abort: () => void,
 ) => {
+    if (props.maxMb && file.size > props.maxMb * 1024 * 1024) {
+        const mb = (file.size / 1024 / 1024).toFixed(0);
+        message.value = `This video is ${mb} MB. The limit is ${props.maxMb} MB. Please make it smaller, or paste a YouTube link instead.`;
+        error(message.value);
+        return { abort: () => abort() };
+    }
+
+    emit('picked', file);
     const controller = new AbortController();
     active = controller;
     const id = crypto.randomUUID();
