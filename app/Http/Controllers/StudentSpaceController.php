@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\Package;
 use App\Support\Autoresponder;
 use App\Support\Availability;
+use App\Support\Chat;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,6 +118,7 @@ class StudentSpaceController extends Controller
         [, $email] = $this->mine($request);
 
         return Inertia::render('student/Messages', [
+            'chat' => Chat::thread($request->user(), false),
             'messages' => MessageRecipient::with('message:id,subject,body,created_at')
                 ->whereRaw('LOWER(email) = ?', [$email])->latest()->take(100)->get()
                 ->map(fn ($r) => [

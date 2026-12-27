@@ -90,6 +90,7 @@ class StudentDirectory
             'name' => $user->name ?? $latestBooking->student_name ?? $orders->first()->customer_name ?? $email,
             'phone' => $user->phone ?? $bookings->pluck('student_phone')->filter()->last() ?? $orders->pluck('customer_phone')->filter()->first(),
             'has_account' => (bool) $user,
+            'user_id' => $user?->id,
             'avatar' => $user?->avatar,
             'level' => $profile->level ?? $latestBooking?->english_level,
             'stage' => $profile->stage ?? $autoStage,

@@ -7,6 +7,8 @@ import {
     PhCalendarDots,
     PhChartLineUp,
     PhChatCircleText,
+    PhChatsCircle,
+    PhNotebook,
     PhEnvelope,
     PhCheckCircle,
     PhFilePdf,
@@ -156,6 +158,18 @@ const groups = computed<NavGroup[]>(() =>
                           title: 'Students',
                           href: '/coach/students',
                           icon: PhUsersThree,
+                      },
+                      {
+                          title: 'Homework',
+                          href: '/coach/homework',
+                          icon: PhNotebook,
+                          badge: counts.value.homeworkToReview,
+                      },
+                      {
+                          title: 'Student Chat',
+                          href: '/coach/chat',
+                          icon: PhChatsCircle,
+                          badge: counts.value.unreadChats,
                       },
                       {
                           title: 'Messages',

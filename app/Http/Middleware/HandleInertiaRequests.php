@@ -4,10 +4,13 @@ namespace App\Http\Middleware;
 
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\Enquiry;
+use App\Models\HomeworkStudent;
 use App\Models\MessageRecipient;
 use App\Models\SiteSetting;
+use App\Support\Chat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
@@ -70,12 +73,21 @@ class HandleInertiaRequests extends Middleware
                 : [],
             // Badges in the coach dashboard sidebar
             'adminCounts' => fn () => $this->adminCounts($request),
-            // Unread coach messages: the red number next to Messages in the student sidebar
-            'studentUnread' => fn () => $request->user() && ! $request->user()->isAdmin() && Schema::hasTable('message_recipients')
+            // Numbers next to Messages and Homework in the student sidebar
+            'studentUnread' => fn () => $this->isStudent($request)
                 ? MessageRecipient::whereRaw('LOWER(email) = ?', [strtolower($request->user()->email)])->whereNull('read_at')->count()
+                    + Chat::unread($request->user()->id, true)
+                : 0,
+            'studentHomework' => fn () => $this->isStudent($request)
+                ? HomeworkStudent::where('user_id', $request->user()->id)->whereIn('status', ['todo', 'redo'])->count()
                 : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    protected function isStudent(Request $request): bool
+    {
+        return $request->user() !== null && ! $request->user()->isAdmin() && $request->is('student', 'student/*', 'settings', 'settings/*');
     }
 
     /** @return array<string, int>|null */
@@ -90,6 +102,8 @@ class HandleInertiaRequests extends Middleware
         return [
             'pendingBookings' => Booking::where('status', 'pending')->count(),
             'pendingReviews' => Comment::where('is_approved', false)->count(),
+            'unreadChats' => ChatMessage::where('from_coach', false)->whereNull('read_at')->distinct()->count('user_id'),
+            'homeworkToReview' => HomeworkStudent::where('status', 'submitted')->count(),
             'newEnquiries' => Enquiry::where('status', 'new')->count(),
         ];
     }

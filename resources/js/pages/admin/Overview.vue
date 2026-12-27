@@ -4,7 +4,9 @@ import { computed, ref } from 'vue';
 import {
     PhArrowRight,
     PhBank,
+    PhChatsCircle,
     PhCheckCircle,
+    PhNotebook,
     PhEnvelopeSimple,
     PhHourglassMedium,
     PhStar,
@@ -48,7 +50,7 @@ const props = defineProps<{
         group: number;
     };
     enquiries: { month: number; prev: number; new: number };
-    attention: { bookings: number; enquiries: number; bankInvoices: number; reviews: number };
+    attention: { bookings: number; enquiries: number; bankInvoices: number; chats: number; homework: number; reviews: number };
     today: Row[];
     upcoming: Row[];
     recentEnquiries: Row[];
@@ -132,6 +134,8 @@ const attention = computed(() =>
         { n: props.attention.bookings, icon: PhHourglassMedium, text: 'lessons to confirm', one: 'lesson to confirm', href: '/coach/bookings?status=pending&when=all' },
         { n: props.attention.enquiries, icon: PhEnvelopeSimple, text: 'enquiries to answer', one: 'enquiry to answer', href: '/coach/enquiries' },
         { n: props.attention.bankInvoices, icon: PhBank, text: 'bank invoices to confirm', one: 'bank invoice to confirm', href: '/coach/payments?tab=bank' },
+        { n: props.attention.chats, icon: PhChatsCircle, text: 'chats to answer', one: 'chat to answer', href: '/coach/chat' },
+        { n: props.attention.homework, icon: PhNotebook, text: 'homework answers to review', one: 'homework answer to review', href: '/coach/homework' },
         { n: props.attention.reviews, icon: PhStar, text: 'reviews to approve', one: 'review to approve', href: '/coach/reviews' },
     ].filter((a) => a.n > 0),
 );

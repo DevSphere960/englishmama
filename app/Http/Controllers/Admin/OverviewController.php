@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BankPayment;
 use App\Models\Booking;
+use App\Models\ChatMessage;
 use App\Models\Comment;
 use App\Models\Enquiry;
+use App\Models\HomeworkStudent;
 use App\Models\Order;
 use App\Models\User;
 use App\Support\StudentDirectory;
@@ -128,6 +130,8 @@ class OverviewController extends Controller
             'bookings' => Booking::where('status', 'pending')->count(),
             'enquiries' => $enquiriesNew,
             'bankInvoices' => BankPayment::where('status', 'pending')->count(),
+            'chats' => ChatMessage::where('from_coach', false)->whereNull('read_at')->distinct()->count('user_id'),
+            'homework' => HomeworkStudent::where('status', 'submitted')->count(),
             'reviews' => Comment::where('is_approved', false)->count(),
         ];
 

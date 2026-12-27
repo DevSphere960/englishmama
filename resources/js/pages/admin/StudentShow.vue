@@ -149,6 +149,7 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
                 class="a-btn"
                 ><PhWhatsappLogo /> WhatsApp</a
             >
+            <Link v-if="student.user_id" :href="`/coach/chat?student=${student.user_id}`" class="a-btn">Open Chat</Link>
             <Link :href="`/coach/messages?to=${enc}`" class="a-btn yellow"
                 ><PhPaperPlaneTilt /> Send Message</Link
             >

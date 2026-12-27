@@ -14,6 +14,7 @@ import {
     PhPackage,
     PhGearSix,
     PhHouseLine,
+    PhNotebook,
     PhSignOut,
     PhVideoCamera,
     PhWarningCircle,
@@ -32,12 +33,14 @@ const path = computed(() => (page.url || '').split('?')[0]);
 
 type Item = { href: string; label: string; icon: unknown; exact?: boolean; prefix?: string; badge?: number };
 const unread = computed(() => Number((page.props as { studentUnread?: number }).studentUnread ?? 0));
+const homework = computed(() => Number((page.props as { studentHomework?: number }).studentHomework ?? 0));
 const groups = computed<Array<{ title: string; items: Item[] }>>(() => [
     {
         title: L('My Learning', 'Moja nauka'),
         items: [
             { href: '/student', label: L('Overview', 'Przegląd'), icon: PhHouseLine, exact: true },
             { href: '/student/programs', label: L('My Programs', 'Moje programy'), icon: PhBooks },
+            { href: '/student/homework', label: L('Homework', 'Praca domowa'), icon: PhNotebook, badge: homework.value },
             { href: '/student/calendar', label: L('My Calendar', 'Mój kalendarz'), icon: PhCalendarDots },
             { href: '/student/book', label: L('Book a Lesson', 'Zarezerwuj lekcję'), icon: PhVideoCamera },
         ],

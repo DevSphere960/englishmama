@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Student overview: what is next, how the programs are going, and what needs a look. Details live on their own pages. */
 import { Head, Link } from '@inertiajs/vue3';
-import { PhArrowRight, PhBank, PhCalendarPlus, PhCopy, PhCreditCard, PhDownloadSimple, PhFilePdf, PhPaypalLogo, PhTag, PhUsersThree, PhVideoCamera } from '@phosphor-icons/vue';
+import { PhArrowRight, PhBank, PhCalendarPlus, PhCopy, PhCreditCard, PhDownloadSimple, PhFilePdf, PhNotebook, PhPaypalLogo, PhTag, PhUsersThree, PhVideoCamera } from '@phosphor-icons/vue';
 import { computed, ref } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
 import { platformLabel } from '@/lib/admin';
@@ -13,6 +13,7 @@ const props = defineProps<{
     upcoming: Lesson[];
     enrollments: Array<Record<string, any>>;
     messages: Array<{ id: number; subject: string | null; body: string; sent_at: string; read: boolean }>;
+    homework: Array<{ id: number; status: string; homework: { title: string; due_on: string | null } }>;
     payments: Array<{ id: string; kind: 'paypal' | 'card' | 'bank'; title: string; amount: number; currency: string; date: string; status: string }>;
     files: Array<{ id: number; slug: string; title: string; title_pl: string | null; level: string | null; owned: boolean }>;
     offers: Array<Record<string, any>>;
@@ -104,6 +105,20 @@ const offerNote = (o: Record<string, any>) =>
 
         <div class="ov">
             <div class="ov-col">
+                <section v-if="homework.length" class="sp-card">
+                    <div class="ov-head">
+                        <h2>{{ L('Homework to Do', 'Praca domowa do zrobienia') }}</h2>
+                        <Link href="/student/homework">{{ L('Open Homework', 'Otwórz pracę domową') }} <PhArrowRight /></Link>
+                    </div>
+                    <ul class="ov-list">
+                        <li v-for="h in homework" :key="h.id" class="ov-row">
+                            <PhNotebook weight="duotone" class="ov-ico" />
+                            <div><strong>{{ h.homework.title }}</strong><small>{{ h.homework.due_on ? `${L('Due', 'Termin')} ${short(h.homework.due_on)}` : L('No deadline', 'Bez terminu') }}</small></div>
+                            <span v-if="h.status === 'redo'" class="sp-pill warn">{{ L('Try again', 'Spróbuj ponownie') }}</span>
+                        </li>
+                    </ul>
+                </section>
+
                 <section class="sp-card">
                     <div class="ov-head">
                         <h2>{{ L('My Programs', 'Moje programy') }}</h2>

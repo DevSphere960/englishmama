@@ -14,7 +14,6 @@ use App\Support\Availability;
 use App\Support\Enrollments;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Mail;
 
 function pkg(string $name = 'Conversation Plus'): Package
 {

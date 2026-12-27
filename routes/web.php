@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Admin\BookingsController;
 use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Controllers\Admin\ChatController;
 use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\DemoLessonController;
 use App\Http\Controllers\Admin\EmailSettingsController;
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\HomeworkController;
 use App\Http\Controllers\Admin\MessagesController;
 use App\Http\Controllers\Admin\PaymentHistoryController;
 use App\Http\Controllers\Admin\PdfSignatureController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentHomeworkController;
 use App\Http\Controllers\StudentPaymentController;
 use App\Http\Controllers\StudentSpaceController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -101,6 +104,12 @@ Route::middleware(['auth'])->group(function () {
     // Students mark a coach message as read
     Route::get('/student/programs', [StudentSpaceController::class, 'programs'])->name('student.programs');
     Route::get('/student/calendar', [StudentSpaceController::class, 'calendar'])->name('student.calendar');
+    Route::post('/student/chat', [StudentHomeworkController::class, 'chat'])->middleware('throttle:30,1')->name('student.chat.store');
+    Route::post('/student/chat/read', [StudentHomeworkController::class, 'chatRead'])->name('student.chat.read');
+    Route::get('/student/homework', [StudentHomeworkController::class, 'index'])->name('student.homework');
+    Route::post('/student/homework/{answer}', [StudentHomeworkController::class, 'submit'])->middleware('throttle:20,1')->name('student.homework.submit');
+    Route::get('/student/homework/{answer}/file', [StudentHomeworkController::class, 'file'])->name('student.homework.file');
+    Route::get('/student/homework/{answer}/my-file', [StudentHomeworkController::class, 'answerFile'])->name('student.homework.my-file');
     Route::get('/student/messages', [StudentSpaceController::class, 'messages'])->name('student.messages');
     Route::get('/student/book', [StudentSpaceController::class, 'book'])->name('student.book');
     Route::post('/student/book', [StudentSpaceController::class, 'bookStore'])->middleware('throttle:10,1')->name('student.book.store');
@@ -172,6 +181,16 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::post('/coach/coupons', [CouponsController::class, 'store'])->name('admin.coupons.store');
     Route::delete('/coach/coupons/{coupon}', [CouponsController::class, 'destroy'])->name('admin.coupons.delete');
 
+    Route::get('/coach/chat', [ChatController::class, 'index'])->name('admin.chat');
+    Route::post('/coach/chat/{student}', [ChatController::class, 'store'])->name('admin.chat.store');
+    Route::post('/coach/chat/{student}/read', [ChatController::class, 'read'])->name('admin.chat.read');
+    Route::get('/coach/homework', [HomeworkController::class, 'index'])->name('admin.homework');
+    Route::post('/coach/homework', [HomeworkController::class, 'store'])->name('admin.homework.store');
+    Route::post('/coach/homework/{homework}', [HomeworkController::class, 'update'])->name('admin.homework.update');
+    Route::delete('/coach/homework/{homework}', [HomeworkController::class, 'destroy'])->name('admin.homework.delete');
+    Route::get('/coach/homework/{homework}/file', [HomeworkController::class, 'file'])->name('admin.homework.file');
+    Route::put('/coach/homework-answers/{answer}', [HomeworkController::class, 'review'])->name('admin.homework.review');
+    Route::get('/coach/homework-answers/{answer}/file', [HomeworkController::class, 'answerFile'])->name('admin.homework.answer-file');
     Route::get('/coach/messages', [MessagesController::class, 'index'])->name('admin.messages');
     Route::post('/coach/messages', [MessagesController::class, 'store'])->name('admin.messages.store');
 

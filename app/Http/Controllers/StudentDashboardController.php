@@ -6,6 +6,7 @@ use App\Models\BankPayment;
 use App\Models\Booking;
 use App\Models\Coupon;
 use App\Models\Enrollment;
+use App\Models\HomeworkStudent;
 use App\Models\LearningMaterial;
 use App\Models\MessageRecipient;
 use App\Models\Order;
@@ -74,6 +75,8 @@ class StudentDashboardController extends Controller
                 'sent_at' => $r->created_at?->toIso8601String(),
                 'read' => $r->read_at !== null,
             ]),
+            'homework' => HomeworkStudent::with('homework:id,title,due_on')->where('user_id', $user->id)
+                ->whereIn('status', ['todo', 'redo'])->oldest('id')->take(3)->get(['id', 'homework_id', 'status']),
             'payments' => $payments,
             // PDFs the student bought first, then a few free ones
             'files' => LearningMaterial::where('is_active', true)->whereNotNull('file_url')->where('file_url', '!=', '')
