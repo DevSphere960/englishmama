@@ -78,11 +78,24 @@ type Pkg = {
     featured: boolean;
 };
 
+type Txt = { en: string; pl: string };
+type Content = {
+    hero: Record<'eyebrow' | 'title' | 'highlight' | 'description', Txt>;
+    lessons: Record<'title' | 'description', Txt>;
+    pdfs: Record<'title' | 'description', Txt>;
+    promises: Array<{ title: Txt; text: Txt }>;
+    nudge: Record<'title' | 'text' | 'button', Txt>;
+    faq_title: Txt;
+    faq: Array<{ q: Txt; a: Txt }>;
+    cta: Record<'title' | 'text' | 'button', Txt>;
+};
+
 type Tab = 'all' | 'lessons' | 'free' | 'paid';
 
 const props = defineProps<{
     items: Item[];
     packages: Pkg[];
+    content: Content;
     owned: number[];
     seo?: Record<string, any> | null;
     settings?: Record<string, any>;
@@ -92,6 +105,9 @@ const props = defineProps<{
 const { locale } = useTranslations();
 const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 const { addToCart } = useCart();
+// Text written by the coach in Website > Shop Page Text, in the visitor's language
+const T = (t?: { en: string; pl: string }) => (locale.value === 'pl' && t?.pl ? t.pl : t?.en || '');
+const promiseIcons = [PhCalendarCheck, PhSparkle, PhShieldCheck, PhLightning];
 
 /* ---------- Search, filters, sorting ---------- */
 const query = ref(props.q || '');
@@ -320,37 +336,6 @@ watch(quick, (v) => {
 const goFree = () => pick('free');
 const goLessons = () => pick('lessons');
 
-/* ---------- Questions people ask before buying ---------- */
-const faqs = computed(() => [
-    {
-        q: L('How do online lessons work?', 'Jak wyglądają lekcje online?'),
-        a: L(
-            'We meet on Zoom or Google Meet. Lessons are friendly and 100% interactive: we talk, listen and polish your pronunciation. After each lesson you get PDF notes.',
-            'Spotykamy się przez Zoom lub Google Meet. Lekcje są przyjazne i w 100% interaktywne: rozmawiamy, słuchamy i szlifujemy wymowę. Po każdej lekcji dostajesz notatki w PDF.',
-        ),
-    },
-    {
-        q: L('What if I need to move a lesson?', 'Co jeśli muszę przełożyć lekcję?'),
-        a: L(
-            'No problem. Message us on WhatsApp 24 hours before and we will find a new time that suits you.',
-            'Bez problemu. Napisz do nas na WhatsApp 24 godziny wcześniej, a znajdziemy nowy, dogodny termin.',
-        ),
-    },
-    {
-        q: L('How do I pay, and is it safe?', 'Jak zapłacić i czy to bezpieczne?'),
-        a: L(
-            'Checkout is handled by PayPal, so we never see your card details. You will need a free student account, which takes less than a minute.',
-            'Płatność obsługuje PayPal, więc nie widzimy danych Twojej karty. Potrzebujesz darmowego konta ucznia, co zajmuje mniej niż minutę.',
-        ),
-    },
-    {
-        q: L('When do I get my PDF?', 'Kiedy dostanę swój PDF?'),
-        a: L(
-            'Free PDFs download straight away. Premium PDFs unlock in your student account as soon as your payment is complete.',
-            'Darmowe PDF-y pobierzesz od razu. Płatne PDF-y odblokują się na Twoim koncie ucznia zaraz po opłaceniu zamówienia.',
-        ),
-    },
-]);
 const openFaq = ref<number | null>(0);
 </script>
 
@@ -366,15 +351,10 @@ const openFaq = ref<number | null>(0);
         <main>
             <PageHero
                 :crumb="L('Packages & Shop', 'Pakiety i Sklep')"
-                :eyebrow="L('Lessons · Worksheets · Guides', 'Lekcje · Karty pracy · Poradniki')"
-                :title="L('Everything you need to', 'Wszystko, czego potrzebujesz, by')"
-                :highlight="L('speak with confidence', 'mówić pewnie')"
-                :description="
-                    L(
-                        'Live lessons with your English Mama coaches, plus free and premium PDFs you can download today. Start with something free, or jump straight in.',
-                        'Lekcje na żywo z trenerkami English Mama oraz darmowe i płatne PDF-y do pobrania od ręki. Zacznij od czegoś za darmo albo od razu przejdź dalej.',
-                    )
-                "
+                :eyebrow="T(content.hero.eyebrow)"
+                :title="T(content.hero.title)"
+                :highlight="T(content.hero.highlight)"
+                :description="T(content.hero.description)"
             >
                 <button type="button" class="button button-primary" @click="goLessons">
                     <PhGraduationCap weight="fill" /> {{ L('Find my lesson plan', 'Znajdź mój plan lekcji') }}
@@ -386,39 +366,6 @@ const openFaq = ref<number | null>(0);
 
             <!-- Three clear paths + search -->
             <section id="finder" class="finder" :aria-label="L('Find what you need', 'Znajdź to, czego potrzebujesz')">
-                <div class="paths" role="tablist">
-                    <button type="button" role="tab" class="path lessons" :class="{ on: tab === 'lessons' }" :aria-selected="tab === 'lessons'" @click="pick('lessons')">
-                        <span class="path-ico"><PhGraduationCap weight="duotone" /></span>
-                        <span class="path-txt">
-                            <b>{{ L('Learn with a coach', 'Ucz się z trenerką') }}</b>
-                            <small>
-                                {{ lessonCount }} {{ L('plans', 'planów') }}
-                                <template v-if="lessonCount"> · {{ L('from', 'od') }} {{ money(cheapestLesson, lessonCurrency) }}</template>
-                            </small>
-                        </span>
-                        <PhArrowRight class="path-go" weight="bold" />
-                    </button>
-                    <button type="button" role="tab" class="path free" :class="{ on: tab === 'free' }" :aria-selected="tab === 'free'" @click="pick('free')">
-                        <span class="path-ico"><PhGift weight="duotone" /></span>
-                        <span class="path-txt">
-                            <b>{{ L('Free downloads', 'Darmowe materiały') }}</b>
-                            <small>{{ freeCount ? `${freeCount} ${L('PDFs · yours instantly', 'PDF · od razu Twoje')}` : L('New free PDFs coming soon', 'Nowe darmowe PDF wkrótce') }}</small>
-                        </span>
-                        <PhArrowRight class="path-go" weight="bold" />
-                    </button>
-                    <button type="button" role="tab" class="path paid" :class="{ on: tab === 'paid' }" :aria-selected="tab === 'paid'" @click="pick('paid')">
-                        <span class="path-ico"><PhFilePdf weight="duotone" /></span>
-                        <span class="path-txt">
-                            <b>{{ L('Premium guides', 'Poradniki premium') }}</b>
-                            <small>
-                                {{ paidCount }} {{ L('guides', 'poradników') }}
-                                <template v-if="paidCount"> · {{ L('from', 'od') }} {{ money(cheapestPdf) }}</template>
-                            </small>
-                        </span>
-                        <PhArrowRight class="path-go" weight="bold" />
-                    </button>
-                </div>
-
                 <div class="finder-inner">
                     <label class="search" :class="{ on: query }">
                         <PhMagnifyingGlass weight="bold" class="s-ico" />
@@ -436,6 +383,13 @@ const openFaq = ref<number | null>(0);
                         </button>
                         <kbd v-else class="s-key">/</kbd>
                     </label>
+
+                    <div class="types" role="tablist" :aria-label="L('What are you looking for?', 'Czego szukasz?')">
+                        <button type="button" role="tab" :class="{ on: tab === 'all' }" :aria-selected="tab === 'all'" @click="tab = 'all'">{{ L('Everything', 'Wszystko') }}</button>
+                        <button v-if="lessonCount" type="button" role="tab" :class="{ on: tab === 'lessons' }" :aria-selected="tab === 'lessons'" @click="tab = 'lessons'">{{ L('Lessons', 'Lekcje') }} <em>{{ lessonCount }}</em></button>
+                        <button type="button" role="tab" :class="{ on: tab === 'free' }" :aria-selected="tab === 'free'" @click="tab = 'free'">{{ L('Free PDFs', 'Darmowe PDF') }} <em>{{ freeCount }}</em></button>
+                        <button type="button" role="tab" :class="{ on: tab === 'paid' }" :aria-selected="tab === 'paid'" @click="tab = 'paid'">{{ L('Premium PDFs', 'PDF premium') }} <em>{{ paidCount }}</em></button>
+                    </div>
 
                     <div v-if="categories.length > 1 || levels.length > 1" class="filters">
                         <div v-if="categories.length > 1" class="chips" role="group" :aria-label="L('Topic', 'Temat')">
@@ -461,11 +415,11 @@ const openFaq = ref<number | null>(0);
             </section>
 
             <!-- Why trust us: four short promises -->
-            <ul class="trust" :aria-label="L('Our promises', 'Nasze obietnice')">
-                <li><PhCalendarCheck weight="duotone" /><span><b>{{ L('Free 20-min trial', 'Darmowa lekcja próbna 20 min') }}</b><small>{{ L('Try before you pay', 'Sprawdź, zanim zapłacisz') }}</small></span></li>
-                <li><PhSparkle weight="duotone" /><span><b>{{ L('No long contracts', 'Bez długich umów') }}</b><small>{{ L('Stop whenever you like', 'Zrezygnujesz, kiedy chcesz') }}</small></span></li>
-                <li><PhShieldCheck weight="duotone" /><span><b>{{ L('Secure PayPal checkout', 'Bezpieczna płatność PayPal') }}</b><small>{{ L('We never see your card', 'Nie widzimy Twojej karty') }}</small></span></li>
-                <li><PhLightning weight="duotone" /><span><b>{{ L('Instant PDF access', 'Natychmiastowy dostęp do PDF') }}</b><small>{{ L('Download in one click', 'Pobierz jednym kliknięciem') }}</small></span></li>
+            <ul v-if="content.promises.length" class="trust" :aria-label="L('Our promises', 'Nasze obietnice')">
+                <li v-for="(pr, i) in content.promises" :key="i">
+                    <component :is="promiseIcons[i % promiseIcons.length]" weight="duotone" />
+                    <span><b>{{ T(pr.title) }}</b><small>{{ T(pr.text) }}</small></span>
+                </li>
             </ul>
 
             <!-- Results -->
@@ -502,8 +456,8 @@ const openFaq = ref<number | null>(0);
                     <header class="block-head">
                         <span class="block-ico pink"><PhGraduationCap weight="duotone" /></span>
                         <div>
-                            <h2>{{ L('Lesson packages', 'Pakiety lekcji') }}</h2>
-                            <p>{{ L('Live lessons with Magda and Marta. Pick a plan, pay securely, and we arrange your lessons together.', 'Lekcje na żywo z Magdą i Martą. Wybierz plan, zapłać bezpiecznie, a lekcje ustalimy wspólnie.') }}</p>
+                            <h2>{{ T(content.lessons.title) }}</h2>
+                            <p>{{ T(content.lessons.description) }}</p>
                         </div>
                     </header>
 
@@ -538,10 +492,10 @@ const openFaq = ref<number | null>(0);
                 <aside v-if="pkgResults.length && tab !== 'lessons'" class="nudge">
                     <span class="nudge-b" aria-hidden="true"></span>
                     <div>
-                        <strong>{{ L('Not sure which plan is right for you?', 'Nie wiesz, który plan wybrać?') }}</strong>
-                        <p>{{ L('Chat with us for 20 minutes. It is free, and you will leave with a clear plan.', 'Porozmawiaj z nami 20 minut. To za darmo, a wyjdziesz z jasnym planem.') }}</p>
+                        <strong>{{ T(content.nudge.title) }}</strong>
+                        <p>{{ T(content.nudge.text) }}</p>
                     </div>
-                    <Link href="/booking" class="nudge-btn">{{ L('Book my free chat', 'Umów darmową rozmowę') }} <PhArrowRight weight="bold" /></Link>
+                    <Link href="/booking" class="nudge-btn">{{ T(content.nudge.button) }} <PhArrowRight weight="bold" /></Link>
                 </aside>
 
                 <!-- PDFs -->
@@ -549,15 +503,18 @@ const openFaq = ref<number | null>(0);
                     <header class="block-head">
                         <span class="block-ico yellow"><PhFilePdf weight="duotone" /></span>
                         <div>
-                            <h2>{{ L('PDF worksheets & guides', 'Karty pracy i poradniki PDF') }}</h2>
-                            <p>{{ L('Print them or study on your tablet. Free ones to get you started, premium ones to go deeper.', 'Wydrukuj je lub ucz się na tablecie. Darmowe na początek, premium na więcej.') }}</p>
+                            <h2>{{ T(content.pdfs.title) }}</h2>
+                            <p>{{ T(content.pdfs.description) }}</p>
                         </div>
                     </header>
 
                     <TransitionGroup name="shop" tag="div" class="grid">
                         <article v-for="m in results" :key="m.id" class="card" :class="{ owned: isOwned(m) }">
                             <button type="button" class="cover" :class="coverClass(m)" :aria-label="`${L('Peek inside', 'Zajrzyj')}: ${titleOf(m)}`" @click="quick = m">
-                                <img v-if="showImage(m)" :src="m.preview_image!" :alt="titleOf(m)" loading="lazy" @error="failedImg.add(m.id)" />
+                                <template v-if="showImage(m)">
+                                    <img class="cover-blur" :src="m.preview_image!" alt="" aria-hidden="true" loading="lazy" />
+                                    <img class="cover-img" :src="m.preview_image!" :alt="titleOf(m)" loading="lazy" @error="failedImg.add(m.id)" />
+                                </template>
                                 <span v-else class="cover-art" aria-hidden="true">
                                     <PhFilePdf weight="duotone" />
                                     <b>{{ titleOf(m).slice(0, 26) }}</b>
@@ -620,15 +577,15 @@ const openFaq = ref<number | null>(0);
             </section>
 
             <!-- Questions people ask before they buy -->
-            <section class="faq" :aria-label="L('Questions', 'Pytania')">
+            <section v-if="content.faq.length" class="faq" :aria-label="L('Questions', 'Pytania')">
                 <div class="faq-inner">
-                    <h2>{{ L('Questions before you buy?', 'Pytania przed zakupem?') }}</h2>
-                    <div v-for="(f, i) in faqs" :key="i" class="faq-item" :class="{ open: openFaq === i }">
+                    <h2>{{ T(content.faq_title) }}</h2>
+                    <div v-for="(f, i) in content.faq" :key="i" class="faq-item" :class="{ open: openFaq === i }">
                         <button type="button" class="faq-q" :aria-expanded="openFaq === i" @click="openFaq = openFaq === i ? null : i">
-                            <span>{{ f.q }}</span>
+                            <span>{{ T(f.q) }}</span>
                             <PhCaretDown weight="bold" />
                         </button>
-                        <div class="faq-a"><p>{{ f.a }}</p></div>
+                        <div class="faq-a"><p>{{ T(f.a) }}</p></div>
                     </div>
                 </div>
             </section>
@@ -638,10 +595,10 @@ const openFaq = ref<number | null>(0);
                 <span class="cta-b b1" aria-hidden="true"></span>
                 <span class="cta-b b2" aria-hidden="true"></span>
                 <div class="cta-inner">
-                    <h2>{{ L('Still deciding? Talk to a real coach.', 'Wciąż się zastanawiasz? Porozmawiaj z trenerką.') }}</h2>
-                    <p>{{ L('PDFs are great. A friendly 20-minute chat with us is even better, and it is free.', 'PDF-y są świetne. Przyjazna 20-minutowa rozmowa z nami jest jeszcze lepsza, i jest za darmo.') }}</p>
+                    <h2>{{ T(content.cta.title) }}</h2>
+                    <p>{{ T(content.cta.text) }}</p>
                     <div class="cta-actions">
-                        <Link href="/booking" class="cta-btn">{{ L('Book my free trial', 'Zarezerwuj darmową lekcję') }} <PhArrowRight weight="bold" /></Link>
+                        <Link href="/booking" class="cta-btn">{{ T(content.cta.button) }} <PhArrowRight weight="bold" /></Link>
                         <Link href="/contact" class="cta-link">{{ L('Or send us a message', 'Lub napisz do nas') }}</Link>
                     </div>
                 </div>
@@ -660,7 +617,10 @@ const openFaq = ref<number | null>(0);
                 <div class="qv-card">
                     <button type="button" class="qv-x" :aria-label="L('Close', 'Zamknij')" @click="quick = null"><PhX weight="bold" /></button>
                     <div class="qv-cover" :class="coverClass(quick)">
-                        <img v-if="showImage(quick)" :src="quick.preview_image!" :alt="titleOf(quick)" />
+                        <template v-if="showImage(quick)">
+                            <img class="cover-blur" :src="quick.preview_image!" alt="" aria-hidden="true" />
+                            <img class="cover-img" :src="quick.preview_image!" :alt="titleOf(quick)" />
+                        </template>
                         <span v-else class="cover-art" aria-hidden="true"><PhFilePdf weight="duotone" /><b>{{ titleOf(quick).slice(0, 30) }}</b></span>
                         <span v-if="quick.is_free" class="sticker free">{{ L('FREE', 'GRATIS') }}</span>
                         <span v-else class="sticker price">£{{ quick.price.toFixed(2) }}</span>
@@ -702,10 +662,13 @@ const openFaq = ref<number | null>(0);
 </template>
 
 <style scoped>
+/* The shop is a clean white page */
+html.em-site .english-coach-page { background: #fff; }
+
 /* One calm design language: white surfaces, hairline borders, soft shadows,
    and brand pink / yellow used only where the eye should go. */
 .finder, .trust, .results, .faq, .cta, .qv {
-    --line: #ece3e9;
+    --line: #ebe7ee;
     --ink: #17151b;
     --muted: #6b6573;
     --pink: #e0067a;
@@ -713,32 +676,9 @@ const openFaq = ref<number | null>(0);
     --lift: 0 2px 4px rgba(23, 21, 27, 0.05), 0 26px 48px -22px rgba(120, 0, 70, 0.38);
 }
 
-/* ---------- Three paths ---------- */
-.finder { position: relative; z-index: 5; margin-top: -34px; padding: 0 16px; }
-.paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1100px; margin: 0 auto; }
-.path {
-    position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 20px; text-align: left; cursor: pointer;
-    border: 1.5px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); font: inherit;
-    box-shadow: var(--soft); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-.path:hover { transform: translateY(-3px); box-shadow: var(--lift); border-color: #f4b5d6; }
-.path-ico { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 16px; font-size: 28px; background: #ffe9f4; color: var(--pink); }
-.path.free .path-ico { background: #fff4c2; color: #8a6700; }
-.path.paid .path-ico { background: #efe7ff; color: #6a35d0; }
-.path-txt { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
-.path-txt b { font-size: 18px; line-height: 1.15; font-weight: 800; }
-.path-txt small { font-size: 13.5px; font-weight: 600; color: var(--muted); }
-.path-go { flex: none; width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: #f4eef2; color: var(--ink); transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease; }
-.path:hover .path-go { transform: translateX(3px); background: var(--pink); color: #fff; }
-.path.on { border-color: var(--pink); background: #fff7fb; box-shadow: 0 0 0 4px rgba(224, 6, 122, 0.1), var(--soft); }
-.path.on .path-go { background: var(--pink); color: #fff; }
-.path.free.on { border-color: #e6b800; background: #fffbe8; box-shadow: 0 0 0 4px rgba(255, 210, 31, 0.25), var(--soft); }
-.path.free.on .path-go { background: #17151b; color: #ffd21f; }
-.path.paid.on { border-color: #7b3fe4; background: #faf6ff; box-shadow: 0 0 0 4px rgba(123, 63, 228, 0.12), var(--soft); }
-.path.paid.on .path-go { background: #7b3fe4; color: #fff; }
-
 /* ---------- Search + filters ---------- */
-.finder-inner { max-width: 1100px; margin: 16px auto 0; padding: 14px; border-radius: 22px; background: #fff; border: 1.5px solid var(--line); box-shadow: var(--soft); }
+.finder { position: relative; z-index: 5; padding: 44px 16px 0; }
+.finder-inner { max-width: 1100px; margin: 0 auto; padding: 14px; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(23, 21, 27, 0.04), 0 18px 40px -24px rgba(23, 21, 27, 0.3); }
 .search {
     display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px 0 20px; border-radius: 16px;
     background: #f8f4f7; border: 2px solid transparent; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
@@ -753,6 +693,12 @@ const openFaq = ref<number | null>(0);
 .s-clear:hover { background: var(--pink); color: #fff; }
 .s-key { flex: none; padding: 3px 10px; border-radius: 8px; border: 1px solid #e0d6dc; background: #fff; color: #8c8594; font: inherit; font-weight: 700; font-size: 13px; }
 
+.types { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 4px; width: fit-content; max-width: 100%; border-radius: 999px; background: #f4eef2; }
+.types button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border: 0; border-radius: 999px; background: transparent; color: #4a4553; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+.types button:hover { color: var(--pink); }
+.types button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -2px rgba(23, 21, 27, 0.25); }
+.types em { font-style: normal; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #e7dde4; color: #4a4553; font-size: 12px; font-weight: 800; text-align: center; }
+.types button.on em { background: var(--pink); color: #fff; }
 .filters { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 0 2px; }
 .chips { display: flex; flex: 1; min-width: 0; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -771,17 +717,26 @@ const openFaq = ref<number | null>(0);
 }
 .level-pick select:focus { outline: 0; border-color: var(--pink); }
 
-/* ---------- Promises: one quiet line ---------- */
-.trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; max-width: 1100px; margin: 22px auto 0; padding: 0 16px; list-style: none; }
-.trust li { display: flex; align-items: center; gap: 10px; }
-.trust svg { flex: none; font-size: 26px; color: var(--pink); }
-.trust span { display: flex; flex-direction: column; }
-.trust b { font-size: 13.5px; line-height: 1.2; font-weight: 800; }
-.trust small { font-size: 12px; color: var(--muted); font-weight: 600; }
+/* ---------- Promises: one tidy strip. Icon, heading and text sit close together
+   (they belong together); the space between the groups is clearly larger. ---------- */
+.trust {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; overflow: hidden;
+    max-width: 1100px; margin: 24px auto 0; padding: 0; list-style: none;
+    border: 1px solid var(--line); border-radius: 20px; background: var(--line);
+    box-shadow: 0 1px 2px rgba(23, 21, 27, 0.04), 0 14px 30px -22px rgba(23, 21, 27, 0.25);
+}
+.trust li { display: flex; align-items: center; gap: 12px; padding: 22px 18px; background: #fff; }
+.trust svg {
+    flex: none; box-sizing: content-box; width: 26px; height: 26px; padding: 11px; border-radius: 50%;
+    background: #fff0f8; color: var(--pink);
+}
+.trust span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.trust b { font-size: 14.5px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.trust small { font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--muted); }
 
 /* ---------- Results ---------- */
 .results { max-width: 1180px; margin: 0 auto; padding: 34px 16px 20px; }
-.results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 30px; padding-bottom: 16px; border-bottom: 1.5px solid var(--line); }
+.results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 30px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .results-bar p { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--muted); }
 .results-bar strong { color: var(--ink); font-size: 18px; font-weight: 800; }
 .q { color: var(--pink); }
@@ -808,25 +763,27 @@ const openFaq = ref<number | null>(0);
 /* ---------- Lesson plans ---------- */
 .plans { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; align-items: stretch; }
 .plan {
-    position: relative; display: flex; flex-direction: column; padding: 28px 26px 24px; border-radius: 24px;
-    background: #fff; border: 1.5px solid var(--line); box-shadow: var(--soft); transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    position: relative; display: flex; flex-direction: column; padding: 26px 24px 24px; border-radius: 22px;
+    background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(23, 21, 27, 0.04), 0 12px 28px -18px rgba(23, 21, 27, 0.2); transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .plan:hover { transform: translateY(-5px); box-shadow: var(--lift); border-color: #f4b5d6; }
-.plan.star { border: 2px solid var(--pink); background: linear-gradient(180deg, #fff3fa 0%, #fff 38%); box-shadow: 0 0 0 5px rgba(224, 6, 122, 0.08), var(--soft); }
+.plan.star:hover { border-color: var(--pink); }
+.plan.star { border: 2px solid var(--pink); background: #fff; box-shadow: 0 0 0 6px rgba(224, 6, 122, 0.07), 0 24px 44px -24px rgba(224, 6, 122, 0.45); }
 .ribbon {
     position: absolute; left: 24px; top: -14px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
     background: var(--pink); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 8px 18px -8px rgba(224, 6, 122, 0.7);
 }
-.plan-kind { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pink); }
-.plan-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #ffe9f4; color: var(--pink); }
+.plan-kind { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #8a8393; }
+.plan-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff0f8; color: var(--pink); }
 .plan-ico :deep(svg) { width: 20px; height: 20px; }
 .plan h3 { margin: 16px 0 6px; font-size: 25px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
 .plan-desc { margin: 0; min-height: 44px; font-size: 14.5px; line-height: 1.55; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
-.plan-price b { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 14px 18px; border-radius: 16px; background: #f8f5fa; }
+.plan.star .plan-price { background: #fff0f8; }
+.plan-price b { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
 .plan.star .plan-price b { color: var(--pink); }
 .plan-price small { font-size: 14px; font-weight: 600; color: var(--muted); }
-.plan-list { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 0; padding: 18px 0 0; list-style: none; border-top: 1.5px solid var(--line); }
+.plan-list { display: flex; flex-direction: column; gap: 11px; margin: 20px 0 0; padding: 0; list-style: none; }
 .plan-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
 .plan-list svg { flex: none; margin-top: 1px; font-size: 19px; color: #0b8a4b; }
 .plan-foot { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-top: auto; padding-top: 24px; }
@@ -868,12 +825,13 @@ const openFaq = ref<number | null>(0);
 
 /* ---------- PDF cards ---------- */
 .grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
-.card { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; border: 1.5px solid var(--line); box-shadow: var(--soft); transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+.card { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(23, 21, 27, 0.04), 0 12px 28px -18px rgba(23, 21, 27, 0.2); transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
 .card:hover { transform: translateY(-5px); box-shadow: var(--lift); border-color: #f4b5d6; }
 .card.owned { border-color: #0b8a4b; }
-.cover { position: relative; display: block; width: 100%; padding: 0; cursor: pointer; overflow: hidden; aspect-ratio: 16 / 11; border: 0; border-bottom: 1.5px solid var(--line); }
-.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-.card:hover .cover img { transform: scale(1.05); }
+.cover { position: relative; display: block; width: 100%; padding: 0; cursor: pointer; overflow: hidden; aspect-ratio: 16 / 11; border: 0; border-bottom: 1px solid var(--line); }
+.cover-blur { position: absolute; inset: -14%; width: 128%; height: 128%; object-fit: cover; filter: blur(20px) saturate(1.15); opacity: 0.95; }
+.cover-img { position: relative; z-index: 1; width: 100%; height: 100%; padding: 8px; object-fit: contain; transition: transform 0.5s ease; }
+.card:hover .cover-img { transform: scale(1.04); }
 .c1 { background: linear-gradient(140deg, #e0067a, #ff7ab8); }
 .c2 { background: linear-gradient(140deg, #ffd21f, #ff9f43); }
 .c3 { background: linear-gradient(140deg, #7b3fe4, #e0067a); }
@@ -926,7 +884,7 @@ const openFaq = ref<number | null>(0);
 .faq { padding: 50px 16px 10px; }
 .faq-inner { max-width: 820px; margin: 0 auto; }
 .faq h2 { margin: 0 0 22px; text-align: center; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; }
-.faq-item { margin-bottom: 10px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; overflow: hidden; transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+.faq-item { margin-bottom: 10px; border-radius: 18px; border: 1px solid var(--line); background: #fff; overflow: hidden; transition: box-shadow 0.2s ease, border-color 0.2s ease; }
 .faq-item.open { border-color: #f4b5d6; box-shadow: var(--soft); }
 .faq-q { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 18px 22px; cursor: pointer; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16.5px; font-weight: 700; text-align: left; }
 .faq-q svg { flex: none; color: var(--pink); transition: transform 0.25s ease; }
@@ -954,7 +912,8 @@ const openFaq = ref<number | null>(0);
 .qv-card { position: relative; display: grid; grid-template-columns: 0.9fr 1.1fr; width: 100%; max-width: 900px; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); }
 .qv-x { position: absolute; right: 12px; top: 12px; z-index: 5; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); font-size: 16px; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.4); }
 .qv-cover { position: relative; min-height: 280px; overflow: hidden; }
-.qv-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.qv-cover .cover-blur { position: absolute; inset: -14%; width: 128%; height: 128%; object-fit: cover; filter: blur(22px) saturate(1.15); }
+.qv-cover .cover-img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 14px; object-fit: contain; }
 .qv-info { display: flex; flex-direction: column; gap: 12px; padding: 30px 28px; }
 .qv-info h3 { margin: 0; font-size: 27px; line-height: 1.15; font-weight: 800; }
 .qv-desc { margin: 0; font-size: 15.5px; line-height: 1.6; color: #4a4553; }
@@ -969,13 +928,10 @@ const openFaq = ref<number | null>(0);
 .qv-enter-from, .qv-leave-to { opacity: 0; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 980px) {
-    .paths { grid-template-columns: 1fr; gap: 10px; }
-    .path { padding: 14px 16px; }
-    .path-ico { width: 48px; height: 48px; font-size: 26px; }
-}
 @media (max-width: 720px) {
-    .finder { margin-top: -26px; }
+    .finder { padding-top: 30px; }
+    .types { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    .types button { flex: none; padding: 9px 14px; }
     .finder-inner { padding: 10px; border-radius: 18px; }
     .search { height: 54px; padding-left: 16px; }
     .search input { font-size: 16px; }
@@ -983,7 +939,8 @@ const openFaq = ref<number | null>(0);
     .filters { flex-direction: column; align-items: stretch; gap: 10px; }
     .chips { margin-right: -10px; }
     .level-pick { justify-content: space-between; }
-    .trust { justify-content: flex-start; gap: 12px 22px; }
+    .trust { grid-template-columns: 1fr 1fr; margin-left: 16px; margin-right: 16px; }
+    .trust li { flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 16px; }
     .results-bar { margin-bottom: 24px; }
     .block-head { align-items: flex-start; }
     .block-ico { width: 46px; height: 46px; font-size: 24px; }
@@ -997,6 +954,6 @@ const openFaq = ref<number | null>(0);
 }
 @media (prefers-reduced-motion: reduce) {
     .empty-bubble, .cta-b, .nudge-b { animation: none; }
-    .path, .plan, .card, .faq-a, .shop-enter-active, .shop-leave-active, .shop-move { transition: none; }
+    .plan, .card, .faq-a, .shop-enter-active, .shop-leave-active, .shop-move { transition: none; }
 }
 </style>

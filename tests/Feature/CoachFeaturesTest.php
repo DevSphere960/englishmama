@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Autoresponder;
 use App\Support\Availability;
 use App\Support\MailSettings;
+use App\Support\ShopContent;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -272,4 +273,27 @@ test('the revenue page shows which lesson packages sold and who bought them', fu
         ->where('packageSales.0.buyers', 1)
         ->where('recentPackageBuys.0.customer_name', 'Anna Buyer')
         ->where('orders.0.kind', 'mixed'));
+});
+
+test('the coach can edit the shop page text and the shop uses it', function () {
+    $coach = User::factory()->create(['role' => 'admin']);
+
+    // before any edit the starter text is shown
+    $this->get('/shop')->assertInertia(fn ($p) => $p->where('content.hero.highlight.en', 'speak with confidence'));
+
+    $content = ShopContent::get();
+    $content['hero']['highlight'] = ['en' => 'learn fearlessly', 'pl' => ''];
+    $content['faq'] = [['q' => ['en' => 'Is it free?', 'pl' => ''], 'a' => ['en' => 'Yes, the first chat.', 'pl' => '']]];
+    $this->actingAs($coach)->post('/admin/shop-page', $content)->assertSessionHasNoErrors();
+
+    $this->get('/shop')->assertInertia(fn ($p) => $p
+        ->where('content.hero.highlight.en', 'learn fearlessly')
+        ->where('content.hero.highlight.pl', 'mówić pewnie') // empty Polish falls back to the starter text
+        ->has('content.faq', 1));
+
+    // students cannot edit it
+    $this->actingAs(User::factory()->create(['role' => 'student']))->post('/admin/shop-page', $content)->assertForbidden();
+
+    $this->actingAs($coach)->post('/admin/shop-page/reset')->assertSessionHasNoErrors();
+    $this->get('/shop')->assertInertia(fn ($p) => $p->where('content.hero.highlight.en', 'speak with confidence'));
 });
