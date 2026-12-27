@@ -42,6 +42,57 @@ const onlyUsedIcons = () => ({
     },
 });
 
+/**
+ * The font tool lists every font twice (WOFF2 and the older, larger WOFF) and
+ * browsers then download both. Every current browser reads WOFF2, so keep only that.
+ */
+const onlyModernFonts = () => ({
+    name: 'only-modern-fonts',
+    apply: 'build' as const,
+    enforce: 'post' as const,
+    generateBundle(this: any, _options: unknown, bundle: Record<string, any>) {
+        const manifest = bundle['fonts-manifest.json'];
+
+        if (!manifest) {
+            return;
+        }
+
+        const withoutWoff = (css: string) =>
+            css.replace(/@font-face\s*\{[^}]*\}\s*/g, (face) =>
+                face.includes('.woff2') || !face.includes('.woff') ? face : '',
+            );
+        const data = JSON.parse(String(manifest.source));
+        const css = bundle[data.style.file];
+
+        // A new file name, because browsers keep the old one for a year
+        const ref = this.emitFile({
+            type: 'asset',
+            name: 'fonts.css',
+            source: withoutWoff(String(css.source)),
+        });
+        delete bundle[data.style.file];
+        data.style.file = this.getFileName(ref);
+
+        for (const family of Object.keys(data.style.familyStyles)) {
+            data.style.familyStyles[family] = withoutWoff(data.style.familyStyles[family]);
+        }
+
+        for (const family of Object.values<any>(data.families)) {
+            for (const variant of Object.values<any>(family.variants)) {
+                variant.files = variant.files.filter((file: any) => file.format !== 'woff');
+            }
+        }
+
+        manifest.source = JSON.stringify(data, null, 2);
+
+        for (const name of Object.keys(bundle)) {
+            if (name.endsWith('.woff')) {
+                delete bundle[name];
+            }
+        }
+    },
+});
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         onlyUsedIcons(),
@@ -71,6 +122,7 @@ export default defineConfig({
                 }),
             ],
         }),
+        onlyModernFonts(),
         inertia(),
         tailwindcss(),
         vue({
