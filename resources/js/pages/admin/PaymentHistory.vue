@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import {
     PhBank,
@@ -12,7 +12,6 @@ import {
     PhPaypalLogo,
     PhPlus,
     PhTrash,
-    PhXCircle,
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
 import { fmtDate } from '@/lib/admin';
@@ -33,7 +32,9 @@ const props = defineProps<{
     packages: Array<{ id: number; name: string }>;
 }>();
 
-const tab = ref<'paypal' | 'bank'>('paypal');
+// Invoices waiting for an answer come first; /coach/payments?tab=bank opens them directly
+const asked = new URLSearchParams(usePage().url.split('?')[1] ?? '').get('tab');
+const tab = ref<'paypal' | 'bank'>(asked === 'bank' || (asked !== 'paypal' && props.stats.bankPending > 0) ? 'bank' : 'paypal');
 const q = ref('');
 const bankStatus = ref<'all' | 'pending' | 'confirmed' | 'rejected'>('all');
 
@@ -53,9 +54,9 @@ const itemsOf = (o: Record<string, any>) => {
 };
 
 const PAYPAL_STATUS: Record<string, { label: string; tone: string }> = {
-    completed: { label: 'Paid', tone: 'good' },
-    pending: { label: 'Waiting', tone: 'yellow' },
-    failed: { label: 'Failed', tone: '' },
+    completed: { label: 'Received', tone: 'good' },
+    pending: { label: 'Waiting to confirm', tone: 'yellow' },
+    failed: { label: 'Not received', tone: '' },
     refunded: { label: 'Refunded', tone: '' },
 };
 const BANK_STATUS: Record<string, { label: string; tone: string }> = {
@@ -70,7 +71,7 @@ const match = (...vals: unknown[]) => {
 };
 const paypalRows = computed(() =>
     props.paypal.filter((o) =>
-        match(o.customer_name, o.customer_email, o.order_number, o.transaction_id, itemsOf(o)),
+        (orderStatus.value === 'all' || o.payment_status === orderStatus.value) && match(o.customer_name, o.customer_email, o.order_number, o.transaction_id, itemsOf(o)),
     ),
 );
 const bankRows = computed(() =>
@@ -132,6 +133,20 @@ const save = () =>
 
 const setStatus = (b: Record<string, any>, status: string) =>
     router.put(`/coach/payments/${b.id}`, { status, package_id: b.package_id ?? null }, { preserveScroll: true });
+const orderStatus = ref('all');
+const setOrderStatus = (o: Record<string, any>, e: Event) => {
+    const el = e.target as HTMLSelectElement;
+    const status = el.value;
+    const sure =
+        status !== 'completed' ||
+        o.transaction_id ||
+        confirm(`Did you check that ${money(o.total, o.currency)} from ${o.customer_name} is in your PayPal account?\n\nThe student gets a receipt and access to what they bought.`);
+    if (!sure) {
+        el.value = o.payment_status;
+        return;
+    }
+    router.put(`/coach/payments/orders/${o.id}`, { status }, { preserveScroll: true });
+};
 // Choose or change which program a transfer pays for (enrolls the student once it is received)
 const setProgram = (b: Record<string, any>, e: Event) =>
     router.put(`/coach/payments/${b.id}`, { status: b.status, package_id: (e.target as HTMLSelectElement).value || null }, { preserveScroll: true });
@@ -208,6 +223,12 @@ const remove = (b: Record<string, any>) => {
 
     <!-- PayPal -->
     <section v-if="tab === 'paypal'" class="a-card flush">
+        <div class="ph-filters" role="group" aria-label="Filter PayPal payments">
+            <button v-for="f in [['all', 'Everything'], ['pending', 'Waiting to confirm'], ['completed', 'Received'], ['failed', 'Not received'], ['refunded', 'Refunded']]" :key="f[0]" type="button" :class="{ on: orderStatus === f[0] }" @click="orderStatus = f[0]">
+                {{ f[1] }} <span>{{ f[0] === 'all' ? paypal.length : paypal.filter((o) => o.payment_status === f[0]).length }}</span>
+            </button>
+        </div>
+        <p class="ph-tip">PayPal payments are confirmed by themselves. “Waiting to confirm” means the student opened PayPal but we did not hear back. Check your PayPal account before you mark it as received.</p>
         <div v-if="paypalRows.length" class="a-table-wrap">
             <table class="a-table">
                 <thead>
@@ -230,9 +251,10 @@ const remove = (b: Record<string, any>) => {
                         <td class="ph-items">{{ itemsOf(o) || '—' }}</td>
                         <td class="num a-strong">{{ money(o.total, o.currency) }}</td>
                         <td>
-                            <span class="a-pill" :class="PAYPAL_STATUS[o.payment_status]?.tone">{{
-                                PAYPAL_STATUS[o.payment_status]?.label || o.payment_status
-                            }}</span>
+                            <select class="a-input ph-status" :class="o.payment_status" :value="o.payment_status" :aria-label="`Payment status for ${o.customer_name}`" @change="setOrderStatus(o, $event)">
+                                <option v-for="(s, key) in PAYPAL_STATUS" :key="key" :value="key">{{ s.label }}</option>
+                            </select>
+                            <div class="a-dim ph-seen">The student sees this</div>
                         </td>
                         <td>
                             <div class="ph-ref">{{ o.transaction_id || '—' }}</div>
@@ -244,7 +266,7 @@ const remove = (b: Record<string, any>) => {
         </div>
         <div v-else class="ph-empty">
             <PhPaypalLogo weight="duotone" />
-            <strong>{{ q ? 'No PayPal payments match your search' : 'No PayPal payments yet' }}</strong>
+            <strong>{{ q || orderStatus !== 'all' ? 'Nothing matches your search' : 'No PayPal payments yet' }}</strong>
             <span>Payments made through the website show up here automatically.</span>
         </div>
     </section>
@@ -297,13 +319,14 @@ const remove = (b: Record<string, any>) => {
                             <span v-else class="a-dim">No file</span>
                         </td>
                         <td>
-                            <span class="a-pill" :class="BANK_STATUS[b.status]?.tone">{{ BANK_STATUS[b.status]?.label }}</span>
+                            <select class="a-input ph-status" :class="b.status" :value="b.status" :aria-label="`Invoice status for ${b.student_name}`" @change="setStatus(b, ($event.target as HTMLSelectElement).value)">
+                                <option v-for="(s, key) in BANK_STATUS" :key="key" :value="key">{{ s.label }}</option>
+                            </select>
+                            <div class="a-dim ph-seen">The student sees this</div>
                         </td>
                         <td>
                             <div class="ph-actions">
-                                <button v-if="b.status !== 'confirmed'" type="button" class="a-btn sm primary" @click="setStatus(b, 'confirmed')"><PhCheckCircle /> Mark Received</button>
-                                <button v-if="b.status === 'pending'" type="button" class="a-btn sm" @click="setStatus(b, 'rejected')"><PhXCircle /> Not Received</button>
-                                <button v-if="b.status === 'confirmed'" type="button" class="a-btn sm ghost" @click="setStatus(b, 'pending')">Undo</button>
+                                <button v-if="b.status === 'pending'" type="button" class="a-btn sm primary" @click="setStatus(b, 'confirmed')"><PhCheckCircle /> Mark Received</button>
                                 <button type="button" class="a-btn ghost sm icon danger" :aria-label="`Delete payment from ${b.student_name}`" @click="remove(b)"><PhTrash /></button>
                             </div>
                         </td>
@@ -735,5 +758,11 @@ const remove = (b: Record<string, any>) => {
     font-size: 12.5px;
     color: var(--a-muted);
 }
+.ph-status { min-width: 164px; padding: 7px 10px; font-size: 13px; font-weight: 800; }
+.ph-status.pending { background-color: var(--a-yellow-soft); color: var(--a-yellow-ink); }
+.ph-status.confirmed, .ph-status.completed { background-color: var(--a-good-soft); color: var(--a-good); }
+.ph-status.rejected, .ph-status.failed { background-color: var(--a-bad-soft); color: var(--a-bad); }
+.ph-tip { margin: 0; padding: 12px 18px; border-top: 1px solid var(--a-line); font-size: 13px; color: var(--a-muted); }
+.ph-seen { margin-top: 3px; font-size: 12px; }
 .ph-prog { min-width: 150px; max-width: 200px; padding: 7px 10px; font-size: 13px; }
 </style>

@@ -151,6 +151,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     // Payment history: PayPal orders and bank-transfer invoices
     Route::get('/coach/payments', [PaymentHistoryController::class, 'index'])->name('admin.payments');
     Route::post('/coach/payments', [PaymentHistoryController::class, 'store'])->middleware('throttle:60,1')->name('admin.payments.store');
+    Route::put('/coach/payments/orders/{order}', [PaymentHistoryController::class, 'updateOrder'])->name('admin.payments.order');
     Route::put('/coach/payments/{payment}', [PaymentHistoryController::class, 'update'])->name('admin.payments.update');
     Route::delete('/coach/payments/{payment}', [PaymentHistoryController::class, 'destroy'])->name('admin.payments.delete');
     Route::get('/coach/payments/{payment}/invoice', [PaymentHistoryController::class, 'invoice'])->name('admin.payments.invoice');

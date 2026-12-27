@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Student overview: what is next, how the programs are going, and what needs a look. Details live on their own pages. */
 import { Head, Link } from '@inertiajs/vue3';
-import { PhArrowRight, PhBank, PhCalendarPlus, PhCopy, PhDownloadSimple, PhFilePdf, PhPaypalLogo, PhTag, PhUsersThree, PhVideoCamera } from '@phosphor-icons/vue';
+import { PhArrowRight, PhBank, PhCalendarPlus, PhCopy, PhCreditCard, PhDownloadSimple, PhFilePdf, PhPaypalLogo, PhTag, PhUsersThree, PhVideoCamera } from '@phosphor-icons/vue';
 import { computed, ref } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
 import { platformLabel } from '@/lib/admin';
@@ -13,7 +13,7 @@ const props = defineProps<{
     upcoming: Lesson[];
     enrollments: Array<Record<string, any>>;
     messages: Array<{ id: number; subject: string | null; body: string; sent_at: string; read: boolean }>;
-    payments: { lastOnline: Record<string, any> | null; lastBank: Record<string, any> | null };
+    payments: Array<{ id: string; kind: 'paypal' | 'card' | 'bank'; title: string; amount: number; currency: string; date: string; status: string }>;
     files: Array<{ id: number; slug: string; title: string; title_pl: string | null; level: string | null; owned: boolean }>;
     offers: Array<Record<string, any>>;
 }>();
@@ -43,11 +43,13 @@ const countdown = computed(() => {
 const pct = (e: Record<string, any>) => Math.min(100, Math.round((e.lessons_done / e.lessons_total) * 100));
 const unread = computed(() => props.messages.some((m) => !m.read));
 
-const BANK = computed<Record<string, { label: string; tone: string }>>(() => ({
-    pending: { label: L('Coach is checking', 'Trener sprawdza'), tone: 'warn' },
-    confirmed: { label: L('Received', 'Otrzymane'), tone: 'ok' },
-    rejected: { label: L('Not received', 'Nie otrzymano'), tone: 'bad' },
+const PAY = computed<Record<string, { label: string; tone: string }>>(() => ({
+    waiting: { label: L('Waiting to confirm', 'Czeka na potwierdzenie'), tone: 'warn' },
+    received: { label: L('Received', 'Otrzymane'), tone: 'ok' },
+    missing: { label: L('Not received', 'Nie otrzymano'), tone: 'bad' },
+    refunded: { label: L('Refunded', 'Zwrócone'), tone: '' },
 }));
+const KIND = computed<Record<string, string>>(() => ({ paypal: 'PayPal', card: L('Card', 'Karta'), bank: L('Bank transfer', 'Przelew') }));
 
 const copied = ref('');
 const copy = async (code: string) => {
@@ -162,19 +164,18 @@ const offerNote = (o: Record<string, any>) =>
 
                 <section class="sp-card">
                     <div class="ov-head">
-                        <h2>{{ L('Payments', 'Płatności') }}</h2>
-                        <Link href="/student/payments">{{ L('Open Payments', 'Otwórz płatności') }} <PhArrowRight /></Link>
+                        <h2>{{ L('Payments & Invoices', 'Płatności i faktury') }}</h2>
+                        <Link href="/student/payments">{{ L('See All', 'Zobacz wszystkie') }} <PhArrowRight /></Link>
                     </div>
-                    <ul v-if="payments.lastOnline || payments.lastBank" class="ov-list">
-                        <li v-if="payments.lastBank" class="ov-row">
-                            <PhBank weight="duotone" class="ov-ico" />
-                            <div><strong>{{ money(payments.lastBank.amount, payments.lastBank.currency) }}</strong><small>{{ L('Bank transfer', 'Przelew') }} · {{ short(payments.lastBank.paid_on) }}</small></div>
-                            <span class="sp-pill" :class="BANK[payments.lastBank.status]?.tone">{{ BANK[payments.lastBank.status]?.label }}</span>
-                        </li>
-                        <li v-if="payments.lastOnline" class="ov-row">
-                            <PhPaypalLogo weight="duotone" class="ov-ico" />
-                            <div><strong>{{ money(payments.lastOnline.total, payments.lastOnline.currency) }}</strong><small>{{ L('Paid online', 'Zapłacone online') }} · {{ short(payments.lastOnline.created_at) }}</small></div>
-                            <span class="sp-pill ok">{{ L('Paid', 'Opłacone') }}</span>
+                    <ul v-if="payments.length" class="ov-list">
+                        <li v-for="p in payments" :key="p.id" class="ov-row">
+                            <component :is="p.kind === 'paypal' ? PhPaypalLogo : p.kind === 'card' ? PhCreditCard : PhBank" weight="duotone" class="ov-ico" />
+                            <div>
+                                <strong>{{ money(p.amount, p.currency) }}</strong>
+                                <small><template v-if="p.title">{{ p.title }} · </template>{{ KIND[p.kind] }} · {{ short(p.date) }}</small>
+                                <small v-if="p.status === 'missing'">{{ p.kind === 'bank' ? L('Please check the transfer and send the invoice again.', 'Sprawdź przelew i wyślij fakturę ponownie.') : L('This payment did not arrive. You can try again or contact your coach.', 'Ta płatność nie dotarła. Spróbuj ponownie lub skontaktuj się z trenerem.') }}</small>
+                            </div>
+                            <span class="sp-pill" :class="PAY[p.status]?.tone">{{ PAY[p.status]?.label }}</span>
                         </li>
                     </ul>
                     <p v-else class="ov-none">{{ L('Paid by bank transfer? Send your invoice from the Payments page.', 'Zapłaciłeś przelewem? Wyślij fakturę na stronie Płatności.') }}</p>

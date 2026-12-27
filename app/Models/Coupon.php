@@ -88,4 +88,22 @@ class Coupon extends Model
             ? rtrim(rtrim(number_format((float) $this->value, 2), '0'), '.').'% off'
             : '£'.number_format((float) $this->value, 2).' off';
     }
+
+    /** Count one use, but only while there is still room, so a code with a limit can never go over it. */
+    public static function countUse(?string $code): void
+    {
+        if ($code) {
+            static::where('code', $code)
+                ->where(fn ($q) => $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses'))
+                ->increment('used_count');
+        }
+    }
+
+    /** Give a use back when a paid order turns out not to be paid. */
+    public static function releaseUse(?string $code): void
+    {
+        if ($code) {
+            static::where('code', $code)->where('used_count', '>', 0)->decrement('used_count');
+        }
+    }
 }

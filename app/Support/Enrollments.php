@@ -64,4 +64,16 @@ class Enrollments
             ],
         );
     }
+
+    /** Status changed back (for example by mistake or a refund): the program goes on hold, and returns once paid. */
+    public static function followPayment(BankPayment|Order $payment, bool $wasPaid, bool $isPaid): void
+    {
+        if ($isPaid === $wasPaid) {
+            return;
+        }
+
+        Enrollment::where($payment instanceof Order ? 'order_id' : 'bank_payment_id', $payment->id)
+            ->where('status', $isPaid ? 'paused' : 'active')
+            ->update(['status' => $isPaid ? 'active' : 'paused']);
+    }
 }

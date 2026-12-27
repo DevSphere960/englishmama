@@ -127,7 +127,7 @@ const tip = computed(() =>
                 </text>
                 <template v-for="b in bars" :key="`x${b.i}`">
                     <text
-                        v-if="b.i % labelEvery === 0"
+                        v-if="(bars.length - 1 - b.i) % labelEvery === 0"
                         :x="b.cx"
                         :y="height - 6"
                         text-anchor="middle"

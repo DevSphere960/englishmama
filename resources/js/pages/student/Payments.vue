@@ -20,13 +20,13 @@ const sum = (m: Record<string, number>) => Object.entries(m ?? {}).map(([c, v]) 
 
 const tab = ref<'online' | 'bank'>('online');
 const ORDER = computed<Record<string, { label: string; tone: string }>>(() => ({
-    completed: { label: L('Paid', 'Opłacone'), tone: 'ok' },
-    pending: { label: L('Waiting', 'Oczekuje'), tone: 'warn' },
-    failed: { label: L('Failed', 'Nieudane'), tone: 'bad' },
+    completed: { label: L('Received', 'Otrzymane'), tone: 'ok' },
+    pending: { label: L('Waiting to confirm', 'Czeka na potwierdzenie'), tone: 'warn' },
+    failed: { label: L('Not received', 'Nie otrzymano'), tone: 'bad' },
     refunded: { label: L('Refunded', 'Zwrócone'), tone: '' },
 }));
 const BANK = computed<Record<string, { label: string; tone: string }>>(() => ({
-    pending: { label: L('Coach is checking', 'Trener sprawdza'), tone: 'warn' },
+    pending: { label: L('Waiting to confirm', 'Czeka na potwierdzenie'), tone: 'warn' },
     confirmed: { label: L('Received', 'Otrzymane'), tone: 'ok' },
     rejected: { label: L('Not received', 'Nie otrzymano'), tone: 'bad' },
 }));
@@ -82,6 +82,7 @@ const send = () =>
                             <div>
                                 <strong>{{ b.package?.name ?? L('Bank transfer', 'Przelew') }}</strong>
                                 <small>{{ fmtDate(b.paid_on) }}<template v-if="b.reference"> · {{ b.reference }}</template></small>
+                                <small v-if="b.status === 'rejected'">{{ L('Please check the transfer and send the invoice again.', 'Sprawdź przelew i wyślij fakturę ponownie.') }}</small>
                                 <span v-if="b.has_invoice" class="pay-inv">
                                     <a :href="`/student/payments/${b.id}/invoice`" target="_blank" rel="noopener"><PhEye /> {{ L('View invoice', 'Zobacz fakturę') }}</a>
                                     <a :href="`/student/payments/${b.id}/invoice?download=1`"><PhDownloadSimple /> {{ L('Download', 'Pobierz') }}</a>

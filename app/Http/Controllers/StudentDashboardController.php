@@ -36,7 +36,28 @@ class StudentDashboardController extends Controller
         $ownedPdfs = $orders->flatMap(fn (Order $o) => collect($o->items ?? [])->pluck('id'))
             ->filter(fn ($id) => is_string($id) && str_starts_with($id, 'mat-'))
             ->map(fn ($id) => (int) substr($id, 4));
-        $lastBank = $mine(BankPayment::query(), 'student_email')->latest('paid_on')->latest('id')->first();
+        // PayPal, card and bank payments in one list, newest first, with the status the coach sees
+        $payments = $mine(Order::query(), 'customer_email')->latest()->take(4)->get()
+            ->map(fn (Order $o) => [
+                'id' => 'order-'.$o->id,
+                'kind' => $o->payment_method === 'paypal' ? 'paypal' : 'card',
+                'title' => collect($o->items ?? [])->pluck('name')->filter()->map(fn ($n) => strip_tags((string) $n))->implode(', '),
+                'amount' => $o->total,
+                'currency' => $o->currency,
+                'date' => $o->created_at->toDateString(),
+                'status' => ['completed' => 'received', 'failed' => 'missing', 'refunded' => 'refunded'][$o->payment_status] ?? 'waiting',
+            ])
+            ->concat($mine(BankPayment::with('package:id,name'), 'student_email')->latest('paid_on')->latest('id')->take(4)->get()
+                ->map(fn (BankPayment $b) => [
+                    'id' => 'bank-'.$b->id,
+                    'kind' => 'bank',
+                    'title' => $b->package?->name ?? '',
+                    'amount' => $b->amount,
+                    'currency' => $b->currency,
+                    'date' => $b->paid_on->toDateString(),
+                    'status' => ['confirmed' => 'received', 'rejected' => 'missing'][$b->status] ?? 'waiting',
+                ]))
+            ->sortByDesc('date')->take(4)->values();
         $messages = MessageRecipient::with('message:id,subject,body')->whereRaw('LOWER(email) = ?', [$email]);
 
         return Inertia::render('StudentDashboard', [
@@ -53,10 +74,7 @@ class StudentDashboardController extends Controller
                 'sent_at' => $r->created_at?->toIso8601String(),
                 'read' => $r->read_at !== null,
             ]),
-            'payments' => [
-                'lastOnline' => $orders->first()?->only(['total', 'currency', 'created_at']),
-                'lastBank' => $lastBank?->only(['amount', 'currency', 'paid_on', 'status']),
-            ],
+            'payments' => $payments,
             // PDFs the student bought first, then a few free ones
             'files' => LearningMaterial::where('is_active', true)->whereNotNull('file_url')->where('file_url', '!=', '')
                 ->where(fn ($q) => $q->whereIn('id', $ownedPdfs)->orWhere('price', 0)->orWhereNull('price'))

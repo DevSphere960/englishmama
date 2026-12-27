@@ -2,6 +2,7 @@
 
 use App\Models\BankPayment;
 use App\Models\Booking;
+use App\Models\Coupon;
 use App\Models\Enquiry;
 use App\Models\Enrollment;
 use App\Models\Message;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Support\Availability;
 use App\Support\Enrollments;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Mail;
 
 function pkg(string $name = 'Conversation Plus'): Package
@@ -158,4 +160,44 @@ test('the student reads messages, books a lesson and asks to join a program insi
     expect(Enquiry::where('topic', 'Program request: Join Me')->count())->toBe(1);
     $this->actingAs($u)->get('/student/packages')->assertInertia(fn ($pg) => $pg->component('student/Packages')->where('packages.0.name', 'Join Me'));
     $this->actingAs($u)->get('/student/book')->assertOk();
+});
+
+test('the student dashboard shows the invoice status the coach sets', function () {
+    $p = pkg();
+    $u = stu();
+    $c = coachUser();
+    $pay = BankPayment::create(['user_id' => $u->id, 'student_name' => 'Anna', 'student_email' => $u->email, 'package_id' => $p->id, 'amount' => 20, 'currency' => 'GBP', 'paid_on' => now()->toDateString(), 'uploaded_by' => 'student', 'status' => 'pending']);
+    $enrolled = fn () => Enrollment::where('bank_payment_id', $pay->id)->value('status');
+
+    foreach ([['confirmed', 'active'], ['rejected', 'paused'], ['confirmed', 'active']] as [$status, $program]) {
+        $this->actingAs($c)->put("/coach/payments/{$pay->id}", ['status' => $status])->assertSessionHas('success');
+        expect($enrolled())->toBe($program);
+        $this->actingAs($u)->get('/student')->assertInertia(fn ($page) => $page->has('payments', 1)
+            ->where('payments.0.status', $status === 'confirmed' ? 'received' : 'missing')->where('payments.0.title', 'Conversation Plus'));
+    }
+
+    // Only the coach can change it
+    $this->actingAs($u)->put("/coach/payments/{$pay->id}", ['status' => 'confirmed'])->assertForbidden();
+});
+
+test('the coach confirms a PayPal payment and the student sees it', function () {
+    Mail::fake();
+    $p = pkg();
+    $u = stu();
+    $c = coachUser();
+    $coupon = Coupon::create(['code' => 'HELLO', 'type' => 'percent', 'value' => 10, 'is_active' => true]);
+    $order = Order::create(['order_number' => 'EM-PP1', 'user_id' => $u->id, 'customer_name' => 'Anna', 'customer_email' => $u->email, 'payment_method' => 'paypal', 'items' => [['id' => $p->id, 'name' => $p->name, 'price' => 20]], 'subtotal' => 20, 'total' => 18, 'coupon_code' => 'HELLO', 'currency' => 'GBP', 'payment_status' => 'pending']);
+    $url = "/coach/payments/orders/{$order->id}";
+
+    foreach ([['completed', 'received', 'active', 1], ['refunded', 'refunded', 'paused', 0], ['completed', 'received', 'active', 1], ['completed', 'received', 'active', 1], ['failed', 'missing', 'paused', 0]] as [$status, $seen, $program, $uses]) {
+        $this->actingAs($c)->put($url, ['status' => $status])->assertSessionHas('success');
+        $this->actingAs($u)->get('/student')->assertInertia(fn ($page) => $page->where('payments.0.status', $seen)->where('payments.0.kind', 'paypal'));
+        expect(Enrollment::where('order_id', $order->id)->pluck('status')->all())->toBe([$program])
+            ->and((int) $coupon->refresh()->used_count)->toBe($uses);
+    }
+
+    $this->actingAs($c)->put($url, ['status' => 'nonsense'])->assertSessionHasErrors('status');
+    $this->actingAs($u)->put($url, ['status' => 'completed'])->assertForbidden();
+    $card = Order::create(['order_number' => 'EM-CC1', 'customer_name' => 'A', 'customer_email' => $u->email, 'payment_method' => 'stripe', 'items' => [], 'subtotal' => 1, 'total' => 1, 'payment_status' => 'pending']);
+    $this->actingAs($c)->put("/coach/payments/orders/{$card->id}", ['status' => 'completed'])->assertNotFound();
 });

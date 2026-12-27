@@ -275,7 +275,7 @@ html.is-dash body {
     align-items: center;
     gap: 12px;
     min-height: 64px;
-    padding: 12px clamp(16px, 3vw, 36px);
+    padding: 12px clamp(16px, 2vw, 28px);
     background: color-mix(in srgb, var(--a-bg) 86%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid transparent;
@@ -304,10 +304,9 @@ html.is-dash body {
 }
 
 .adm-content {
+    --adm-pad: clamp(16px, 2vw, 28px);
     width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 8px clamp(16px, 3vw, 36px) 56px;
+    padding: 8px var(--adm-pad) 56px;
 }
 
 .adm-scrim {
@@ -325,11 +324,11 @@ html.is-dash body {
         width: min(300px, 86vw);
         transform: translateX(-102%);
         transition: transform 0.28s var(--a-ease);
-        box-shadow: var(--a-shadow-lg);
     }
 
     .adm.nav-open .adm-side {
         transform: none;
+        box-shadow: var(--a-shadow-lg);
     }
 
     .adm.nav-open .adm-scrim {

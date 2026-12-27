@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BankPayment;
+use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\Package;
 use App\Models\User;
 use App\Support\Autoresponder;
 use App\Support\Enrollments;
@@ -43,7 +45,7 @@ class PaymentHistoryController extends Controller
             ],
             'students' => StudentDirectory::all()->map(fn ($s) => ['name' => $s['name'], 'email' => $s['email']])->values(),
             'currencies' => self::CURRENCIES,
-            'packages' => \App\Models\Package::orderBy('name')->get(['id', 'name']),
+            'packages' => Package::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -89,14 +91,43 @@ class PaymentHistoryController extends Controller
             'package_id' => array_key_exists('package_id', $data) ? $data['package_id'] : $payment->package_id,
         ]);
         Enrollments::fromBankPayment($payment->fresh());
+        Enrollments::followPayment($payment, $wasConfirmed, $data['status'] === 'confirmed');
 
         if ($data['status'] === 'confirmed' && ! $wasConfirmed) {
             Autoresponder::send('bank_confirmed', $payment->student_email, Autoresponder::bankVars($payment));
         }
 
         return back()->with('success', match ($data['status']) {
-            'confirmed' => 'Payment marked as received.',
-            'rejected' => 'Payment marked as not received.',
+            'confirmed' => 'Marked as received. The student can see it now.',
+            'rejected' => 'Marked as not received. The student can see it now.',
+            default => 'Payment set back to waiting.',
+        });
+    }
+
+    /** The coach confirms (or corrects) a PayPal payment after checking it in PayPal. */
+    public function updateOrder(Request $request, Order $order): RedirectResponse
+    {
+        abort_unless($order->payment_method === 'paypal', 404);
+        $data = $request->validate(['status' => 'required|in:pending,completed,failed,refunded']);
+
+        $wasPaid = $order->payment_status === 'completed';
+        $isPaid = $data['status'] === 'completed';
+        $order->update(['payment_status' => $data['status']]);
+
+        Enrollments::fromOrder($order);
+        Enrollments::followPayment($order, $wasPaid, $isPaid);
+
+        if ($isPaid && ! $wasPaid) {
+            Coupon::countUse($order->coupon_code);
+            Autoresponder::send('order_paid', $order->customer_email, Autoresponder::orderVars($order));
+        } elseif ($wasPaid && ! $isPaid) {
+            Coupon::releaseUse($order->coupon_code);
+        }
+
+        return back()->with('success', match ($data['status']) {
+            'completed' => 'Marked as received. The student can see it now.',
+            'failed' => 'Marked as not received. The student can see it now.',
+            'refunded' => 'Marked as refunded. The student can see it now.',
             default => 'Payment set back to waiting.',
         });
     }

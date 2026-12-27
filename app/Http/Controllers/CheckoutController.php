@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Coupon;
 use App\Models\Order;
-use App\Support\Enrollments;
 use App\Support\Autoresponder;
+use App\Support\Enrollments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -305,7 +305,10 @@ class CheckoutController extends Controller
             }
 
             if ($transactionId === null) {
-                $order->update(['payment_status' => 'failed']);
+                // Never undo an order that is already paid or was settled by the coach
+                if ($order->payment_status === 'pending') {
+                    $order->update(['payment_status' => 'failed']);
+                }
 
                 return response()->json([
                     'success' => false,
@@ -403,11 +406,6 @@ class CheckoutController extends Controller
 
     protected function countCouponUse(Order $order): void
     {
-        if ($order->coupon_code) {
-            // Only count while there is still room, so a code with a limit can never go over it
-            Coupon::where('code', $order->coupon_code)
-                ->where(fn ($q) => $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses'))
-                ->increment('used_count');
-        }
+        Coupon::countUse($order->coupon_code);
     }
 }
