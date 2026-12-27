@@ -365,7 +365,6 @@ const openFaq = ref<number | null>(0);
 
         <main>
             <PageHero
-                big-bubbles
                 :crumb="L('Packages & Shop', 'Pakiety i Sklep')"
                 :eyebrow="L('Lessons · Worksheets · Guides', 'Lekcje · Karty pracy · Poradniki')"
                 :title="L('Everything you need to', 'Wszystko, czego potrzebujesz, by')"
@@ -717,31 +716,31 @@ const openFaq = ref<number | null>(0);
     margin-top: -34px;
     padding: 0 16px;
 }
-.finder > .paths, .finder > .finder-inner { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.finder > .paths { max-width: 1100px; margin: 0 auto; }
 .finder-inner {
     max-width: 1100px;
-    margin: 0 auto;
-    padding: 22px 24px 20px;
-    margin-top: 18px;
-    border-radius: 28px;
+    margin: 18px auto 0;
+    padding: 16px;
+    border-radius: 24px;
     background: #fff;
-    border: 3px solid #17151b;
-    box-shadow: 8px 8px 0 #17151b;
+    border: 1px solid #efe3ea;
+    box-shadow: 0 24px 48px -28px rgba(120, 0, 70, 0.35);
 }
 .search {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 64px;
-    padding: 0 18px;
-    border-radius: 999px;
-    background: #fff7d6;
-    border: 3px solid #17151b;
-    transition: box-shadow 0.2s, background 0.2s;
+    gap: 12px;
+    height: 62px;
+    padding: 0 14px 0 20px;
+    border-radius: 18px;
+    background: #f8f3f6;
+    border: 2px solid transparent;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.search:focus-within, .search.on { background: #fff; box-shadow: 0 0 0 5px rgba(224, 6, 122, 0.2); }
-.s-ico { font-size: 26px; color: #e0067a; flex: none; }
+.search:hover { background: #f4edf1; }
+.search:focus-within, .search.on { background: #fff; border-color: #e0067a; box-shadow: 0 0 0 5px rgba(224, 6, 122, 0.1); }
+.s-ico { font-size: 24px; color: #e0067a; flex: none; }
 .search input {
     flex: 1;
     min-width: 0;
@@ -750,34 +749,36 @@ const openFaq = ref<number | null>(0);
     outline: 0;
     background: transparent;
     font: inherit;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 600;
     color: #17151b;
 }
-.search input::placeholder { color: #8c8594; font-weight: 600; }
+.search input::placeholder { color: #9a92a3; font-weight: 500; }
 .search input::-webkit-search-cancel-button { display: none; }
 .s-clear {
     display: grid; place-items: center; flex: none;
-    width: 34px; height: 34px; border: 0; border-radius: 50%; cursor: pointer;
-    background: #17151b; color: #ffd21f;
+    width: 32px; height: 32px; border: 0; border-radius: 50%; cursor: pointer;
+    background: #ece4ea; color: #5a5463; transition: background 0.15s, color 0.15s;
 }
+.s-clear:hover { background: #e0067a; color: #fff; }
 .s-key {
-    flex: none; padding: 3px 11px; border-radius: 8px; border: 2px solid #17151b;
-    background: #fff; font-weight: 900; font-size: 14px; box-shadow: 0 2px 0 #17151b;
+    flex: none; padding: 3px 10px; border-radius: 8px; border: 1px solid #e0d6dc;
+    background: #fff; color: #8c8594; font: inherit; font-weight: 700; font-size: 13px;
 }
 
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding: 0 4px; }
 .chip {
     padding: 8px 16px; border-radius: 999px; cursor: pointer;
-    border: 2px solid #17151b; background: #fff; color: #17151b;
-    font: inherit; font-size: 13.5px; font-weight: 800;
-    transition: background 0.15s, transform 0.15s;
+    border: 1px solid transparent; background: #f4eef2; color: #3b3644;
+    font: inherit; font-size: 13.5px; font-weight: 700;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
 }
-.chip:hover { background: #ffe3f1; transform: translateY(-1px); }
-.chip.on { background: #e0067a; color: #fff; border-color: #e0067a; }
-.chip.lvl { border-style: dashed; }
-.chip.lvl.on { background: #17151b; border-color: #17151b; border-style: solid; }
-.chips-sep { width: 2px; height: 22px; background: #17151b; opacity: 0.2; margin: 0 4px; }
+.chip:hover { background: #ffe3f1; color: #e0067a; transform: translateY(-1px); }
+.chip.on { background: #e0067a; color: #fff; }
+.chip.lvl { background: #fff; border-color: #e0d6dc; }
+.chip.lvl:hover { border-color: #e0067a; }
+.chip.lvl.on { background: #17151b; border-color: #17151b; color: #fff; }
+.chips-sep { width: 1px; height: 22px; background: #e0d6dc; margin: 0 6px; }
 
 /* ---------- Results ---------- */
 .results { max-width: 1180px; margin: 0 auto; padding: 34px 16px 20px; }
@@ -964,8 +965,8 @@ const openFaq = ref<number | null>(0);
 }
 @media (max-width: 720px) {
     .finder { margin-top: -26px; }
-    .finder-inner { padding: 16px 14px; border-radius: 22px; box-shadow: 5px 5px 0 #17151b; }
-    .search { height: 56px; }
+    .finder-inner { padding: 12px; border-radius: 20px; }
+    .search { height: 54px; padding-left: 16px; }
     .search input { font-size: 16px; }
     .s-key { display: none; }
     .tabs { gap: 8px; }

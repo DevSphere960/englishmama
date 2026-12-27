@@ -113,8 +113,8 @@ const draw = () => {
 
     if (form.bubbles) {
         bubble(ctx, 430, 92, 62, 0.95);
-        bubble(ctx, 70, 440, 84, 0.8);
-        bubble(ctx, 360, 460, 26, 0.9);
+        bubble(ctx, 56, 452, 76, 0.8);
+        bubble(ctx, 446, 438, 26, 0.9);
         bubble(ctx, 118, 120, 22, 0.8);
     }
 
@@ -131,6 +131,7 @@ const draw = () => {
         ctx.fill();
         ctx.restore();
         ctx.font = '70px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+        ctx.fillStyle = '#17151b';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(form.sticker, SIZE / 2, 124);
@@ -327,6 +328,7 @@ const reset = () => {
 .tm-seg button { flex: 1; padding: 7px 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--a-muted); }
 .tm-seg button.on { background: var(--a-ink, #17151b); color: #fff; }
 .tm-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.tm-checks .sf-linkbtn { display: inline-flex; align-items: center; gap: 6px; }
 .tm-checks label { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 @media (max-width: 820px) {
     .tm { grid-template-columns: 1fr; }

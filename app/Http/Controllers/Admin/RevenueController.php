@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BankPayment;
 use App\Models\Booking;
 use App\Models\Order;
+use App\Models\Package;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -87,6 +88,60 @@ class RevenueController extends Controller
         }
         $topItems = collect($items)->sortByDesc('revenue')->take(6)->map(fn ($i) => [...$i, 'revenue' => round($i['revenue'], 2)])->values();
 
+        // Lesson packages: how each one is selling, and who bought what.
+        // (Package lines in an order have a number as their id; PDFs start with "mat-".)
+        $isPackage = fn ($it) => is_numeric($it['id'] ?? null);
+        $packageStats = [];
+        $recentPackageBuys = [];
+        $packageRevenue = 0.0;
+        $pdfRevenue = 0.0;
+        foreach ($current->sortByDesc('created_at') as $order) {
+            foreach ((array) $order->items as $it) {
+                $line = (float) ($it['price'] ?? 0) * (int) ($it['quantity'] ?? 1);
+                if (! $isPackage($it)) {
+                    $pdfRevenue += $line;
+
+                    continue;
+                }
+                $packageRevenue += $line;
+                $id = (int) $it['id'];
+                $packageStats[$id] ??= ['units' => 0, 'revenue' => 0.0, 'buyers' => [], 'last' => null];
+                $packageStats[$id]['units'] += (int) ($it['quantity'] ?? 1);
+                $packageStats[$id]['revenue'] += $line;
+                $packageStats[$id]['buyers'][strtolower((string) $order->customer_email)] = true;
+                $packageStats[$id]['last'] ??= $order->created_at->toIso8601String();
+                if (count($recentPackageBuys) < 8) {
+                    $recentPackageBuys[] = [
+                        'order_number' => $order->order_number,
+                        'customer_name' => $order->customer_name,
+                        'customer_email' => $order->customer_email,
+                        'package' => $it['name'] ?? 'Package',
+                        'amount' => round($line, 2),
+                        'date' => $order->created_at->toIso8601String(),
+                    ];
+                }
+            }
+        }
+        $packageSales = Package::orderByDesc('is_active')->orderBy('name')->get()->map(fn (Package $p) => [
+            'id' => $p->id,
+            'name' => $p->name,
+            'price' => (float) $p->price,
+            'active' => (bool) $p->is_active,
+            'units' => $packageStats[$p->id]['units'] ?? 0,
+            'revenue' => round($packageStats[$p->id]['revenue'] ?? 0, 2),
+            'buyers' => count($packageStats[$p->id]['buyers'] ?? []),
+            'last_sold' => $packageStats[$p->id]['last'] ?? null,
+        ])->sortByDesc('revenue')->values();
+
+        $kindOf = function (Order $o) use ($isPackage) {
+            $lines = collect((array) $o->items);
+            $pk = $lines->filter($isPackage)->count();
+
+            return $pk === 0 ? 'pdf' : ($pk === $lines->count() ? 'package' : 'mixed');
+        };
+        $orders = Order::latest()->take(100)->get();
+        $orders->each(fn (Order $o) => $o->setAttribute('kind', $kindOf($o)));
+
         $sum = fn ($c) => round((float) $c->sum('total'), 2);
         $bankSum = round((float) $bank->sum('amount'), 2);
         $bankPrevSum = round((float) $bankPrev->sum('amount'), 2);
@@ -109,7 +164,10 @@ class RevenueController extends Controller
                 'bank' => $bankSum,
             ],
             'topItems' => $topItems,
-            'orders' => Order::latest()->take(100)->get(),
+            'orders' => $orders,
+            'packageSales' => $packageSales,
+            'recentPackageBuys' => $recentPackageBuys,
+            'split' => ['packages' => round($packageRevenue, 2), 'pdfs' => round($pdfRevenue, 2)],
         ]);
     }
 

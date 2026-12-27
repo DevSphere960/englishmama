@@ -14,8 +14,10 @@ import {
     PhTrash,
     PhUploadSimple,
     PhVideoCamera,
+    PhPaintBrushBroad,
 } from '@phosphor-icons/vue';
 import AdmModal from '@/components/admin/AdmModal.vue';
+import ThumbnailMaker from '@/components/admin/ThumbnailMaker.vue';
 import FileUploader from '@/components/admin/FileUploader.vue';
 import { money } from '@/lib/admin';
 
@@ -71,6 +73,13 @@ const setCover = (e: Event) => {
     thumbPreview.value = file ? URL.createObjectURL(file) : '';
 };
 const coverSrc = computed(() => thumbPreview.value || form.preview_image);
+const maker = ref(false);
+const madeCover = (file: File) => {
+    form.preview_image_file = file;
+    if (thumbPreview.value) URL.revokeObjectURL(thumbPreview.value);
+    thumbPreview.value = URL.createObjectURL(file);
+    maker.value = false;
+};
 const clearCover = () => {
     form.preview_image_file = null;
     form.preview_image = '';
@@ -370,7 +379,10 @@ const remove = (m: Record<string, any>) => {
                                 <label for="mt-img">Or paste a picture link <span class="sf-opt">Optional</span></label>
                                 <input id="mt-img" v-model="form.preview_image" class="a-input" placeholder="https://…" />
                             </div>
-                            <button v-if="coverSrc" type="button" class="sf-linkbtn" @click="clearCover">Remove Picture</button>
+                            <div class="sf-cover-btns">
+                                <button type="button" class="a-btn sm" @click="maker = true"><PhPaintBrushBroad /> Make A Cover</button>
+                                <button v-if="coverSrc" type="button" class="sf-linkbtn" @click="clearCover">Remove Picture</button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -424,6 +436,10 @@ const remove = (m: Record<string, any>) => {
                 {{ form.processing ? 'Saving…' : busy > 0 ? 'Uploading File…' : form.id ? 'Save Changes' : 'Publish Worksheet' }}
             </button>
         </template>
+    </AdmModal>
+
+    <AdmModal :open="maker" title="Cover Maker" wide @close="maker = false">
+        <ThumbnailMaker v-if="maker" mode="picker" :initial-text="form.title" @use="madeCover" />
     </AdmModal>
 </template>
 
@@ -932,4 +948,6 @@ const remove = (m: Record<string, any>) => {
     font-size: 13px;
     color: var(--a-pink-ink);
 }
+
+.sf-cover-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 </style>
