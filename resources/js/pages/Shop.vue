@@ -321,7 +321,7 @@ const goFree = () => pick('free');
 const goLessons = () => pick('lessons');
 
 /* ---------- Questions people ask before buying ---------- */
-const faqs = [
+const faqs = computed(() => [
     {
         q: L('How do online lessons work?', 'Jak wyglądają lekcje online?'),
         a: L(
@@ -350,7 +350,7 @@ const faqs = [
             'Darmowe PDF-y pobierzesz od razu. Płatne PDF-y odblokują się na Twoim koncie ucznia zaraz po opłaceniu zamówienia.',
         ),
     },
-];
+]);
 const openFaq = ref<number | null>(0);
 </script>
 
@@ -366,38 +366,61 @@ const openFaq = ref<number | null>(0);
         <main>
             <PageHero
                 big-bubbles
-                :crumb="L('Shop', 'Sklep')"
-                :eyebrow="L('Worksheets · Guides · Workbooks', 'Karty pracy · Poradniki · Zeszyty ćwiczeń')"
-                :title="L('Study smarter with', 'Ucz się mądrzej z')"
-                :highlight="L('our PDF shop', 'naszym sklepem PDF')"
+                :crumb="L('Packages & Shop', 'Pakiety i Sklep')"
+                :eyebrow="L('Lessons · Worksheets · Guides', 'Lekcje · Karty pracy · Poradniki')"
+                :title="L('Everything you need to', 'Wszystko, czego potrzebujesz, by')"
+                :highlight="L('speak with confidence', 'mówić pewnie')"
                 :description="
                     L(
-                        'Free downloads to get you started and premium guides when you want to go deeper. Made by your English Mama coaches, ready to print or study on your tablet.',
-                        'Darmowe materiały na start i płatne poradniki, gdy chcesz pójść głębiej. Przygotowane przez Wasze trenerki English Mama, gotowe do wydruku lub nauki na tablecie.',
+                        'Live lessons with your English Mama coaches, plus free and premium PDFs you can download today. Start with something free, or jump straight in.',
+                        'Lekcje na żywo z trenerkami English Mama oraz darmowe i płatne PDF-y do pobrania od ręki. Zacznij od czegoś za darmo albo od razu przejdź dalej.',
                     )
                 "
             >
-                <button type="button" class="button button-primary" @click="goFree">
+                <button type="button" class="button button-primary" @click="goLessons">
+                    <PhGraduationCap weight="fill" /> {{ L('Find my lesson plan', 'Znajdź mój plan lekcji') }}
+                </button>
+                <button type="button" class="button button-outline" @click="goFree">
                     <PhGift weight="fill" /> {{ L('Grab a free PDF', 'Weź darmowy PDF') }}
                 </button>
-                <Link href="/booking" class="button button-outline">
-                    {{ L('Try a free lesson', 'Darmowa lekcja próbna') }}
-                </Link>
             </PageHero>
 
-            <!-- Finder: search + filters -->
-            <section id="finder" class="finder" :aria-label="L('Find a PDF', 'Znajdź PDF')">
-                <div class="finder-inner">
-                    <div class="stats" aria-hidden="true">
-                        <span><strong>{{ freeCount }}</strong> {{ L('free', 'darmowe') }}</span>
-                        <i></i>
-                        <span><strong>{{ paidCount }}</strong> {{ L('premium', 'premium') }}</span>
-                        <template v-if="totalDownloads > 0">
-                            <i></i>
-                            <span><strong>{{ totalDownloads }}</strong> {{ L('downloads', 'pobrań') }}</span>
-                        </template>
-                    </div>
+            <!-- Three clear paths + search -->
+            <section id="finder" class="finder" :aria-label="L('Find what you need', 'Znajdź to, czego potrzebujesz')">
+                <div class="paths" role="tablist">
+                    <button type="button" role="tab" class="path lessons" :class="{ on: tab === 'lessons' }" :aria-selected="tab === 'lessons'" @click="pick('lessons')">
+                        <span class="path-ico"><PhGraduationCap weight="duotone" /></span>
+                        <span class="path-txt">
+                            <b>{{ L('Learn with a coach', 'Ucz się z trenerką') }}</b>
+                            <small>
+                                {{ lessonCount }} {{ L('plans', 'planów') }}
+                                <template v-if="lessonCount"> · {{ L('from', 'od') }} {{ money(cheapestLesson, lessonCurrency) }}</template>
+                            </small>
+                        </span>
+                        <PhArrowRight class="path-go" weight="bold" />
+                    </button>
+                    <button type="button" role="tab" class="path free" :class="{ on: tab === 'free' }" :aria-selected="tab === 'free'" @click="pick('free')">
+                        <span class="path-ico"><PhGift weight="duotone" /></span>
+                        <span class="path-txt">
+                            <b>{{ L('Free downloads', 'Darmowe materiały') }}</b>
+                            <small>{{ freeCount ? `${freeCount} ${L('PDFs · yours instantly', 'PDF · od razu Twoje')}` : L('New free PDFs coming soon', 'Nowe darmowe PDF wkrótce') }}</small>
+                        </span>
+                        <PhArrowRight class="path-go" weight="bold" />
+                    </button>
+                    <button type="button" role="tab" class="path paid" :class="{ on: tab === 'paid' }" :aria-selected="tab === 'paid'" @click="pick('paid')">
+                        <span class="path-ico"><PhFilePdf weight="duotone" /></span>
+                        <span class="path-txt">
+                            <b>{{ L('Premium guides', 'Poradniki premium') }}</b>
+                            <small>
+                                {{ paidCount }} {{ L('guides', 'poradników') }}
+                                <template v-if="paidCount"> · {{ L('from', 'od') }} {{ money(cheapestPdf) }}</template>
+                            </small>
+                        </span>
+                        <PhArrowRight class="path-go" weight="bold" />
+                    </button>
+                </div>
 
+                <div class="finder-inner">
                     <label class="search" :class="{ on: query }">
                         <PhMagnifyingGlass weight="bold" class="s-ico" />
                         <input
@@ -406,7 +429,7 @@ const openFaq = ref<number | null>(0);
                             type="search"
                             inputmode="search"
                             autocomplete="off"
-                            :placeholder="L('Search PDFs: speaking, grammar, interview…', 'Szukaj PDF: mówienie, gramatyka, rozmowa…')"
+                            :placeholder="L('Search lessons and PDFs: speaking, business, interview…', 'Szukaj lekcji i PDF: mówienie, biznes, rozmowa…')"
                             :aria-label="L('Search the shop', 'Szukaj w sklepie')"
                         />
                         <button v-if="query" type="button" class="s-clear" :aria-label="L('Clear search', 'Wyczyść')" @click="query = ''">
@@ -414,21 +437,6 @@ const openFaq = ref<number | null>(0);
                         </button>
                         <kbd v-else class="s-key">/</kbd>
                     </label>
-
-                    <div class="tabs" role="tablist">
-                        <button type="button" role="tab" class="tab" :class="{ on: tab === 'all' }" :aria-selected="tab === 'all'" @click="tab = 'all'">
-                            <PhSparkle weight="fill" /> {{ L('Everything', 'Wszystko') }}
-                            <em>{{ items.length }}</em>
-                        </button>
-                        <button type="button" role="tab" class="tab free" :class="{ on: tab === 'free' }" :aria-selected="tab === 'free'" @click="tab = 'free'">
-                            <PhGift weight="fill" /> {{ L('Free downloads', 'Za darmo') }}
-                            <em>{{ freeCount }}</em>
-                        </button>
-                        <button type="button" role="tab" class="tab paid" :class="{ on: tab === 'paid' }" :aria-selected="tab === 'paid'" @click="tab = 'paid'">
-                            <PhFilePdf weight="fill" /> {{ L('Premium guides', 'Poradniki premium') }}
-                            <em>{{ paidCount }}</em>
-                        </button>
-                    </div>
 
                     <div v-if="categories.length > 1 || levels.length > 1" class="chips">
                         <template v-if="categories.length > 1">
@@ -457,13 +465,21 @@ const openFaq = ref<number | null>(0);
                 </div>
             </section>
 
+            <!-- Why trust us: four short promises -->
+            <ul class="trust" :aria-label="L('Our promises', 'Nasze obietnice')">
+                <li><PhCalendarCheck weight="duotone" /><span><b>{{ L('Free 20-min trial', 'Darmowa lekcja próbna 20 min') }}</b><small>{{ L('Try before you pay', 'Sprawdź, zanim zapłacisz') }}</small></span></li>
+                <li><PhSparkle weight="duotone" /><span><b>{{ L('No long contracts', 'Bez długich umów') }}</b><small>{{ L('Stop whenever you like', 'Zrezygnujesz, kiedy chcesz') }}</small></span></li>
+                <li><PhShieldCheck weight="duotone" /><span><b>{{ L('Secure PayPal checkout', 'Bezpieczna płatność PayPal') }}</b><small>{{ L('We never see your card', 'Nie widzimy Twojej karty') }}</small></span></li>
+                <li><PhLightning weight="duotone" /><span><b>{{ L('Instant PDF access', 'Natychmiastowy dostęp do PDF') }}</b><small>{{ L('Download in one click', 'Pobierz jednym kliknięciem') }}</small></span></li>
+            </ul>
+
             <!-- Results -->
-            <section class="results" aria-live="polite">
+            <section id="results" class="results" aria-live="polite">
                 <div class="results-bar">
                     <p>
-                        <template v-if="results.length">
-                            <strong>{{ results.length }}</strong>
-                            {{ results.length === 1 ? L('PDF', 'PDF') : L('PDFs', 'PDF-ów') }}
+                        <template v-if="total">
+                            <strong>{{ total }}</strong>
+                            {{ total === 1 ? L('result', 'wynik') : L('results', 'wyników') }}
                             <template v-if="terms.length">
                                 {{ L('for', 'dla') }} <b class="q">“{{ query.trim() }}”</b>
                             </template>
@@ -472,12 +488,12 @@ const openFaq = ref<number | null>(0);
                     </p>
                     <div class="results-tools">
                         <button v-if="filtersOn" type="button" class="reset" @click="clearAll">
-                            <PhX weight="bold" /> {{ L('Clear all', 'Wyczyść wszystko') }}
+                            <PhX weight="bold" /> {{ L('Show everything', 'Pokaż wszystko') }}
                         </button>
                         <label class="sort">
                             <span>{{ L('Sort', 'Sortuj') }}</span>
                             <select v-model="sort">
-                                <option value="new">{{ terms.length ? L('Best match', 'Najlepsze dopasowanie') : L('Newest', 'Najnowsze') }}</option>
+                                <option value="new">{{ terms.length ? L('Best match', 'Najlepsze dopasowanie') : L('Recommended', 'Polecane') }}</option>
                                 <option value="popular">{{ L('Most downloaded', 'Najczęściej pobierane') }}</option>
                                 <option value="low">{{ L('Price: low to high', 'Cena: rosnąco') }}</option>
                                 <option value="high">{{ L('Price: high to low', 'Cena: malejąco') }}</option>
@@ -486,67 +502,142 @@ const openFaq = ref<number | null>(0);
                     </div>
                 </div>
 
-                <TransitionGroup v-if="results.length" name="shop" tag="div" class="grid">
-                    <article v-for="m in results" :key="m.id" class="card" :class="{ owned: isOwned(m) }">
-                        <button type="button" class="cover" :class="coverClass(m)" :aria-label="`${L('Peek inside', 'Zajrzyj')}: ${titleOf(m)}`" @click="quick = m">
-                            <img v-if="showImage(m)" :src="m.preview_image!" :alt="titleOf(m)" loading="lazy" @error="failedImg.add(m.id)" />
-                            <span v-else class="cover-art" aria-hidden="true">
-                                <PhFilePdf weight="duotone" />
-                                <b>{{ titleOf(m).slice(0, 26) }}</b>
-                            </span>
-                            <span class="type-tag">{{ m.type }}</span>
-                            <span v-if="isOwned(m)" class="sticker own"><PhCheckCircle weight="fill" /> {{ L('Yours', 'Twoje') }}</span>
-                            <span v-else-if="m.is_free" class="sticker free">{{ L('FREE', 'GRATIS') }}</span>
-                            <span v-else class="sticker price">£{{ m.price.toFixed(2) }}</span>
-                            <span class="peek">{{ L('Peek inside', 'Zajrzyj do środka') }} <PhArrowRight weight="bold" /></span>
-                        </button>
+                <!-- Lesson packages -->
+                <div v-if="pkgResults.length" class="block">
+                    <header class="block-head">
+                        <span class="block-ico pink"><PhGraduationCap weight="duotone" /></span>
+                        <div>
+                            <h2>{{ L('Lesson packages', 'Pakiety lekcji') }}</h2>
+                            <p>{{ L('Live lessons with Magda and Marta. Pick a plan, pay securely, and we arrange your lessons together.', 'Lekcje na żywo z Magdą i Martą. Wybierz plan, zapłać bezpiecznie, a lekcje ustalimy wspólnie.') }}</p>
+                        </div>
+                    </header>
 
-                        <div class="body">
-                            <div class="meta">
-                                <span v-if="m.category">{{ nice(m.category) }}</span>
-                                <span v-if="m.level" class="lv">{{ m.level }}</span>
+                    <TransitionGroup name="shop" tag="div" class="plans">
+                        <article v-for="p in pkgResults" :key="'p' + p.id" class="plan" :class="{ star: p.featured }">
+                            <span v-if="p.featured" class="ribbon"><PhStar weight="fill" /> {{ L('Most popular', 'Najpopularniejszy') }}</span>
+                            <div class="plan-top">
+                                <span class="plan-ico"><component :is="categoryIcon(p.category)" /></span>
+                                <div class="plan-tags">
+                                    <span v-if="p.category">{{ nice(p.category) }}</span>
+                                    <span v-if="p.level" class="lv">{{ p.level }}</span>
+                                </div>
                             </div>
-                            <h3 v-html="mark(titleOf(m))"></h3>
-                            <p v-html="mark(descOf(m))"></p>
-
-                            <div class="foot">
-                                <a v-if="isOwned(m) || m.is_free" class="btn go free-btn" :href="`/shop/download/${m.slug}`">
-                                    <PhDownloadSimple weight="bold" />
-                                    {{ isOwned(m) ? L('Download', 'Pobierz') : L('Free download', 'Pobierz za darmo') }}
-                                </a>
-                                <button v-else type="button" class="btn go" :class="{ added: addedId === m.id }" @click="add(m)">
-                                    <template v-if="addedId === m.id"><PhCheckCircle weight="fill" /> {{ L('Added!', 'Dodano!') }}</template>
+                            <h3 v-html="mark(pkgName(p))"></h3>
+                            <p class="plan-desc" v-html="mark(pkgDesc(p))"></p>
+                            <div class="plan-price">
+                                <b>{{ money(p.price, p.currency) }}</b>
+                                <small v-if="p.unit">{{ p.unit }}</small>
+                            </div>
+                            <ul v-if="pkgFeatures(p).length" class="plan-list">
+                                <li v-for="(f, i) in pkgFeatures(p).slice(0, 5)" :key="i"><PhCheckCircle weight="fill" /> <span>{{ f }}</span></li>
+                            </ul>
+                            <div class="plan-foot">
+                                <button type="button" class="btn go" :class="{ added: addedPkg === p.id }" @click="addPackage(p)">
+                                    <template v-if="addedPkg === p.id"><PhCheckCircle weight="fill" /> {{ L('Added!', 'Dodano!') }}</template>
                                     <template v-else><PhShoppingBagOpen weight="bold" /> {{ L('Add to cart', 'Do koszyka') }}</template>
                                 </button>
-                                <button type="button" class="btn ghost" @click="quick = m">{{ L('Details', 'Szczegóły') }}</button>
+                                <Link :href="`/package/${p.slug}`" class="btn ghost">{{ L('Details', 'Szczegóły') }}</Link>
                             </div>
+                        </article>
+                    </TransitionGroup>
+                </div>
+
+                <!-- Gentle nudge for anyone who is not sure -->
+                <aside v-if="pkgResults.length && tab !== 'lessons'" class="nudge">
+                    <span class="nudge-b" aria-hidden="true"></span>
+                    <div>
+                        <strong>{{ L('Not sure which plan is right for you?', 'Nie wiesz, który plan wybrać?') }}</strong>
+                        <p>{{ L('Chat with us for 20 minutes. It is free, and you will leave with a clear plan.', 'Porozmawiaj z nami 20 minut. To za darmo, a wyjdziesz z jasnym planem.') }}</p>
+                    </div>
+                    <Link href="/booking" class="nudge-btn">{{ L('Book my free chat', 'Umów darmową rozmowę') }} <PhArrowRight weight="bold" /></Link>
+                </aside>
+
+                <!-- PDFs -->
+                <div v-if="results.length" class="block">
+                    <header class="block-head">
+                        <span class="block-ico yellow"><PhFilePdf weight="duotone" /></span>
+                        <div>
+                            <h2>{{ L('PDF worksheets & guides', 'Karty pracy i poradniki PDF') }}</h2>
+                            <p>{{ L('Print them or study on your tablet. Free ones to get you started, premium ones to go deeper.', 'Wydrukuj je lub ucz się na tablecie. Darmowe na początek, premium na więcej.') }}</p>
                         </div>
-                    </article>
-                </TransitionGroup>
+                    </header>
+
+                    <TransitionGroup name="shop" tag="div" class="grid">
+                        <article v-for="m in results" :key="m.id" class="card" :class="{ owned: isOwned(m) }">
+                            <button type="button" class="cover" :class="coverClass(m)" :aria-label="`${L('Peek inside', 'Zajrzyj')}: ${titleOf(m)}`" @click="quick = m">
+                                <img v-if="showImage(m)" :src="m.preview_image!" :alt="titleOf(m)" loading="lazy" @error="failedImg.add(m.id)" />
+                                <span v-else class="cover-art" aria-hidden="true">
+                                    <PhFilePdf weight="duotone" />
+                                    <b>{{ titleOf(m).slice(0, 26) }}</b>
+                                </span>
+                                <span class="type-tag">{{ m.type }}</span>
+                                <span v-if="isOwned(m)" class="sticker own"><PhCheckCircle weight="fill" /> {{ L('Yours', 'Twoje') }}</span>
+                                <span v-else-if="m.is_free" class="sticker free">{{ L('FREE', 'GRATIS') }}</span>
+                                <span v-else class="sticker price">£{{ m.price.toFixed(2) }}</span>
+                                <span class="peek">{{ L('Peek inside', 'Zajrzyj do środka') }} <PhArrowRight weight="bold" /></span>
+                            </button>
+
+                            <div class="body">
+                                <div class="meta">
+                                    <span v-if="m.category">{{ nice(m.category) }}</span>
+                                    <span v-if="m.level" class="lv">{{ m.level }}</span>
+                                </div>
+                                <h3 v-html="mark(titleOf(m))"></h3>
+                                <p v-html="mark(descOf(m))"></p>
+
+                                <div class="foot">
+                                    <a v-if="isOwned(m) || m.is_free" class="btn go free-btn" :href="`/shop/download/${m.slug}`">
+                                        <PhDownloadSimple weight="bold" />
+                                        {{ isOwned(m) ? L('Download', 'Pobierz') : L('Free download', 'Pobierz za darmo') }}
+                                    </a>
+                                    <button v-else type="button" class="btn go" :class="{ added: addedId === m.id }" @click="add(m)">
+                                        <template v-if="addedId === m.id"><PhCheckCircle weight="fill" /> {{ L('Added!', 'Dodano!') }}</template>
+                                        <template v-else><PhShoppingBagOpen weight="bold" /> {{ L('Add to cart', 'Do koszyka') }}</template>
+                                    </button>
+                                    <button type="button" class="btn ghost" @click="quick = m">{{ L('Details', 'Szczegóły') }}</button>
+                                </div>
+                            </div>
+                        </article>
+                    </TransitionGroup>
+                </div>
 
                 <!-- Nothing matched -->
-                <div v-else-if="items.length" class="empty">
+                <div v-if="!total && (items.length || packages.length)" class="empty">
                     <span class="empty-bubble" aria-hidden="true"><PhMagnifyingGlass weight="duotone" /></span>
                     <h3>
                         <template v-if="terms.length">{{ L('We could not find', 'Nie znaleźliśmy') }} “{{ query.trim() }}”</template>
-                        <template v-else>{{ L('No PDFs match these filters', 'Brak PDF dla tych filtrów') }}</template>
+                        <template v-else>{{ L('Nothing matches these filters', 'Nic nie pasuje do tych filtrów') }}</template>
                     </h3>
-                    <p>{{ L('Try another word, or browse a topic below. New PDFs are added all the time.', 'Spróbuj innego słowa lub wybierz temat poniżej. Nowe PDF dodajemy cały czas.') }}</p>
+                    <p>{{ L('Try another word, or browse a topic below. New lessons and PDFs are added all the time.', 'Spróbuj innego słowa lub wybierz temat poniżej. Nowe lekcje i PDF dodajemy cały czas.') }}</p>
                     <div class="empty-chips">
                         <button v-for="c in categories.slice(0, 6)" :key="c" type="button" class="chip" @click="clearAll(); category = c">{{ nice(c) }}</button>
                     </div>
                     <div class="empty-actions">
                         <button type="button" class="btn go" @click="clearAll">{{ L('Show everything', 'Pokaż wszystko') }}</button>
-                        <Link href="/contact" class="btn ghost">{{ L('Ask us for a PDF', 'Poproś nas o PDF') }}</Link>
+                        <Link href="/contact" class="btn ghost">{{ L('Ask us for something', 'Napisz do nas') }}</Link>
                     </div>
                 </div>
 
                 <!-- The shop is still empty -->
-                <div v-else class="empty">
+                <div v-else-if="!total" class="empty">
                     <span class="empty-bubble" aria-hidden="true"><PhGift weight="duotone" /></span>
-                    <h3>{{ L('Fresh PDFs are on their way', 'Nowe PDF już wkrótce') }}</h3>
-                    <p>{{ L('Our coaches are preparing worksheets and guides. Book a free lesson while you wait.', 'Nasze trenerki przygotowują karty pracy i poradniki. Umów darmową lekcję w międzyczasie.') }}</p>
+                    <h3>{{ L('Fresh things are on their way', 'Nowości już wkrótce') }}</h3>
+                    <p>{{ L('Our coaches are preparing new lessons and guides. Book a free lesson while you wait.', 'Nasze trenerki przygotowują nowe lekcje i poradniki. Umów darmową lekcję w międzyczasie.') }}</p>
                     <div class="empty-actions"><Link href="/booking" class="btn go">{{ L('Book a free lesson', 'Umów darmową lekcję') }}</Link></div>
+                </div>
+            </section>
+
+            <!-- Questions people ask before they buy -->
+            <section class="faq" :aria-label="L('Questions', 'Pytania')">
+                <div class="faq-inner">
+                    <h2>{{ L('Questions before you buy?', 'Pytania przed zakupem?') }}</h2>
+                    <div v-for="(f, i) in faqs" :key="i" class="faq-item" :class="{ open: openFaq === i }">
+                        <button type="button" class="faq-q" :aria-expanded="openFaq === i" @click="openFaq = openFaq === i ? null : i">
+                            <span>{{ f.q }}</span>
+                            <PhCaretDown weight="bold" />
+                        </button>
+                        <div class="faq-a"><p>{{ f.a }}</p></div>
+                    </div>
                 </div>
             </section>
 
@@ -555,7 +646,7 @@ const openFaq = ref<number | null>(0);
                 <span class="cta-b b1" aria-hidden="true"></span>
                 <span class="cta-b b2" aria-hidden="true"></span>
                 <div class="cta-inner">
-                    <h2>{{ L('Want to learn with a real coach?', 'Chcesz uczyć się z prawdziwą trenerką?') }}</h2>
+                    <h2>{{ L('Still deciding? Talk to a real coach.', 'Wciąż się zastanawiasz? Porozmawiaj z trenerką.') }}</h2>
                     <p>{{ L('PDFs are great. A friendly 20-minute chat with us is even better, and it is free.', 'PDF-y są świetne. Przyjazna 20-minutowa rozmowa z nami jest jeszcze lepsza, i jest za darmo.') }}</p>
                     <div class="cta-actions">
                         <Link href="/booking" class="cta-btn">{{ L('Book my free trial', 'Zarezerwuj darmową lekcję') }} <PhArrowRight weight="bold" /></Link>
@@ -626,28 +717,17 @@ const openFaq = ref<number | null>(0);
     margin-top: -34px;
     padding: 0 16px;
 }
+.finder > .paths, .finder > .finder-inner { max-width: 1100px; margin-left: auto; margin-right: auto; }
 .finder-inner {
     max-width: 1100px;
     margin: 0 auto;
     padding: 22px 24px 20px;
+    margin-top: 18px;
     border-radius: 28px;
     background: #fff;
     border: 3px solid #17151b;
     box-shadow: 8px 8px 0 #17151b;
 }
-.stats {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-size: 14px;
-    font-weight: 700;
-    color: #6b6573;
-}
-.stats strong { color: #e0067a; font-size: 18px; font-weight: 900; }
-.stats i { width: 5px; height: 5px; border-radius: 50%; background: #ffd21f; border: 1px solid #17151b; }
-
 .search {
     position: relative;
     display: flex;
@@ -685,27 +765,6 @@ const openFaq = ref<number | null>(0);
     flex: none; padding: 3px 11px; border-radius: 8px; border: 2px solid #17151b;
     background: #fff; font-weight: 900; font-size: 14px; box-shadow: 0 2px 0 #17151b;
 }
-
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-.tab {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 54px; padding: 8px 12px; border-radius: 18px; cursor: pointer;
-    border: 3px solid #17151b; background: #fff; color: #17151b;
-    font: inherit; font-weight: 800; font-size: 15px;
-    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
-}
-.tab svg { font-size: 20px; }
-.tab em {
-    font-style: normal; min-width: 26px; padding: 2px 8px; border-radius: 999px;
-    background: #17151b; color: #fff; font-size: 12.5px; font-weight: 900; text-align: center;
-}
-.tab:hover { transform: translateY(-2px); box-shadow: 0 4px 0 #17151b; }
-.tab.on { background: #17151b; color: #fff; box-shadow: 0 4px 0 #000; }
-.tab.on em { background: #ffd21f; color: #17151b; }
-.tab.free.on { background: #ffd21f; color: #17151b; }
-.tab.free.on em { background: #17151b; color: #ffd21f; }
-.tab.paid.on { background: #e0067a; color: #fff; }
-.tab.paid.on em { background: #fff; color: #e0067a; }
 
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .chip {
@@ -925,5 +984,154 @@ const openFaq = ref<number | null>(0);
 @media (prefers-reduced-motion: reduce) {
     .empty-bubble, .cta-b { animation: none; }
     .card, .shop-enter-active, .shop-leave-active, .shop-move { transition: none; }
+}
+/* ---------- Three paths ---------- */
+.paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.path {
+    position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 20px; text-align: left; cursor: pointer;
+    border: 3px solid #17151b; border-radius: 24px; background: #fff; color: #17151b; font: inherit;
+    box-shadow: 6px 6px 0 #17151b; transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.path:hover { transform: translate(-2px, -3px); box-shadow: 9px 9px 0 #17151b; }
+.path:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #17151b; }
+.path-ico {
+    display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 18px;
+    border: 3px solid #17151b; font-size: 32px; background: #ffe3f1; color: #e0067a;
+}
+.path.free .path-ico { background: #fff3b0; color: #17151b; }
+.path.paid .path-ico { background: #efe3ff; color: #7b3fe4; }
+.path-txt { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.path-txt b { font-size: 19px; line-height: 1.1; font-weight: 900; }
+.path-txt small { font-size: 13.5px; font-weight: 700; color: #6b6573; }
+.path-go {
+    flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 8px; border-radius: 50%;
+    background: #17151b; color: #ffd21f; transition: transform 0.18s ease;
+}
+.path:hover .path-go { transform: translateX(3px); }
+.path.on { background: #e0067a; color: #fff; }
+.path.on .path-txt small { color: rgba(255, 255, 255, 0.85); }
+.path.free.on { background: #ffd21f; color: #17151b; }
+.path.free.on .path-txt small { color: #4a4553; }
+.path.paid.on { background: #7b3fe4; }
+.path.on .path-ico { background: #fff; }
+
+/* ---------- Promises ---------- */
+.trust {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 1100px; margin: 26px auto 0; padding: 0 16px; list-style: none;
+}
+.trust li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #fff7d6; }
+.trust svg { flex: none; font-size: 32px; color: #e0067a; }
+.trust span { display: flex; flex-direction: column; min-width: 0; }
+.trust b { font-size: 14px; line-height: 1.2; font-weight: 900; }
+.trust small { font-size: 12.5px; color: #6b6573; font-weight: 600; }
+
+/* ---------- Result blocks ---------- */
+.block { margin-bottom: 44px; }
+.block-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.block-ico { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 20px; border: 3px solid #17151b; font-size: 32px; box-shadow: 4px 4px 0 #17151b; }
+.block-ico.pink { background: #e0067a; color: #fff; }
+.block-ico.yellow { background: #ffd21f; color: #17151b; }
+.block-head h2 { margin: 0 0 3px; font-size: clamp(24px, 3vw, 32px); line-height: 1.05; font-weight: 900; }
+.block-head p { margin: 0; max-width: 640px; font-size: 15px; line-height: 1.5; color: #5a5463; }
+
+/* ---------- Lesson plans ---------- */
+.plans { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 26px; align-items: stretch; }
+.plan {
+    position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px;
+    border-radius: 28px; background: #fff; border: 3px solid #17151b; box-shadow: 6px 6px 0 #17151b;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.plan:hover { transform: translate(-3px, -4px); box-shadow: 10px 10px 0 #17151b; }
+.plan.star { background: #e0067a; color: #fff; box-shadow: 6px 6px 0 #17151b, 0 0 0 0 transparent; }
+.ribbon {
+    position: absolute; left: 50%; top: -17px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: 999px; border: 3px solid #17151b; background: #ffd21f; color: #17151b;
+    font-size: 12.5px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+}
+.plan-top { display: flex; align-items: center; gap: 12px; }
+.plan-ico {
+    display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 17px;
+    border: 3px solid #17151b; background: #ffe3f1; color: #e0067a; font-size: 28px;
+}
+.plan.star .plan-ico { background: #ffd21f; color: #17151b; }
+.plan-ico :deep(svg) { width: 28px; height: 28px; }
+.plan-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-tags span {
+    padding: 3px 11px; border-radius: 999px; background: #ffe3f1; color: #e0067a;
+    font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.plan-tags .lv { background: #fff3b0; color: #7a5b00; }
+.plan.star .plan-tags span { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.plan h3 { margin: 6px 0 0; font-size: 26px; line-height: 1.08; font-weight: 900; }
+.plan-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: #5a5463; }
+.plan.star .plan-desc { color: rgba(255, 255, 255, 0.9); }
+.plan-price { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 2px; }
+.plan-price b { font-size: 46px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; }
+.plan-price small { font-size: 14px; font-weight: 700; color: #6b6573; }
+.plan.star .plan-price small { color: rgba(255, 255, 255, 0.85); }
+.plan-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; padding: 14px 0 0; list-style: none; border-top: 2px dashed rgba(23, 21, 27, 0.2); }
+.plan.star .plan-list { border-top-color: rgba(255, 255, 255, 0.35); }
+.plan-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.plan-list svg { flex: none; margin-top: 1px; font-size: 19px; color: #0b8a4b; }
+.plan.star .plan-list svg { color: #ffd21f; }
+.plan-foot { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; }
+.plan.star .btn.go { background: #ffd21f; color: #17151b; box-shadow: 0 4px 0 #17151b; }
+.plan.star .btn.ghost { background: transparent; color: #fff; border-color: #fff; }
+.plan.star .btn.ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- "Not sure?" nudge ---------- */
+.nudge {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    margin: 0 0 44px; padding: 22px 28px; border-radius: 26px; border: 3px solid #17151b; background: #ffd21f; box-shadow: 6px 6px 0 #17151b;
+}
+.nudge > div { flex: 1 1 280px; }
+.nudge strong { display: block; font-size: 22px; line-height: 1.15; font-weight: 900; }
+.nudge p { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #3b3644; }
+.nudge-b {
+    position: absolute; z-index: -1; right: 18%; top: -50px; width: 150px; height: 150px; border-radius: 50%; opacity: 0.6;
+    background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 6%, transparent 14%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(255, 255, 255, 0.6) 80%, transparent 92%);
+    animation: shop-float 7s ease-in-out infinite;
+}
+.nudge-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 999px; background: #17151b; color: #fff;
+    text-decoration: none; font-weight: 900; font-size: 15.5px; box-shadow: 0 4px 0 #000; transition: transform 0.15s;
+}
+.nudge-btn:hover { transform: translateY(-2px); }
+
+/* ---------- Questions ---------- */
+.faq { padding: 50px 16px 10px; }
+.faq-inner { max-width: 820px; margin: 0 auto; }
+.faq h2 { margin: 0 0 20px; text-align: center; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.05; font-weight: 900; }
+.faq-item { margin-bottom: 12px; border-radius: 20px; border: 3px solid #17151b; background: #fff; overflow: hidden; transition: box-shadow 0.2s ease, background 0.2s ease; }
+.faq-item.open { background: #fff7d6; box-shadow: 5px 5px 0 #17151b; }
+.faq-q {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 20px; cursor: pointer;
+    border: 0; background: transparent; color: #17151b; font: inherit; font-size: 17px; font-weight: 800; text-align: left;
+}
+.faq-q svg { flex: none; transition: transform 0.25s ease; color: #e0067a; }
+.faq-item.open .faq-q svg { transform: rotate(180deg); }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a p { overflow: hidden; margin: 0; padding: 0 20px; font-size: 15.5px; line-height: 1.6; color: #4a4553; }
+.faq-item.open .faq-a p { padding-bottom: 18px; }
+
+@media (max-width: 980px) {
+    .paths { grid-template-columns: 1fr; gap: 12px; }
+    .path { padding: 14px 16px; box-shadow: 4px 4px 0 #17151b; }
+    .path-ico { width: 50px; height: 50px; font-size: 28px; }
+    .trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+    .trust { grid-template-columns: 1fr; gap: 8px; }
+    .block-head { align-items: flex-start; }
+    .block-ico { width: 50px; height: 50px; font-size: 26px; }
+    .plans { grid-template-columns: 1fr; gap: 30px; }
+    .plan { padding: 24px 20px 20px; }
+    .plan-price b { font-size: 40px; }
+    .nudge { padding: 18px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nudge-b { animation: none; }
+    .path, .plan, .faq-a { transition: none; }
 }
 </style>

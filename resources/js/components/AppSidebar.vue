@@ -35,7 +35,7 @@ const mainNavItems: NavItem[] = [
         icon: PhCalendarCheck,
     },
     {
-        title: 'Packages & shop',
+        title: 'Packages & Shop',
         href: '/shop',
         icon: PhStorefront,
     },

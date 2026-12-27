@@ -61,7 +61,7 @@ test('after signing up the student lands back on the page with the cart open', f
         'email' => 'new.student@example.pl',
         'password' => 'Str0ng-Passw0rd!x',
         'password_confirmation' => 'Str0ng-Passw0rd!x',
-    ])->assertRedirect(url('/services?cart=open'));
+    ])->assertRedirect(url('/shop?cart=open'));
 
     $this->assertAuthenticated();
 });

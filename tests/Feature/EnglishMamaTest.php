@@ -65,7 +65,7 @@ test('the old packages address forwards to the shop and keeps the cart open', fu
 });
 
 test('the shop never sends private lesson file or video addresses', function () {
-    App\Models\Package::create(['slug' => 'secret-pack', 'name' => 'Secret Pack', 'category' => '1-to-1', 'price' => 20, 'pdf_url' => '/storage/private/notes.pdf', 'video_url' => '/storage/private/v.mp4', 'is_active' => true]);
+    App\Models\Package::create(['slug' => 'secret-pack', 'name' => 'Secret Pack', 'category' => '1-to-1', 'price' => 20, 'description' => 'Test', 'pdf_url' => '/storage/private/notes.pdf', 'video_url' => '/storage/private/v.mp4', 'is_active' => true]);
 
     $this->get('/shop')->assertInertia(fn ($p) => $p
         ->has('packages', 1)

@@ -22,7 +22,7 @@ const dictionary: Record<string, Record<Locale, string>> = {
     'nav.home': { en: 'Home', pl: 'Start' },
     'nav.about': { en: 'About Us', pl: 'O Nas' },
     'nav.services': { en: 'Packages', pl: 'Pakiety' },
-    'nav.shop': { en: 'Shop', pl: 'Sklep' },
+    'nav.shop': { en: 'Packages & Shop', pl: 'Pakiety i Sklep' },
     'nav.booking': { en: 'Free Trial', pl: 'Darmowa Lekcja' },
     'nav.contact': { en: 'Contact', pl: 'Kontakt' },
     'nav.stories': { en: 'Instagram Stories', pl: 'Relacje Instagram' },
