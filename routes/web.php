@@ -35,7 +35,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::redirect('/home-2', '/', 301);
 Route::redirect('/home-3', '/', 301);
 Route::get('/about', [PageController::class, 'about'])->name('about');
-Route::get('/services', [PageController::class, 'services'])->name('services');
+// Packages and PDFs now live together in the Shop. Old links and bookmarks keep working.
+Route::get('/services', fn (\Illuminate\Http\Request $request) => redirect('/shop'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->name('services');
 Route::get('/booking', [PageController::class, 'booking'])->name('booking');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/shop/download/{slug}', [ShopController::class, 'download'])->middleware('throttle:30,1')->name('shop.download');
@@ -65,7 +66,7 @@ Route::post('/api/coupons/check', [CheckoutController::class, 'checkCoupon'])->m
 // Guests who press "pay": create an account (or log in), then land back on a
 // page with their cart open. The cart itself is kept in the browser.
 Route::get('/checkout/account', function (Request $request) {
-    $back = url('/services?cart=open');
+    $back = url('/shop?cart=open');
 
     if ($request->user()) {
         return redirect($back);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LearningMaterial;
 use App\Models\Order;
+use App\Models\Package;
 use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
@@ -44,8 +45,33 @@ class ShopController extends Controller
                 'created_at' => $m->created_at?->toIso8601String(),
             ]);
 
+        // Lesson packages. Only what a visitor needs: never the private file or video addresses.
+        $packages = Package::where('is_active', true)
+            ->orderByDesc('featured')
+            ->orderBy('price')
+            ->get()
+            ->map(fn (Package $p) => [
+                'id' => $p->id,
+                'slug' => $p->slug,
+                'name' => $p->name,
+                'name_pl' => $p->name_pl,
+                'category' => $p->category,
+                'level' => $p->level,
+                'price' => (float) $p->price,
+                'currency' => $p->currency ?: 'GBP',
+                'unit' => $p->unit,
+                'description' => $p->description,
+                'description_pl' => $p->description_pl,
+                'features' => $p->features ?: [],
+                'features_pl' => $p->features_pl ?: [],
+                'icon' => $p->icon,
+                'image_url' => $p->image_url,
+                'featured' => (bool) $p->featured,
+            ])->values();
+
         return Inertia::render('Shop', [
             'items' => $items,
+            'packages' => $packages,
             'owned' => $this->ownedIds($request),
             'seo' => SeoMeta::where('page_key', 'shop')->first(),
             'settings' => SiteSetting::pluck('value', 'key'),

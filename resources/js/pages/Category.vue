@@ -464,7 +464,7 @@ const downloadOrBuy = (mat) => {
                             }}</span>
                         </h2>
                     </div>
-                    <Link prefetch href="/services" class="text-link">{{
+                    <Link prefetch href="/shop" class="text-link">{{
                         L('All packages', 'Wszystkie pakiety')
                     }}</Link>
                 </div>
@@ -593,7 +593,7 @@ const downloadOrBuy = (mat) => {
                             }}
                         </h2>
                     </div>
-                    <Link prefetch href="/services" class="text-link">{{
+                    <Link prefetch href="/shop" class="text-link">{{
                         L('All worksheets', 'Wszystkie materiały')
                     }}</Link>
                 </div>

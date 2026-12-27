@@ -518,7 +518,7 @@ const checkoutStripe = async () => {
                             )
                         }}
                     </p>
-                    <a href="/services" class="cart-browse" @click="closeCart"
+                    <a href="/shop" class="cart-browse" @click="closeCart"
                         >{{ L('Browse Packages', 'Zobacz Pakiety') }} →</a
                     >
                 </div>

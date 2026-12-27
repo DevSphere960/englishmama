@@ -519,7 +519,7 @@ const credentials = [
                                 'Umów darmową konsultację',
                             )
                         }}</Link>
-                        <Link class="button cta-ghost" href="/services">{{
+                        <Link class="button cta-ghost" href="/shop">{{
                             L('See packages', 'Zobacz pakiety')
                         }}</Link>
                     </div>

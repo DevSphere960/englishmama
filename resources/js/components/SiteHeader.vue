@@ -11,7 +11,6 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     PhHouse,
     PhUserCircle,
-    PhPackage,
     PhCalendarCheck,
     PhEnvelopeSimple,
     PhCaretDown,
@@ -48,7 +47,6 @@ const progress = ref(0);
 const navLinks = [
     { labelKey: 'nav.home', href: '/', icon: PhHouse },
     { labelKey: 'nav.about', href: '/about', icon: PhUserCircle },
-    { labelKey: 'nav.services', href: '/services', icon: PhPackage },
     { labelKey: 'nav.shop', href: '/shop', icon: PhShoppingBagOpen },
     { labelKey: 'nav.booking', href: '/booking', icon: PhCalendarCheck },
     { labelKey: 'nav.contact', href: '/contact', icon: PhEnvelopeSimple },

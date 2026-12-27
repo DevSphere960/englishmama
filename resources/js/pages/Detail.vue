@@ -46,7 +46,7 @@ const crumbs = computed(() => {
                 props.itemType === 'material'
                     ? 'Worksheets & Guides'
                     : 'Coaching Packages',
-            href: '/services',
+            href: '/shop',
         },
     ];
     if (props.item.category) {

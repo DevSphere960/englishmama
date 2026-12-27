@@ -143,9 +143,9 @@ class AdminDashboardController extends Controller
         foreach ([
             ['home', 'Home page', '/', 'The first page people see. The most important one for Google.'],
             ['about', 'About me', '/about', 'Your story and credentials.'],
-            ['services', 'Services & packages', '/services', 'Your lessons and prices. Also used for any category without its own text.'],
+            ['services', 'Lessons & prices (backup text)', '/shop', 'Used for any category page that has no text of its own.'],
             ['booking', 'Book a lesson', '/booking', 'The free consultation and booking page.'],
-            ['shop', 'Shop', '/shop', 'Your free and paid PDFs.'],
+            ['shop', 'Shop', '/shop', 'Your lesson packages and your free and paid PDFs, all on one page.'],
             ['contact', 'Contact', '/contact', 'How to get in touch.'],
         ] as [$key, $label, $path, $hint]) {
             $add($key, 'Main pages', $label, $path, $hint);

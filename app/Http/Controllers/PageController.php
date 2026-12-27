@@ -29,24 +29,6 @@ class PageController extends Controller
         ]);
     }
 
-    public function services(): Response
-    {
-        $packages = Package::where('is_active', true)->get();
-        $materials = LearningMaterial::where('is_active', true)->get();
-        $seo = SeoMeta::where('page_key', 'services')->first();
-        $settings = SiteSetting::pluck('value', 'key');
-        $stories = Story::where('is_active', true)->where('type', 'video')
-            ->where('format', 'short')->get();
-
-        return Inertia::render('Services', [
-            'packages' => $packages,
-            'materials' => $materials->map->toVisitorArray()->values(),
-            'seo' => $seo,
-            'settings' => $settings,
-            'stories' => $stories,
-        ]);
-    }
-
     public function booking(): Response
     {
         $seo = SeoMeta::where('page_key', 'booking')->first();

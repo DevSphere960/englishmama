@@ -51,15 +51,25 @@ test('about page renders successfully', function () {
     );
 });
 
-test('services page renders with packages and materials', function () {
-    $response = $this->get('/services');
-
-    $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page
-        ->component('Services')
+test('the shop shows lesson packages together with the PDFs', function () {
+    $this->get('/shop')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Shop')
         ->has('packages')
-        ->has('materials')
+        ->has('items')
     );
+});
+
+test('the old packages address forwards to the shop and keeps the cart open', function () {
+    $this->get('/services')->assertRedirect('/shop');
+    $this->get('/services?cart=open')->assertRedirect('/shop?cart=open');
+});
+
+test('the shop never sends private lesson file or video addresses', function () {
+    App\Models\Package::create(['slug' => 'secret-pack', 'name' => 'Secret Pack', 'category' => '1-to-1', 'price' => 20, 'pdf_url' => '/storage/private/notes.pdf', 'video_url' => '/storage/private/v.mp4', 'is_active' => true]);
+
+    $this->get('/shop')->assertInertia(fn ($p) => $p
+        ->has('packages', 1)
+        ->where('packages', fn ($x) => ! str_contains(json_encode($x), 'private')));
 });
 
 test('booking page renders with calendar slot data', function () {

@@ -29,6 +29,8 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
             <span class="sun-bubble sb1"></span>
             <span class="sun-bubble sb2"></span>
             <span class="sun-bubble sb3"></span>
+            <span class="sun-bubble sb4"></span>
+            <span class="sun-bubble sb5"></span>
             <div class="sun-split">
                 <span class="sun-glow g2"></span>
                 <svg
@@ -259,15 +261,15 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     position: absolute;
     z-index: 1;
     border-radius: 50%;
+    opacity: 0.55;
     background:
-        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 8%, transparent 21%),
-        radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.35) 0 6%, transparent 18%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.42) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.75);
-    box-shadow:
-        inset -10px -12px 26px rgba(255, 255, 255, 0.22),
-        0 16px 32px -14px rgba(90, 0, 50, 0.5);
-    animation: sun-bubble-bob 6s ease-in-out infinite alternate;
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.7) 0 7%, transparent 19%),
+        radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.2) 0 5%, transparent 16%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.22) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    box-shadow: inset -8px -10px 22px rgba(255, 255, 255, 0.1);
+    animation: sun-bubble-float 9s ease-in-out infinite;
+    will-change: transform;
 }
 .sb1 {
     width: clamp(60px, 8vw, 118px);
@@ -280,24 +282,40 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     aspect-ratio: 1;
     left: 47%;
     top: 22%;
-    animation-duration: 4.6s;
-    animation-delay: -2s;
+    animation-duration: 7s;
+    animation-delay: -3s;
 }
 .sb3 {
     width: clamp(46px, 7vw, 104px);
     aspect-ratio: 1;
     right: 3%;
     bottom: 14%;
-    border-color: rgba(255, 255, 255, 0.9);
-    box-shadow:
-        inset -10px -12px 26px rgba(255, 190, 0, 0.3),
-        0 16px 32px -14px rgba(160, 100, 0, 0.5);
-    animation-duration: 5.2s;
+    animation-duration: 8s;
+    animation-delay: -5s;
+}
+.sb4 {
+    width: clamp(18px, 2.6vw, 38px);
+    aspect-ratio: 1;
+    left: 2.2%;
+    top: 30%;
+    animation-duration: 6s;
     animation-delay: -1s;
 }
-@keyframes sun-bubble-bob {
-    0% { transform: translate(0, 0); }
-    100% { transform: translate(6px, -16px); }
+.sb5 {
+    width: clamp(34px, 4.6vw, 68px);
+    aspect-ratio: 1;
+    left: 44%;
+    bottom: 10%;
+    animation-duration: 10s;
+    animation-delay: -6s;
+}
+/* A slow drift up and sideways, with a gentle breathing squish, like a real bubble */
+@keyframes sun-bubble-float {
+    0%   { transform: translate(0, 0) scale(1, 1); }
+    25%  { transform: translate(10px, -22px) scale(1.04, 0.97); }
+    50%  { transform: translate(-6px, -40px) scale(0.97, 1.04); }
+    75%  { transform: translate(8px, -20px) scale(1.03, 0.98); }
+    100% { transform: translate(0, 0) scale(1, 1); }
 }
 
 .sun-split {

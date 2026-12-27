@@ -166,9 +166,6 @@ test('the shop lists free and paid PDFs and never reveals a paid file address', 
         ->has('items', 2)
         ->where('items', fn ($items) => ! str_contains(json_encode($items), 'secret.pdf')));
 
-    // other pages do not leak the paid file either
-    $this->get('/services')->assertInertia(fn ($p) => $p
-        ->where('materials', fn ($m) => ! str_contains(json_encode($m), 'secret.pdf')));
 });
 
 test('paid PDFs download only after purchase, free ones for everyone', function () {

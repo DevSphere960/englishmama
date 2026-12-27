@@ -183,7 +183,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                 </p>
             </div>
             <div class="dash-actions">
-                <Link href="/services" class="d-btn d-btn-ghost">{{
+                <Link href="/shop" class="d-btn d-btn-ghost">{{
                     L('Browse packages', 'Zobacz pakiety')
                 }}</Link>
                 <Link href="/booking" class="d-btn d-btn-brand">{{
@@ -471,7 +471,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                             </div>
                         </li>
                     </ul>
-                    <Link href="/services" class="offer-shop">{{ L('Browse packages', 'Zobacz pakiety') }} →</Link>
+                    <Link href="/shop" class="offer-shop">{{ L('Browse packages', 'Zobacz pakiety') }} →</Link>
                 </div>
             </section>
 
@@ -629,7 +629,7 @@ const itemsOf = (order) => (Array.isArray(order.items) ? order.items : []);
                             }}
                         </p>
                     </div>
-                    <Link href="/services" class="d-btn d-btn-ghost d-btn-sm">{{
+                    <Link href="/shop" class="d-btn d-btn-ghost d-btn-sm">{{
                         L('View all', 'Wszystkie')
                     }}</Link>
                 </div>

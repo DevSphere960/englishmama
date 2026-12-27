@@ -23,7 +23,7 @@ const path = computed(() => (page.url || '').split('?')[0]);
 const links = computed(() => [
     { href: '/student', label: L('My space', 'Mój panel'), exact: true },
     { href: '/booking', label: L('Book a lesson', 'Zarezerwuj lekcję') },
-    { href: '/services', label: L('Packages', 'Pakiety') },
+    { href: '/shop', label: L('Shop', 'Sklep') },
     {
         href: '/settings/profile',
         label: L('Account', 'Konto'),

@@ -50,7 +50,7 @@ test('the sign up page tells a visitor their cart is saved', function () {
 test('someone who is already signed in goes straight back to the cart', function () {
     $this->actingAs(User::factory()->create(['role' => 'student']));
 
-    $this->get('/checkout/account')->assertRedirect(url('/services?cart=open'));
+    $this->get('/checkout/account')->assertRedirect(url('/shop?cart=open'));
 });
 
 test('after signing up the student lands back on the page with the cart open', function () {

@@ -39,7 +39,6 @@ const tiktokUrl = computed(
 const navLinks = [
     { labelKey: 'nav.home', href: '/' },
     { labelKey: 'nav.about', href: '/about' },
-    { labelKey: 'nav.services', href: '/services' },
     { labelKey: 'nav.shop', href: '/shop' },
     { labelKey: 'nav.booking', href: '/booking' },
     { labelKey: 'nav.contact', href: '/contact' },

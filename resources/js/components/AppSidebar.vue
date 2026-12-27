@@ -36,7 +36,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Packages & shop',
-        href: '/services',
+        href: '/shop',
         icon: PhStorefront,
     },
 ];

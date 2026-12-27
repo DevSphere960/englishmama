@@ -33,7 +33,6 @@ void createInertiaApp({
             'Home',
             'Welcome',
             'About',
-            'Services',
             'Booking',
             'Contact',
             'Category',

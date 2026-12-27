@@ -2,14 +2,20 @@
 import { Link } from '@inertiajs/vue3';
 import {
     PhArrowRight,
+    PhCalendarCheck,
+    PhCaretDown,
     PhCheckCircle,
     PhDownloadSimple,
     PhFilePdf,
     PhGift,
+    PhGraduationCap,
+    PhLightning,
     PhLockSimple,
     PhMagnifyingGlass,
+    PhShieldCheck,
     PhShoppingBagOpen,
     PhSparkle,
+    PhStar,
     PhX,
 } from '@phosphor-icons/vue';
 import {
@@ -27,6 +33,7 @@ import SiteHeader from '../components/SiteHeader.vue';
 import WhatsAppBubble from '../components/WhatsAppBubble.vue';
 import { useCart } from '../composables/useCart';
 import { useTranslations } from '../composables/useTranslations';
+import { categoryIcon, plain } from '../lib/ui';
 import '../../css/english-coach.css';
 
 const CartDrawer = defineAsyncComponent(
@@ -52,8 +59,30 @@ type Item = {
     has_file: boolean;
 };
 
+type Pkg = {
+    id: number;
+    slug: string;
+    name: string;
+    name_pl?: string | null;
+    category?: string | null;
+    level?: string | null;
+    price: number;
+    currency: string;
+    unit?: string | null;
+    description?: string | null;
+    description_pl?: string | null;
+    features: string[];
+    features_pl: string[];
+    icon?: string | null;
+    image_url?: string | null;
+    featured: boolean;
+};
+
+type Tab = 'all' | 'lessons' | 'free' | 'paid';
+
 const props = defineProps<{
     items: Item[];
+    packages: Pkg[];
     owned: number[];
     seo?: Record<string, any> | null;
     settings?: Record<string, any>;
@@ -66,10 +95,12 @@ const { addToCart } = useCart();
 
 /* ---------- Search, filters, sorting ---------- */
 const query = ref(props.q || '');
-const tab = ref<'all' | 'free' | 'paid'>('all');
+const tab = ref<Tab>('all');
 const category = ref('');
 const level = ref('');
 const sort = ref<'new' | 'popular' | 'low' | 'high'>('new');
+const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[c || 'GBP'] || '£';
+const money = (n: number, c?: string) => `${symbol(c)}${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
 const searchBox = ref<HTMLInputElement | null>(null);
 
 // Lower-case and drop accents, so "zwiazki" finds "związki" and "Cafe" finds "café".
@@ -107,7 +138,12 @@ const score = (m: Item) => {
     return terms.value.reduce((n, t) => n + (title.includes(t) ? 3 : 1), 0);
 };
 
+const showLessons = computed(() => tab.value === 'all' || tab.value === 'lessons');
+const showPdfs = computed(() => tab.value !== 'lessons');
+
 const results = computed(() => {
+    if (!showPdfs.value) return [];
+
     let list = props.items.filter((m) => {
         if (tab.value === 'free' && !m.is_free) return false;
         if (tab.value === 'paid' && m.is_free) return false;
@@ -131,13 +167,79 @@ const results = computed(() => {
     return list;
 });
 
+/* ---------- Lesson packages ---------- */
+const pkgName = (p: Pkg) => plain(locale.value === 'pl' && p.name_pl ? p.name_pl : p.name) as string;
+const pkgDesc = (p: Pkg) =>
+    plain((locale.value === 'pl' && p.description_pl ? p.description_pl : p.description) || '') as string;
+const pkgFeatures = (p: Pkg) =>
+    ((locale.value === 'pl' && p.features_pl?.length ? p.features_pl : p.features) || []).map((f) => plain(f) as string);
+const pkgIndex = computed(
+    () =>
+        new Map(
+            props.packages.map((p) => [
+                p.id,
+                norm([p.name, p.name_pl, p.description, p.description_pl, p.category, p.level, 'lesson lessons coaching package', ...(p.features || []), ...(p.features_pl || [])].filter(Boolean).join(' ')),
+            ]),
+        ),
+);
+const pkgResults = computed(() => {
+    if (!showLessons.value) return [];
+
+    const list = props.packages.filter((p) => {
+        if (category.value && p.category !== category.value) return false;
+        if (level.value && p.level !== level.value) return false;
+
+        return terms.value.every((t) => (pkgIndex.value.get(p.id) || '').includes(t));
+    });
+
+    if (sort.value === 'low') return [...list].sort((a, b) => a.price - b.price);
+    if (sort.value === 'high') return [...list].sort((a, b) => b.price - a.price);
+
+    // Best sellers first, then the cheapest way in
+    return [...list].sort((a, b) => Number(b.featured) - Number(a.featured) || a.price - b.price);
+});
+const total = computed(() => results.value.length + pkgResults.value.length);
+const lessonCount = computed(() => props.packages.length);
+const cheapestLesson = computed(() => (props.packages.length ? Math.min(...props.packages.map((p) => p.price)) : 0));
+const lessonCurrency = computed(() => props.packages[0]?.currency || 'GBP');
+const cheapestPdf = computed(() => {
+    const paid = props.items.filter((m) => !m.is_free).map((m) => m.price);
+
+    return paid.length ? Math.min(...paid) : 0;
+});
+const addedPkg = ref<number | null>(null);
+const addPackage = (p: Pkg) => {
+    addToCart({
+        id: p.id,
+        slug: p.slug,
+        name: pkgName(p),
+        price: p.price,
+        currency: p.currency || 'GBP',
+        unit: p.unit,
+        category: p.category,
+        icon: p.icon,
+        image: p.image_url,
+    } as any);
+    addedPkg.value = p.id;
+    setTimeout(() => (addedPkg.value = null), 1600);
+};
+
 const freeCount = computed(() => props.items.filter((m) => m.is_free).length);
 const paidCount = computed(() => props.items.length - freeCount.value);
-const totalDownloads = computed(() => props.items.reduce((n, m) => n + m.downloads_count, 0));
-const categories = computed(() => [...new Set(props.items.map((m) => m.category).filter(Boolean))] as string[]);
-const levels = computed(() => [...new Set(props.items.map((m) => m.level).filter(Boolean))] as string[]);
+const categories = computed(
+    () => [...new Set([...props.packages.map((p) => p.category), ...props.items.map((m) => m.category)].filter(Boolean))] as string[],
+);
+const levels = computed(
+    () => [...new Set([...props.packages.map((p) => p.level), ...props.items.map((m) => m.level)].filter(Boolean))] as string[],
+);
 
 const filtersOn = computed(() => !!(terms.value.length || tab.value !== 'all' || category.value || level.value));
+
+// Clicking the open path again goes back to everything
+const pick = (t: Tab) => {
+    tab.value = tab.value === t ? 'all' : t;
+    document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 const clearAll = () => {
     query.value = '';
     tab.value = 'all';
@@ -203,6 +305,8 @@ const onKey = (e: KeyboardEvent) => {
 const mounted = ref(false); // the quick view is created in the browser only
 onMounted(() => {
     mounted.value = true;
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    if (wanted && ['lessons', 'free', 'paid'].includes(wanted)) tab.value = wanted as Tab;
     window.addEventListener('keydown', onKey);
 });
 onBeforeUnmount(() => {
@@ -213,10 +317,41 @@ watch(quick, (v) => {
     if (typeof document !== 'undefined') document.body.style.overflow = v ? 'hidden' : '';
 });
 
-const goFree = () => {
-    tab.value = 'free';
-    document.getElementById('finder')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
+const goFree = () => pick('free');
+const goLessons = () => pick('lessons');
+
+/* ---------- Questions people ask before buying ---------- */
+const faqs = [
+    {
+        q: L('How do online lessons work?', 'Jak wyglądają lekcje online?'),
+        a: L(
+            'We meet on Zoom or Google Meet. Lessons are friendly and 100% interactive: we talk, listen and polish your pronunciation. After each lesson you get PDF notes.',
+            'Spotykamy się przez Zoom lub Google Meet. Lekcje są przyjazne i w 100% interaktywne: rozmawiamy, słuchamy i szlifujemy wymowę. Po każdej lekcji dostajesz notatki w PDF.',
+        ),
+    },
+    {
+        q: L('What if I need to move a lesson?', 'Co jeśli muszę przełożyć lekcję?'),
+        a: L(
+            'No problem. Message us on WhatsApp 24 hours before and we will find a new time that suits you.',
+            'Bez problemu. Napisz do nas na WhatsApp 24 godziny wcześniej, a znajdziemy nowy, dogodny termin.',
+        ),
+    },
+    {
+        q: L('How do I pay, and is it safe?', 'Jak zapłacić i czy to bezpieczne?'),
+        a: L(
+            'Checkout is handled by PayPal, so we never see your card details. You will need a free student account, which takes less than a minute.',
+            'Płatność obsługuje PayPal, więc nie widzimy danych Twojej karty. Potrzebujesz darmowego konta ucznia, co zajmuje mniej niż minutę.',
+        ),
+    },
+    {
+        q: L('When do I get my PDF?', 'Kiedy dostanę swój PDF?'),
+        a: L(
+            'Free PDFs download straight away. Premium PDFs unlock in your student account as soon as your payment is complete.',
+            'Darmowe PDF-y pobierzesz od razu. Płatne PDF-y odblokują się na Twoim koncie ucznia zaraz po opłaceniu zamówienia.',
+        ),
+    },
+];
+const openFaq = ref<number | null>(0);
 </script>
 
 <template>

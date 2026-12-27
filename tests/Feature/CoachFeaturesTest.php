@@ -150,9 +150,9 @@ test('the coach can add, hide and delete a package', function () {
     $pkg = Package::where('name', 'Premium Course')->firstOrFail();
     expect($pkg->features)->toBe(['Live lessons', 'Homework']);
 
-    $this->get('/services')->assertInertia(fn ($p) => $p->has('packages', 1));
+    $this->get('/shop')->assertInertia(fn ($p) => $p->has('packages', 1));
     $this->actingAs($coach)->put("/admin/packages/{$pkg->id}", [...$pkg->toArray(), 'features_text' => 'A', 'is_active' => false])->assertSessionHasNoErrors();
-    $this->get('/services')->assertInertia(fn ($p) => $p->has('packages', 0));
+    $this->get('/shop')->assertInertia(fn ($p) => $p->has('packages', 0));
     $this->actingAs($coach)->delete("/admin/packages/{$pkg->id}")->assertSessionHasNoErrors();
     expect(Package::count())->toBe(0);
 });
