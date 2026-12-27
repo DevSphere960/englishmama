@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CheckoutController::create
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::create
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::create
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::create
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\CheckoutController::create
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 createForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\CheckoutController::capture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 export const capture = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ capture.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::capture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 capture.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ capture.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::capture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 capture.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ capture.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::capture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 const captureForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const captureForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\CheckoutController::capture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 captureForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

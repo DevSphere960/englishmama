@@ -10,7 +10,7 @@ const props = defineProps({
     defaultTitle: {
         type: String,
         default:
-            'English Mama | Colorful & Funky English Coach for Polish Students (UK)',
+            'English Mama | Online English Lessons for Polish Speakers',
     },
 });
 
@@ -27,6 +27,7 @@ const { locale } = useTranslations();
             }}
         </title>
         <meta
+            head-key="description"
             name="description"
             :content="
                 locale === 'pl' && seo?.meta_description_pl
@@ -35,8 +36,9 @@ const { locale } = useTranslations();
                       'Learn British English with high-energy confidence and joy with English Mama in the UK. 1-to-1 lessons, group classes & free trial.'
             "
         />
-        <meta v-if="seo?.keywords" name="keywords" :content="seo.keywords" />
+        <meta v-if="seo?.keywords" head-key="keywords" name="keywords" :content="seo.keywords" />
         <meta
+            head-key="og:title"
             property="og:title"
             :content="
                 locale === 'pl' && seo?.meta_title_pl
@@ -45,6 +47,7 @@ const { locale } = useTranslations();
             "
         />
         <meta
+            head-key="og:description"
             property="og:description"
             :content="
                 locale === 'pl' && seo?.meta_description_pl
@@ -54,6 +57,7 @@ const { locale } = useTranslations();
         />
         <meta
             v-if="seo?.og_image"
+            head-key="og:image"
             property="og:image"
             :content="seo.og_image"
         />

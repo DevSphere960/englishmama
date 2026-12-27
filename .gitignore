@@ -43,3 +43,6 @@ yarn-error.log
 
 # Private: database credentials, never commit
 /credential.txt
+/CREDENTIALS.md
+/error.txt
+/git-remote.txt

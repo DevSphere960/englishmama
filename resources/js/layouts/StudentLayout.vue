@@ -28,6 +28,7 @@ const page = usePage();
 const { locale, setLocale } = useTranslations();
 const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 
+const resent = ref(false);
 const user = computed(() => (page.props.auth as { user?: Record<string, string> })?.user ?? {});
 const path = computed(() => (page.url || '').split('?')[0]);
 
@@ -138,6 +139,17 @@ watch(
         </aside>
 
         <main class="ss-main">
+            <div v-if="page.props.emailUnconfirmed" class="ss-confirm">
+                <PhEnvelopeSimple />
+                <p>
+                    <b>{{ L('Please confirm your email', 'Potwierdź swój e-mail') }}</b>
+                    {{ L('We sent a link to', 'Wysłaliśmy link na adres') }} {{ user.email }}.
+                    {{ L('Until then, some lessons, payments and messages stay hidden to protect you.', 'Do tego czasu część lekcji, płatności i wiadomości jest ukryta dla Twojego bezpieczeństwa.') }}
+                </p>
+                <Link href="/email/verification-notification" method="post" as="button" class="a-btn" preserve-scroll @success="resent = true">
+                    {{ resent ? L('Sent, Check Your Inbox', 'Wysłano, sprawdź skrzynkę') : L('Send Again', 'Wyślij ponownie') }}
+                </Link>
+            </div>
             <slot />
         </main>
 
@@ -190,4 +202,9 @@ watch(
     .ss-group a { white-space: nowrap; padding: 8px 12px; background: #f7f3f9; }
     .ss-foot { border-top: 0; padding-top: 0; }
 }
+.ss-confirm { display: flex; align-items: center; gap: 14px; margin: 18px clamp(16px, 2.5vw, 36px) 0; padding: 14px 18px; border-radius: 14px; background: #fff3c4; color: #3d3000; font-size: 14px; }
+.ss-confirm > svg { flex: none; font-size: 22px; }
+.ss-confirm p { flex: 1; margin: 0; line-height: 1.5; }
+.ss-confirm b { display: block; }
+@media (max-width: 640px) { .ss-confirm { flex-direction: column; align-items: flex-start; } }
 </style>

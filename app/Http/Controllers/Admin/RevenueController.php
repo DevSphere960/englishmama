@@ -185,7 +185,8 @@ class RevenueController extends Controller
             }
             fputcsv($out, ['Order', 'Date', 'Customer', 'Email', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Total', 'Currency', 'Method', 'Status', 'Transaction']);
             foreach ($orders as $o) {
-                fputcsv($out, [
+                // A name like "=cmd" must stay text when the file is opened in Excel
+                fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v, [
                     $o->order_number,
                     $o->created_at->format('Y-m-d H:i'),
                     $o->customer_name,
@@ -199,7 +200,7 @@ class RevenueController extends Controller
                     $o->payment_method,
                     $o->payment_status,
                     $o->transaction_id,
-                ]);
+                ]));
             }
             fclose($out);
         }, 'englishmama-orders-'.$range.'-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);

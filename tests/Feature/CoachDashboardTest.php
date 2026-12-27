@@ -170,7 +170,8 @@ test('coupons are created by the coach and applied at checkout', function () {
         ->assertSessionHas('success');
     expect(Coupon::first()->code)->toBe('WELCOME10');
 
-    $items = [['name' => 'Group Speaking Club', 'price' => 18.00, 'quantity' => 2]];
+    sellPackage(9001, 'Group Speaking Club', 18);
+    $items = [['id' => 9001, 'quantity' => 2]];
 
     $this->postJson('/api/coupons/check', ['code' => 'WELCOME10', 'items' => $items])
         ->assertOk()->assertJson(['valid' => true, 'discount' => 3.6, 'total' => 32.4]);
@@ -191,7 +192,8 @@ test('expired, used-up and minimum-basket coupons are refused', function () {
     Coupon::create(['code' => 'OLD', 'type' => 'fixed', 'value' => 5, 'expires_at' => now()->subDay()->toDateString()]);
     Coupon::create(['code' => 'ONCE', 'type' => 'fixed', 'value' => 5, 'max_uses' => 1, 'used_count' => 1]);
     Coupon::create(['code' => 'BIG', 'type' => 'fixed', 'value' => 50, 'min_total' => 100]);
-    $items = [['name' => 'PDF', 'price' => 20]];
+    sellPackage(9002, 'Pack', 20);
+    $items = [['id' => 9002]];
 
     foreach (['OLD', 'ONCE', 'BIG'] as $code) {
         $this->postJson('/api/coupons/check', ['code' => $code, 'items' => $items])->assertStatus(422);

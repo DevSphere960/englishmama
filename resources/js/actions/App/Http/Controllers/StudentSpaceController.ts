@@ -381,7 +381,7 @@ bookStore.form = bookStoreForm
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 export const packages = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -396,7 +396,7 @@ packages.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packages.url = (options?: RouteQueryOptions) => {
@@ -405,7 +405,7 @@ packages.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -415,7 +415,7 @@ packages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -425,7 +425,7 @@ packages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 const packagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -435,7 +435,7 @@ const packagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -445,7 +445,7 @@ packagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packagesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -462,7 +462,7 @@ packages.form = packagesForm
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::requestProgram
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 export const requestProgram = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -477,7 +477,7 @@ requestProgram.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::requestProgram
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 requestProgram.url = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -510,7 +510,7 @@ requestProgram.url = (args: { package: number | { id: number } } | [packageParam
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::requestProgram
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 requestProgram.post = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -520,7 +520,7 @@ requestProgram.post = (args: { package: number | { id: number } } | [packagePara
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::requestProgram
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 const requestProgramForm = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -530,7 +530,7 @@ const requestProgramForm = (args: { package: number | { id: number } } | [packag
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::requestProgram
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 requestProgramForm.post = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

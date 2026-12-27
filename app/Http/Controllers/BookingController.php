@@ -36,6 +36,7 @@ class BookingController extends Controller
 
         $booking = Booking::create([
             ...$validated,
+            'user_id' => $request->user()?->id,
             'status' => 'confirmed',
             'meeting_link' => $validated['platform'] === 'zoom'
                 ? 'https://zoom.us/j/demo-'.rand(100000000, 999999999)

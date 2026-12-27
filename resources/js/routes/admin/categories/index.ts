@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:36
+* @see app/Http/Controllers/AdminDashboardController.php:37
 * @route '/admin/categories'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:36
+* @see app/Http/Controllers/AdminDashboardController.php:37
 * @route '/admin/categories'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:36
+* @see app/Http/Controllers/AdminDashboardController.php:37
 * @route '/admin/categories'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:36
+* @see app/Http/Controllers/AdminDashboardController.php:37
 * @route '/admin/categories'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:36
+* @see app/Http/Controllers/AdminDashboardController.php:37
 * @route '/admin/categories'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:85
+* @see app/Http/Controllers/AdminDashboardController.php:86
 * @route '/admin/categories/{category}'
 */
 export const deleteMethod = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -72,7 +72,7 @@ deleteMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:85
+* @see app/Http/Controllers/AdminDashboardController.php:86
 * @route '/admin/categories/{category}'
 */
 deleteMethod.url = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ deleteMethod.url = (args: { category: number | { id: number } } | [category: num
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:85
+* @see app/Http/Controllers/AdminDashboardController.php:86
 * @route '/admin/categories/{category}'
 */
 deleteMethod.delete = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -115,7 +115,7 @@ deleteMethod.delete = (args: { category: number | { id: number } } | [category: 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:85
+* @see app/Http/Controllers/AdminDashboardController.php:86
 * @route '/admin/categories/{category}'
 */
 const deleteMethodForm = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -130,7 +130,7 @@ const deleteMethodForm = (args: { category: number | { id: number } } | [categor
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:85
+* @see app/Http/Controllers/AdminDashboardController.php:86
 * @route '/admin/categories/{category}'
 */
 deleteMethodForm.delete = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::index
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 export const show = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 show.url = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ show.url = (args: { email: string | number } | [email: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 show.get = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ show.get = (args: { email: string | number } | [email: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 show.head = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ show.head = (args: { email: string | number } | [email: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 const showForm = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const showForm = (args: { email: string | number } | [email: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 showForm.get = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ showForm.get = (args: { email: string | number } | [email: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::show
-* @see app/Http/Controllers/Admin/StudentsController.php:28
+* @see app/Http/Controllers/Admin/StudentsController.php:31
 * @route '/coach/students/{email}'
 */
 showForm.head = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::update
-* @see app/Http/Controllers/Admin/StudentsController.php:45
+* @see app/Http/Controllers/Admin/StudentsController.php:48
 * @route '/coach/students/{email}'
 */
 export const update = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -196,7 +196,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::update
-* @see app/Http/Controllers/Admin/StudentsController.php:45
+* @see app/Http/Controllers/Admin/StudentsController.php:48
 * @route '/coach/students/{email}'
 */
 update.url = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -223,7 +223,7 @@ update.url = (args: { email: string | number } | [email: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::update
-* @see app/Http/Controllers/Admin/StudentsController.php:45
+* @see app/Http/Controllers/Admin/StudentsController.php:48
 * @route '/coach/students/{email}'
 */
 update.put = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -233,7 +233,7 @@ update.put = (args: { email: string | number } | [email: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::update
-* @see app/Http/Controllers/Admin/StudentsController.php:45
+* @see app/Http/Controllers/Admin/StudentsController.php:48
 * @route '/coach/students/{email}'
 */
 const updateForm = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -248,7 +248,7 @@ const updateForm = (args: { email: string | number } | [email: string | number ]
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::update
-* @see app/Http/Controllers/Admin/StudentsController.php:45
+* @see app/Http/Controllers/Admin/StudentsController.php:48
 * @route '/coach/students/{email}'
 */
 updateForm.put = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -265,7 +265,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::storeNote
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 export const storeNote = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -280,7 +280,7 @@ storeNote.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::storeNote
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 storeNote.url = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -307,7 +307,7 @@ storeNote.url = (args: { email: string | number } | [email: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::storeNote
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 storeNote.post = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -317,7 +317,7 @@ storeNote.post = (args: { email: string | number } | [email: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::storeNote
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 const storeNoteForm = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -327,7 +327,7 @@ const storeNoteForm = (args: { email: string | number } | [email: string | numbe
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::storeNote
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 storeNoteForm.post = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -339,7 +339,7 @@ storeNote.form = storeNoteForm
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteNote
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 export const deleteNote = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -354,7 +354,7 @@ deleteNote.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteNote
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 deleteNote.url = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -387,7 +387,7 @@ deleteNote.url = (args: { note: number | { id: number } } | [note: number | { id
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteNote
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 deleteNote.delete = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -397,7 +397,7 @@ deleteNote.delete = (args: { note: number | { id: number } } | [note: number | {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteNote
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 const deleteNoteForm = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -412,7 +412,7 @@ const deleteNoteForm = (args: { note: number | { id: number } } | [note: number 
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteNote
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 deleteNoteForm.delete = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -427,6 +427,80 @@ deleteNoteForm.delete = (args: { note: number | { id: number } } | [note: number
 
 deleteNote.form = deleteNoteForm
 
-const StudentsController = { index, show, update, storeNote, deleteNote }
+/**
+* @see \App\Http\Controllers\Admin\StudentsController::confirmEmail
+* @see app/Http/Controllers/Admin/StudentsController.php:66
+* @route '/coach/students/{email}/confirm-email'
+*/
+export const confirmEmail = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: confirmEmail.url(args, options),
+    method: 'post',
+})
+
+confirmEmail.definition = {
+    methods: ["post"],
+    url: '/coach/students/{email}/confirm-email',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Admin\StudentsController::confirmEmail
+* @see app/Http/Controllers/Admin/StudentsController.php:66
+* @route '/coach/students/{email}/confirm-email'
+*/
+confirmEmail.url = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { email: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            email: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        email: args.email,
+    }
+
+    return confirmEmail.definition.url
+            .replace('{email}', parsedArgs.email.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\StudentsController::confirmEmail
+* @see app/Http/Controllers/Admin/StudentsController.php:66
+* @route '/coach/students/{email}/confirm-email'
+*/
+confirmEmail.post = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: confirmEmail.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\StudentsController::confirmEmail
+* @see app/Http/Controllers/Admin/StudentsController.php:66
+* @route '/coach/students/{email}/confirm-email'
+*/
+const confirmEmailForm = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: confirmEmail.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\StudentsController::confirmEmail
+* @see app/Http/Controllers/Admin/StudentsController.php:66
+* @route '/coach/students/{email}/confirm-email'
+*/
+confirmEmailForm.post = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: confirmEmail.url(args, options),
+    method: 'post',
+})
+
+confirmEmail.form = confirmEmailForm
+
+const StudentsController = { index, show, update, storeNote, deleteNote, confirmEmail }
 
 export default StudentsController

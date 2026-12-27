@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCreate
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 export const paypalCreate = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ paypalCreate.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCreate
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 paypalCreate.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ paypalCreate.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCreate
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 paypalCreate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ paypalCreate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCreate
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 const paypalCreateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const paypalCreateForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCreate
-* @see app/Http/Controllers/CheckoutController.php:148
+* @see app/Http/Controllers/CheckoutController.php:150
 * @route '/api/checkout/paypal/create'
 */
 paypalCreateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ paypalCreate.form = paypalCreateForm
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCapture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 export const paypalCapture = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ paypalCapture.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCapture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 paypalCapture.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ paypalCapture.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCapture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 paypalCapture.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ paypalCapture.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCapture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 const paypalCaptureForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const paypalCaptureForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\CheckoutController::paypalCapture
-* @see app/Http/Controllers/CheckoutController.php:264
+* @see app/Http/Controllers/CheckoutController.php:269
 * @route '/api/checkout/paypal/capture'
 */
 paypalCaptureForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -113,7 +113,7 @@ paypalCapture.form = paypalCaptureForm
 
 /**
 * @see \App\Http\Controllers\CheckoutController::checkCoupon
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 export const checkCoupon = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -128,7 +128,7 @@ checkCoupon.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::checkCoupon
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 checkCoupon.url = (options?: RouteQueryOptions) => {
@@ -137,7 +137,7 @@ checkCoupon.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::checkCoupon
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 checkCoupon.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -147,7 +147,7 @@ checkCoupon.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::checkCoupon
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 const checkCouponForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -157,7 +157,7 @@ const checkCouponForm = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 /**
 * @see \App\Http\Controllers\CheckoutController::checkCoupon
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 checkCouponForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -169,7 +169,7 @@ checkCoupon.form = checkCouponForm
 
 /**
 * @see \App\Http\Controllers\CheckoutController::stripeCheckout
-* @see app/Http/Controllers/CheckoutController.php:340
+* @see app/Http/Controllers/CheckoutController.php:379
 * @route '/api/checkout/stripe'
 */
 export const stripeCheckout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -184,7 +184,7 @@ stripeCheckout.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::stripeCheckout
-* @see app/Http/Controllers/CheckoutController.php:340
+* @see app/Http/Controllers/CheckoutController.php:379
 * @route '/api/checkout/stripe'
 */
 stripeCheckout.url = (options?: RouteQueryOptions) => {
@@ -193,7 +193,7 @@ stripeCheckout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::stripeCheckout
-* @see app/Http/Controllers/CheckoutController.php:340
+* @see app/Http/Controllers/CheckoutController.php:379
 * @route '/api/checkout/stripe'
 */
 stripeCheckout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -203,7 +203,7 @@ stripeCheckout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\CheckoutController::stripeCheckout
-* @see app/Http/Controllers/CheckoutController.php:340
+* @see app/Http/Controllers/CheckoutController.php:379
 * @route '/api/checkout/stripe'
 */
 const stripeCheckoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -213,7 +213,7 @@ const stripeCheckoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'p
 
 /**
 * @see \App\Http\Controllers\CheckoutController::stripeCheckout
-* @see app/Http/Controllers/CheckoutController.php:340
+* @see app/Http/Controllers/CheckoutController.php:379
 * @route '/api/checkout/stripe'
 */
 stripeCheckoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

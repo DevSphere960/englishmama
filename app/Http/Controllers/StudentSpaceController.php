@@ -27,7 +27,7 @@ class StudentSpaceController extends Controller
     {
         $user = $request->user();
 
-        return [$user, strtolower($user->email)];
+        return [$user, $user->confirmedEmail()];
     }
 
     private function enrollmentsFor($user, string $email)
@@ -163,6 +163,7 @@ class StudentSpaceController extends Controller
 
         $booking = Booking::create([
             ...$data,
+            'user_id' => $user->id,
             'student_name' => $user->name,
             'student_email' => $user->email,
             'timezone' => 'UK (GMT)',

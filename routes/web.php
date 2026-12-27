@@ -51,7 +51,7 @@ Route::post('/api/demo-lessons/{demoLesson}/view', [DemoLessonController::class,
 
 // Category & Detail Pages (with Instagram Stories Bar & Comments)
 Route::get('/category/{slug}', [PageController::class, 'category'])->name('category');
-Route::get('/category/{slug}/videos', [PageController::class, 'categoryVideosMore'])->name('category.videos');
+Route::get('/category/{slug}/videos', [PageController::class, 'categoryVideosMore'])->middleware('throttle:60,1')->name('category.videos');
 Route::get('/package/{slug}', [PageController::class, 'packageDetail'])->name('package.detail');
 Route::get('/material/{slug}', [PageController::class, 'materialDetail'])->name('material.detail');
 Route::get('/materials/{slug}', [PageController::class, 'materialDetail']);
@@ -59,14 +59,14 @@ Route::get('/pdf/{slug}', [PageController::class, 'materialDetail']);
 Route::get('/worksheet/{slug}', [PageController::class, 'materialDetail']);
 
 // Public Interactive APIs
-Route::post('/api/booking', [BookingController::class, 'store'])->name('api.booking.store');
-Route::get('/api/booking/available-slots', [BookingController::class, 'availableSlots'])->name('api.booking.slots');
+Route::post('/api/booking', [BookingController::class, 'store'])->middleware('throttle:6,1')->name('api.booking.store');
+Route::get('/api/booking/available-slots', [BookingController::class, 'availableSlots'])->middleware('throttle:60,1')->name('api.booking.slots');
 Route::post('/api/comments', [CommentController::class, 'store'])->middleware('throttle:6,1')->name('api.comments.store');
 Route::post('/api/comments/{comment}/like', [CommentController::class, 'like'])->middleware('throttle:30,1')->name('api.comments.like');
 
 // Payment Gateway APIs (PayPal & Stripe)
-Route::post('/api/checkout/paypal/create', [CheckoutController::class, 'paypalCreate'])->name('api.checkout.paypal.create');
-Route::post('/api/checkout/paypal/capture', [CheckoutController::class, 'paypalCapture'])->name('api.checkout.paypal.capture');
+Route::post('/api/checkout/paypal/create', [CheckoutController::class, 'paypalCreate'])->middleware('throttle:10,1')->name('api.checkout.paypal.create');
+Route::post('/api/checkout/paypal/capture', [CheckoutController::class, 'paypalCapture'])->middleware('throttle:10,1')->name('api.checkout.paypal.capture');
 Route::post('/api/enquiries', [EnquiryController::class, 'store'])->middleware('throttle:6,1')->name('api.enquiries.store');
 Route::post('/api/coupons/check', [CheckoutController::class, 'checkCoupon'])->middleware('throttle:20,1')->name('api.coupons.check');
 // Guests who press "pay": create an account (or log in), then land back on a
@@ -82,12 +82,12 @@ Route::get('/checkout/account', function (Request $request) {
 
     return redirect($request->query('mode') === 'login' ? '/login' : '/register');
 })->name('checkout.account');
-Route::post('/api/checkout/stripe', [CheckoutController::class, 'stripeCheckout'])->name('api.checkout.stripe');
+Route::post('/api/checkout/stripe', [CheckoutController::class, 'stripeCheckout'])->middleware('throttle:10,1')->name('api.checkout.stripe');
 
 // Coach door: /coach is the coach-only sign-in page for visitors and the
 // dashboard for signed-in coaches. There is no coach sign-up anywhere.
-Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 
 Route::get('/coach', [CoachLoginController::class, 'show'])->name('coach.home');
 Route::post('/coach/login', [CoachLoginController::class, 'store'])->middleware('throttle:8,1')->name('coach.login');
@@ -182,6 +182,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::delete('/coach/coupons/{coupon}', [CouponsController::class, 'destroy'])->name('admin.coupons.delete');
 
     Route::get('/coach/chat', [ChatController::class, 'index'])->name('admin.chat');
+    Route::post('/coach/students/{email}/confirm-email', [StudentsController::class, 'confirmEmail'])->name('admin.students.confirm-email');
     Route::post('/coach/chat/{student}', [ChatController::class, 'store'])->name('admin.chat.store');
     Route::post('/coach/chat/{student}/read', [ChatController::class, 'read'])->name('admin.chat.read');
     Route::get('/coach/homework', [HomeworkController::class, 'index'])->name('admin.homework');

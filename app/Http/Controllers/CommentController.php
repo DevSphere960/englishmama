@@ -28,18 +28,20 @@ class CommentController extends Controller
             'commentable_type' => $validated['commentable_type'] ?? 'home',
             'commentable_id' => $validated['commentable_id'] ?? null,
             'likes' => 0,
-            'is_approved' => true, // auto-approve for demonstration, admin can moderate
+            'is_approved' => false, // shown after the coach approves it under Reviews
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Thank you for your review / comment!',
+            'message' => 'Thank you! Your review will appear after the coach reads it.',
             'comment' => $comment,
         ]);
     }
 
     public function like(Comment $comment): JsonResponse
     {
+        abort_unless($comment->is_approved, 404);
+
         $comment->increment('likes');
 
         return response()->json([

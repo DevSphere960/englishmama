@@ -13,6 +13,7 @@ use App\Models\Story;
 use App\Services\CloudflareR2Service;
 use App\Support\Autoresponder;
 use App\Support\Images;
+use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -118,7 +119,7 @@ class AdminDashboardController extends Controller
     public function reviews(): Response
     {
         return Inertia::render('admin/Reviews', [
-            'comments' => Comment::latest()->get(),
+            'comments' => Comment::latest()->get()->makeVisible(['email']),
         ]);
     }
 
@@ -143,33 +144,27 @@ class AdminDashboardController extends Controller
         // The fixed pages of the website
         foreach ([
             ['home', 'Home page', '/', 'The first page people see. The most important one for Google.'],
-            ['about', 'About me', '/about', 'Your story and credentials.'],
+            ['about', 'About Us', '/about', 'Your story and credentials.'],
             ['services', 'Lessons & prices (backup text)', '/shop', 'Used for any category page that has no text of its own.'],
             ['booking', 'Book a lesson', '/booking', 'The free consultation and booking page.'],
             ['shop', 'Packages & Shop', '/shop', 'Your lesson packages and your free and paid PDFs, all on one page.'],
             ['contact', 'Contact', '/contact', 'How to get in touch.'],
         ] as [$key, $label, $path, $hint]) {
-            $add($key, 'Main pages', $label, $path, $hint);
+            $add($key, 'Main pages', $label, $path, $hint, Seo::builtIn($key));
         }
 
         // Categories: exactly the ones created under Coach > Categories
-        $categories = Category::orderBy('sort_order')->orderBy('id')->get(['name', 'slug']);
+        $categories = Category::orderBy('sort_order')->orderBy('id')->get();
         foreach ($categories as $c) {
-            $add('category-'.$c->slug, 'Lesson categories', $c->name, '/category/'.$c->slug, 'A lesson category page.');
+            $add('category-'.$c->slug, 'Lesson categories', $c->name, '/category/'.$c->slug, 'A lesson category page.', Seo::categoryText($c));
         }
 
-        foreach (Package::orderBy('name')->get(['slug', 'name', 'name_pl', 'description', 'description_pl', 'category']) as $p) {
-            $add('package-'.$p->slug, 'Packages', $p->name, '/package/'.$p->slug, 'A package or product page.', [
-                'meta_title' => $p->name.' | English Mama Coaching',
-                'meta_description' => (string) $p->description,
-            ]);
+        foreach (Package::orderBy('name')->get() as $p) {
+            $add('package-'.$p->slug, 'Packages', $p->name, '/package/'.$p->slug, 'A package or product page.', Seo::packageText($p));
         }
 
-        foreach (LearningMaterial::orderBy('title')->get(['slug', 'title', 'description']) as $m) {
-            $add('material-'.$m->slug, 'Worksheets & PDFs', $m->title, '/material/'.$m->slug, 'A worksheet or PDF page.', [
-                'meta_title' => $m->title.' | English Mama Worksheets',
-                'meta_description' => (string) $m->description,
-            ]);
+        foreach (LearningMaterial::orderBy('title')->get() as $m) {
+            $add('material-'.$m->slug, 'Worksheets & PDFs', $m->title, '/material/'.$m->slug, 'A worksheet or PDF page.', Seo::materialText($m));
         }
 
         // Text saved for pages that no longer exist (deleted category, package…)

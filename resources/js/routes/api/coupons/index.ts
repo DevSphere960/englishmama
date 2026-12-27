@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CheckoutController::check
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 export const check = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ check.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::check
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 check.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ check.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::check
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::check
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 const checkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const checkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\CheckoutController::check
-* @see app/Http/Controllers/CheckoutController.php:103
+* @see app/Http/Controllers/CheckoutController.php:104
 * @route '/api/coupons/check'
 */
 checkForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

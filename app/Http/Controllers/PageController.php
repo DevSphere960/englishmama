@@ -7,9 +7,9 @@ use App\Models\Comment;
 use App\Models\DemoLesson;
 use App\Models\LearningMaterial;
 use App\Models\Package;
-use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
+use App\Support\Seo;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +20,7 @@ class PageController extends Controller
 {
     public function about(): Response
     {
-        $seo = SeoMeta::where('page_key', 'about')->first();
+        $seo = Seo::page('about');
         $settings = SiteSetting::forVisitors();
 
         return Inertia::render('About', [
@@ -31,7 +31,7 @@ class PageController extends Controller
 
     public function booking(): Response
     {
-        $seo = SeoMeta::where('page_key', 'booking')->first();
+        $seo = Seo::page('booking');
         $settings = SiteSetting::forVisitors();
         $packages = Package::where('is_active', true)->select('id', 'name', 'name_pl', 'price', 'category')->get();
 
@@ -45,7 +45,7 @@ class PageController extends Controller
 
     public function contact(): Response
     {
-        $seo = SeoMeta::where('page_key', 'contact')->first();
+        $seo = Seo::page('contact');
         $settings = SiteSetting::forVisitors();
 
         return Inertia::render('Contact', [
@@ -59,8 +59,7 @@ class PageController extends Controller
         // Category pages come only from Coach > Categories. No such category, no page.
         $category = Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
-        $seoKey = 'category-'.$slug;
-        $seo = SeoMeta::where('page_key', $seoKey)->first() ?? SeoMeta::where('page_key', 'services')->first();
+        $seo = Seo::category($category);
 
         // Round stories specifically for this category or all
         $stories = Story::where('is_active', true)
@@ -163,14 +162,7 @@ class PageController extends Controller
             ->latest()
             ->get();
 
-        $seo = SeoMeta::where('page_key', 'package-'.$slug)->first() ?? (object) [
-            'meta_title' => $package->name.' | English Mama Coaching',
-            'meta_title_pl' => ($package->name_pl ?: $package->name).' | English Mama',
-            'meta_description' => $package->description,
-            'meta_description_pl' => $package->description_pl ?: $package->description,
-            'keywords' => 'english lesson, '.$package->category.', english coaching uk',
-            'og_image' => $package->image_url,
-        ];
+        $seo = Seo::package($package);
 
         $relatedPackages = Package::where('id', '!=', $package->id)->take(3)->get();
         $settings = SiteSetting::forVisitors();
@@ -207,14 +199,7 @@ class PageController extends Controller
             ->latest()
             ->get();
 
-        $seo = SeoMeta::where('page_key', 'material-'.$slug)->first() ?? (object) [
-            'meta_title' => $material->title.' | English Mama Worksheets',
-            'meta_title_pl' => ($material->title_pl ?: $material->title).' | English Mama',
-            'meta_description' => $material->description,
-            'meta_description_pl' => $material->description_pl ?: $material->description,
-            'keywords' => 'english worksheet, '.$material->category.', pdf workbook uk',
-            'og_image' => $material->preview_image,
-        ];
+        $seo = Seo::material($material);
 
         $relatedMaterials = LearningMaterial::where('id', '!=', $material->id)->take(3)->get();
         $settings = SiteSetting::forVisitors();

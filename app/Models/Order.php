@@ -15,6 +15,7 @@ class Order extends Model
         'customer_phone',
         'payment_method',
         'transaction_id',
+        'paypal_order_id',
         'items',
         'subtotal',
         'discount',

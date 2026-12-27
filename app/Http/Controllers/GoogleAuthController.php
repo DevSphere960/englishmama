@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -69,7 +70,23 @@ class GoogleAuthController extends Controller
                 ]);
             }
 
-            $user = User::where('email', $email)->first();
+            if (($googleUser->user['email_verified'] ?? true) === false) {
+                return redirect('/login')->withErrors(['email' => 'Please confirm your email with Google first.']);
+            }
+
+            $user = User::whereRaw('LOWER(email) = ?', [strtolower($email)])->first();
+
+            if ($user?->two_factor_confirmed_at) {
+                return redirect('/login')->withErrors([
+                    'email' => 'This account uses two-step verification. Please log in with your password and code.',
+                ]);
+            }
+
+            // Someone else may have registered this address without owning it: their password stops working
+            if ($user && ! $user->hasVerifiedEmail()) {
+                $user->forceFill(['password' => Hash::make(Str::random(32)), 'remember_token' => Str::random(60)])->save();
+                DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            }
 
             if ($user) {
                 // Link Google to the existing account. Never touch the password

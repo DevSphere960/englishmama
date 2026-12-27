@@ -493,7 +493,7 @@ book.form = bookForm
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 export const packages = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -508,7 +508,7 @@ packages.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packages.url = (options?: RouteQueryOptions) => {
@@ -517,7 +517,7 @@ packages.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -527,7 +527,7 @@ packages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -537,7 +537,7 @@ packages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 const packagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -547,7 +547,7 @@ const packagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -557,7 +557,7 @@ packagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::packages
-* @see app/Http/Controllers/StudentSpaceController.php:182
+* @see app/Http/Controllers/StudentSpaceController.php:183
 * @route '/student/packages'
 */
 packagesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

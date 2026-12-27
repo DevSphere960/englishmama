@@ -7,9 +7,12 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
+    sellPackage(9001, 'Group Speaking Club', 18);
     $this->seed(EnglishMamaSeeder::class);
     // These tests switch the app to "production"; CSRF is not what they check.
     $this->withoutMiddleware(PreventRequestForgery::class);
+    // Never contact PayPal from a test
+    config(['services.paypal.client_id' => null, 'services.paypal.secret' => null]);
     // Paying needs an account.
     $this->actingAs(User::factory()->create(['role' => 'student']));
 });
@@ -17,7 +20,7 @@ beforeEach(function () {
 $basket = [
     'customer_name' => 'Ewa Dąbrowska',
     'customer_email' => 'ewa@example.pl',
-    'items' => [['name' => 'Group Speaking Club', 'price' => 18.00, 'quantity' => 1]],
+    'items' => [['id' => 9001, 'name' => 'Group Speaking Club', 'price' => 18.00, 'quantity' => 1]],
 ];
 
 test('on a live server, simulated card payments are refused and no paid order is created', function () use ($basket) {
@@ -46,7 +49,7 @@ test('an order cannot be marked paid with a made-up PayPal id on a live server',
     $this->postJson('/api/checkout/paypal/capture', [
         'order_number' => $order['order_number'],
         'paypal_order_id' => 'PAYPAL-FAKE12345678',
-    ])->assertStatus(503);
+    ])->assertStatus(404);
 
     expect(Order::where('order_number', $order['order_number'])->value('payment_status'))->not->toBe('completed');
 });
@@ -54,6 +57,7 @@ test('an order cannot be marked paid with a made-up PayPal id on a live server',
 test('a real PayPal capture that fails leaves the order unpaid', function () use ($basket) {
     $order = $this->postJson('/api/checkout/paypal/create', $basket)->json();
 
+    Order::where('order_number', $order['order_number'])->update(['paypal_order_id' => '5O190127TN364715T']);
     config(['services.paypal.client_id' => 'live-client-id-123', 'services.paypal.secret' => 'secret']);
     Http::fake([
         '*/v1/oauth2/token' => Http::response(['access_token' => 'token']),
@@ -71,6 +75,7 @@ test('a real PayPal capture that fails leaves the order unpaid', function () use
 test('a real PayPal capture that succeeds marks the order paid', function () use ($basket) {
     $order = $this->postJson('/api/checkout/paypal/create', $basket)->json();
 
+    Order::where('order_number', $order['order_number'])->update(['paypal_order_id' => '5O190127TN364715T']);
     config(['services.paypal.client_id' => 'live-client-id-123', 'services.paypal.secret' => 'secret']);
     Http::fake([
         '*/v1/oauth2/token' => Http::response(['access_token' => 'token']),

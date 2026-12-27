@@ -91,6 +91,7 @@ class StudentDirectory
             'phone' => $user->phone ?? $bookings->pluck('student_phone')->filter()->last() ?? $orders->pluck('customer_phone')->filter()->first(),
             'has_account' => (bool) $user,
             'user_id' => $user?->id,
+            'email_confirmed' => (bool) $user?->hasVerifiedEmail(),
             'avatar' => $user?->avatar,
             'level' => $profile->level ?? $latestBooking?->english_level,
             'stage' => $profile->stage ?? $autoStage,

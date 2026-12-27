@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import google723582 from './google'
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 export const google = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ google.definition = {
 
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 google.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ google.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 google.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +36,7 @@ google.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 google.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +46,7 @@ google.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 const googleForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -56,7 +56,7 @@ const googleForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 googleForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -66,7 +66,7 @@ googleForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\GoogleAuthController::google
-* @see app/Http/Controllers/GoogleAuthController.php:23
+* @see app/Http/Controllers/GoogleAuthController.php:24
 * @route '/auth/google'
 */
 googleForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

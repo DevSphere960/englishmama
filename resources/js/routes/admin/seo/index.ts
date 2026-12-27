@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:545
+* @see app/Http/Controllers/AdminDashboardController.php:540
 * @route '/admin/seo'
 */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:545
+* @see app/Http/Controllers/AdminDashboardController.php:540
 * @route '/admin/seo'
 */
 update.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:545
+* @see app/Http/Controllers/AdminDashboardController.php:540
 * @route '/admin/seo'
 */
 update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:545
+* @see app/Http/Controllers/AdminDashboardController.php:540
 * @route '/admin/seo'
 */
 const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:545
+* @see app/Http/Controllers/AdminDashboardController.php:540
 * @route '/admin/seo'
 */
 updateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reset
-* @see app/Http/Controllers/AdminDashboardController.php:189
+* @see app/Http/Controllers/AdminDashboardController.php:184
 * @route '/admin/seo'
 */
 export const reset = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -72,7 +72,7 @@ reset.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reset
-* @see app/Http/Controllers/AdminDashboardController.php:189
+* @see app/Http/Controllers/AdminDashboardController.php:184
 * @route '/admin/seo'
 */
 reset.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ reset.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reset
-* @see app/Http/Controllers/AdminDashboardController.php:189
+* @see app/Http/Controllers/AdminDashboardController.php:184
 * @route '/admin/seo'
 */
 reset.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -91,7 +91,7 @@ reset.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reset
-* @see app/Http/Controllers/AdminDashboardController.php:189
+* @see app/Http/Controllers/AdminDashboardController.php:184
 * @route '/admin/seo'
 */
 const resetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -106,7 +106,7 @@ const resetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reset
-* @see app/Http/Controllers/AdminDashboardController.php:189
+* @see app/Http/Controllers/AdminDashboardController.php:184
 * @route '/admin/seo'
 */
 resetForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

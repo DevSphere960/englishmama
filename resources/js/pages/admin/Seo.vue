@@ -24,7 +24,7 @@ type Page = {
     label: string;
     path: string | null;
     hint: string;
-    auto: { meta_title: string; meta_description: string } | null;
+    auto: Partial<Omit<Saved, 'og_image'>> | null;
     saved: Saved | null;
 };
 
@@ -116,12 +116,12 @@ const description = computed({
 
 // What Google would show right now (falls back to the automatic text)
 const shownTitle = computed(
-    () => title.value || (lang.value === 'en' ? page.value?.auto?.meta_title : '') || 'Page title',
+    () => title.value || (lang.value === 'en' ? page.value?.auto?.meta_title : page.value?.auto?.meta_title_pl) || 'Page title',
 );
 const shownDesc = computed(
     () =>
         description.value ||
-        (lang.value === 'en' ? page.value?.auto?.meta_description : '') ||
+        (lang.value === 'en' ? page.value?.auto?.meta_description : page.value?.auto?.meta_description_pl) ||
         'Write a short description. This is the text under the title on Google.',
 );
 const host = computed(() => props.siteUrl.replace(/^https?:\/\//, ''));
@@ -151,7 +151,7 @@ const checks = computed(() => [
 
 const useAuto = () => {
     if (!page.value?.auto) return;
-    form.meta_title = page.value.auto.meta_title;
+    form.meta_title = page.value.auto.meta_title ?? '';
     form.meta_description = (page.value.auto.meta_description || '').slice(0, 160);
     lang.value = 'en';
 };
@@ -327,8 +327,8 @@ const reset = () => {
                 <div class="sq-two">
                     <div class="sq-field">
                         <label for="sq-kw">Search words <em>Optional</em></label>
-                        <input id="sq-kw" v-model="form.keywords" class="a-input" placeholder="english coach, lekcje angielskiego" />
-                        <small>Words people might type into Google, separated by commas.</small>
+                        <input id="sq-kw" v-model="form.keywords" class="a-input" :placeholder="page?.auto?.keywords ?? 'angielski online dla Polaków'" />
+                        <small>Leave empty to use the grey words. Separate your own with commas.</small>
                     </div>
                     <div class="sq-field">
                         <label for="sq-og"><PhImage /> Picture for sharing <em>Optional</em></label>

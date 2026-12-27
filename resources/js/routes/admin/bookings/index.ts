@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:491
+* @see app/Http/Controllers/AdminDashboardController.php:486
 * @route '/admin/bookings/{booking}'
 */
 export const update = (args: { booking: number | { id: number } } | [booking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:491
+* @see app/Http/Controllers/AdminDashboardController.php:486
 * @route '/admin/bookings/{booking}'
 */
 update.url = (args: { booking: number | { id: number } } | [booking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ update.url = (args: { booking: number | { id: number } } | [booking: number | { 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:491
+* @see app/Http/Controllers/AdminDashboardController.php:486
 * @route '/admin/bookings/{booking}'
 */
 update.put = (args: { booking: number | { id: number } } | [booking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -59,7 +59,7 @@ update.put = (args: { booking: number | { id: number } } | [booking: number | { 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:491
+* @see app/Http/Controllers/AdminDashboardController.php:486
 * @route '/admin/bookings/{booking}'
 */
 const updateForm = (args: { booking: number | { id: number } } | [booking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -74,7 +74,7 @@ const updateForm = (args: { booking: number | { id: number } } | [booking: numbe
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:491
+* @see app/Http/Controllers/AdminDashboardController.php:486
 * @route '/admin/bookings/{booking}'
 */
 updateForm.put = (args: { booking: number | { id: number } } | [booking: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

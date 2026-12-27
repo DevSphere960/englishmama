@@ -29,7 +29,7 @@ class StudentDashboardController extends Controller
             return redirect('/coach');
         }
 
-        $email = strtolower($user->email);
+        $email = $user->confirmedEmail();
 
         $mine = fn ($q, string $column) => $q->where(fn ($w) => $w->where('user_id', $user->id)->orWhereRaw("LOWER({$column}) = ?", [$email]));
 
@@ -98,7 +98,7 @@ class StudentDashboardController extends Controller
     /** A student marks one of their own coach messages as read. */
     public function markRead(Request $request, MessageRecipient $recipient): RedirectResponse
     {
-        abort_unless(strtolower($recipient->email) === strtolower($request->user()->email), 403);
+        abort_unless(strtolower($recipient->email) === $request->user()->confirmedEmail(), 403);
 
         $recipient->update(['read_at' => $recipient->read_at ?? now()]);
 

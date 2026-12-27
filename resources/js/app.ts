@@ -27,7 +27,9 @@ const SettingsLayout = defineAsyncComponent(
 );
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // Page titles that already name the brand do not need it twice
+    title: (title) =>
+        !title ? appName : /english mama/i.test(title) ? title : `${title} - ${appName}`,
     layout: (name) => {
         const publicPages = [
             'Home',

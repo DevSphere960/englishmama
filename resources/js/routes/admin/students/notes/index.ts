@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::store
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 export const store = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::store
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 store.url = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ store.url = (args: { email: string | number } | [email: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::store
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 store.post = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ store.post = (args: { email: string | number } | [email: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::store
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 const storeForm = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const storeForm = (args: { email: string | number } | [email: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::store
-* @see app/Http/Controllers/Admin/StudentsController.php:62
+* @see app/Http/Controllers/Admin/StudentsController.php:74
 * @route '/coach/students/{email}/notes'
 */
 storeForm.post = (args: { email: string | number } | [email: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -75,7 +75,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteMethod
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 export const deleteMethod = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -90,7 +90,7 @@ deleteMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteMethod
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 deleteMethod.url = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ deleteMethod.url = (args: { note: number | { id: number } } | [note: number | { 
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteMethod
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 deleteMethod.delete = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -133,7 +133,7 @@ deleteMethod.delete = (args: { note: number | { id: number } } | [note: number |
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteMethod
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 const deleteMethodForm = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -148,7 +148,7 @@ const deleteMethodForm = (args: { note: number | { id: number } } | [note: numbe
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::deleteMethod
-* @see app/Http/Controllers/Admin/StudentsController.php:77
+* @see app/Http/Controllers/Admin/StudentsController.php:89
 * @route '/coach/notes/{note}'
 */
 deleteMethodForm.delete = (args: { note: number | { id: number } } | [note: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

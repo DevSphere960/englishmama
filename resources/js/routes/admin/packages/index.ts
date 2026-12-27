@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:459
+* @see app/Http/Controllers/AdminDashboardController.php:454
 * @route '/admin/packages'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:459
+* @see app/Http/Controllers/AdminDashboardController.php:454
 * @route '/admin/packages'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:459
+* @see app/Http/Controllers/AdminDashboardController.php:454
 * @route '/admin/packages'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:459
+* @see app/Http/Controllers/AdminDashboardController.php:454
 * @route '/admin/packages'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:459
+* @see app/Http/Controllers/AdminDashboardController.php:454
 * @route '/admin/packages'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:474
+* @see app/Http/Controllers/AdminDashboardController.php:469
 * @route '/admin/packages/{package}'
 */
 export const update = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -72,7 +72,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:474
+* @see app/Http/Controllers/AdminDashboardController.php:469
 * @route '/admin/packages/{package}'
 */
 update.url = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ update.url = (args: { package: number | { id: number } } | [packageParam: number
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:474
+* @see app/Http/Controllers/AdminDashboardController.php:469
 * @route '/admin/packages/{package}'
 */
 update.put = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -115,7 +115,7 @@ update.put = (args: { package: number | { id: number } } | [packageParam: number
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:474
+* @see app/Http/Controllers/AdminDashboardController.php:469
 * @route '/admin/packages/{package}'
 */
 const updateForm = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -130,7 +130,7 @@ const updateForm = (args: { package: number | { id: number } } | [packageParam: 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:474
+* @see app/Http/Controllers/AdminDashboardController.php:469
 * @route '/admin/packages/{package}'
 */
 updateForm.put = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -147,7 +147,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:481
+* @see app/Http/Controllers/AdminDashboardController.php:476
 * @route '/admin/packages/{package}'
 */
 export const deleteMethod = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -162,7 +162,7 @@ deleteMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:481
+* @see app/Http/Controllers/AdminDashboardController.php:476
 * @route '/admin/packages/{package}'
 */
 deleteMethod.url = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -195,7 +195,7 @@ deleteMethod.url = (args: { package: number | { id: number } } | [packageParam: 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:481
+* @see app/Http/Controllers/AdminDashboardController.php:476
 * @route '/admin/packages/{package}'
 */
 deleteMethod.delete = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -205,7 +205,7 @@ deleteMethod.delete = (args: { package: number | { id: number } } | [packagePara
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:481
+* @see app/Http/Controllers/AdminDashboardController.php:476
 * @route '/admin/packages/{package}'
 */
 const deleteMethodForm = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -220,7 +220,7 @@ const deleteMethodForm = (args: { package: number | { id: number } } | [packageP
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:481
+* @see app/Http/Controllers/AdminDashboardController.php:476
 * @route '/admin/packages/{package}'
 */
 deleteMethodForm.delete = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

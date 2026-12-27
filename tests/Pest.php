@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Package;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +45,8 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/** A package that is really for sale. Its line in the cart is ['id' => $id, ...]. */
+function sellPackage(int $id, string $name, float $price): void
 {
-    // ..
+    Package::forceCreate(['id' => $id, 'slug' => 'test-'.$id, 'name' => $name, 'category' => '1-to-1', 'price' => $price, 'description' => 'Test', 'is_active' => true]);
 }

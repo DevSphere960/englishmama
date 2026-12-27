@@ -71,11 +71,13 @@ class HandleInertiaRequests extends Middleware
             'siteSettings' => fn () => Schema::hasTable('site_settings')
                 ? SiteSetting::forVisitors()
                 : [],
+            // Students see records saved under their email only after they confirm it is theirs
+            'emailUnconfirmed' => $this->isStudent($request) && ! $request->user()->hasVerifiedEmail(),
             // Badges in the coach dashboard sidebar
             'adminCounts' => fn () => $this->adminCounts($request),
             // Numbers next to Messages and Homework in the student sidebar
             'studentUnread' => fn () => $this->isStudent($request)
-                ? MessageRecipient::whereRaw('LOWER(email) = ?', [strtolower($request->user()->email)])->whereNull('read_at')->count()
+                ? MessageRecipient::whereRaw('LOWER(email) = ?', [$request->user()->confirmedEmail()])->whereNull('read_at')->count()
                     + Chat::unread($request->user()->id, true)
                 : 0,
             'studentHomework' => fn () => $this->isStudent($request)

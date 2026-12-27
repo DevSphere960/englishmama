@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Booking extends Model
 {
     protected $fillable = [
+        'user_id',
         'student_name',
         'student_email',
         'student_phone',
@@ -32,13 +33,14 @@ class Booking extends Model
      */
     public function scopeForStudent(Builder $query, User $user): void
     {
-        $email = strtolower($user->email);
+        $email = $user->confirmedEmail();
         $programs = Enrollment::whereIn('status', ['active', 'paused'])
             ->where(fn ($q) => $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]))
             ->pluck('package_id');
 
         $query->where('status', '!=', 'cancelled')->where(fn ($q) => $q
-            ->whereRaw('LOWER(student_email) = ?', [$email])
+            ->where('user_id', $user->id)
+            ->orWhereRaw('LOWER(student_email) = ?', [$email])
             ->orWhere(fn ($g) => $g->where('lesson_type', 'group')->whereIn('package_id', $programs)));
     }
 

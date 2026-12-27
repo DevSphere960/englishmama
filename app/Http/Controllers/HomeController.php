@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\DemoLesson;
 use App\Models\Package;
-use App\Models\SeoMeta;
 use App\Models\SiteSetting;
 use App\Models\Story;
+use App\Support\Seo;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,7 +28,7 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
-        $seo = SeoMeta::where('page_key', 'home')->first();
+        $seo = Seo::page('home');
         $settings = SiteSetting::forVisitors();
 
         return Inertia::render('Home', [

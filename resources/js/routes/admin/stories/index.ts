@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:269
+* @see app/Http/Controllers/AdminDashboardController.php:264
 * @route '/admin/stories'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:269
+* @see app/Http/Controllers/AdminDashboardController.php:264
 * @route '/admin/stories'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:269
+* @see app/Http/Controllers/AdminDashboardController.php:264
 * @route '/admin/stories'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:269
+* @see app/Http/Controllers/AdminDashboardController.php:264
 * @route '/admin/stories'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::store
-* @see app/Http/Controllers/AdminDashboardController.php:269
+* @see app/Http/Controllers/AdminDashboardController.php:264
 * @route '/admin/stories'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:340
+* @see app/Http/Controllers/AdminDashboardController.php:335
 * @route '/admin/stories/{story}'
 */
 export const deleteMethod = (args: { story: number | { id: number } } | [story: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -72,7 +72,7 @@ deleteMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:340
+* @see app/Http/Controllers/AdminDashboardController.php:335
 * @route '/admin/stories/{story}'
 */
 deleteMethod.url = (args: { story: number | { id: number } } | [story: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ deleteMethod.url = (args: { story: number | { id: number } } | [story: number | 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:340
+* @see app/Http/Controllers/AdminDashboardController.php:335
 * @route '/admin/stories/{story}'
 */
 deleteMethod.delete = (args: { story: number | { id: number } } | [story: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -115,7 +115,7 @@ deleteMethod.delete = (args: { story: number | { id: number } } | [story: number
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:340
+* @see app/Http/Controllers/AdminDashboardController.php:335
 * @route '/admin/stories/{story}'
 */
 const deleteMethodForm = (args: { story: number | { id: number } } | [story: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -130,7 +130,7 @@ const deleteMethodForm = (args: { story: number | { id: number } } | [story: num
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:340
+* @see app/Http/Controllers/AdminDashboardController.php:335
 * @route '/admin/stories/{story}'
 */
 deleteMethodForm.delete = (args: { story: number | { id: number } } | [story: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

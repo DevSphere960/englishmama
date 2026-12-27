@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Enrollment;
 use App\Models\MessageRecipient;
+use App\Models\Package;
 use App\Models\StudentNote;
 use App\Models\StudentProfile;
+use App\Models\User;
 use App\Support\StudentDirectory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,9 +39,9 @@ class StudentsController extends Controller
             'messages' => MessageRecipient::with('message:id,subject,body,created_at')
                 ->whereRaw('LOWER(email) = ?', [$student['email']])->latest()->take(20)->get(),
             'stages' => StudentDirectory::STAGES,
-            'enrollments' => \App\Models\Enrollment::with('package:id,name,slug')
+            'enrollments' => Enrollment::with('package:id,name,slug')
                 ->whereRaw('LOWER(student_email) = ?', [$student['email']])->latest()->get(),
-            'packages' => \App\Models\Package::orderBy('name')->get(['id', 'name']),
+            'packages' => Package::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -57,6 +60,15 @@ class StudentsController extends Controller
         StudentProfile::updateOrCreate(['email' => strtolower($email)], $validated);
 
         return back()->with('success', 'Student profile saved.');
+    }
+
+    /** For students the coach knows personally when the confirmation email did not reach them. */
+    public function confirmEmail(string $email): RedirectResponse
+    {
+        $user = User::whereRaw('LOWER(email) = ?', [strtolower($email)])->firstOrFail();
+        $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
+
+        return back()->with('success', 'Email confirmed. The student now sees all their lessons and payments.');
     }
 
     public function storeNote(Request $request, string $email): RedirectResponse

@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 export const availableSlots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -72,7 +72,7 @@ availableSlots.definition = {
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 availableSlots.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ availableSlots.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 availableSlots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -91,7 +91,7 @@ availableSlots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 availableSlots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -101,7 +101,7 @@ availableSlots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 const availableSlotsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -111,7 +111,7 @@ const availableSlotsForm = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 availableSlotsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -121,7 +121,7 @@ availableSlotsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get
 
 /**
 * @see \App\Http\Controllers\BookingController::availableSlots
-* @see app/Http/Controllers/BookingController.php:55
+* @see app/Http/Controllers/BookingController.php:56
 * @route '/api/booking/available-slots'
 */
 availableSlotsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

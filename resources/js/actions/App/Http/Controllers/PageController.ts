@@ -343,7 +343,7 @@ category.form = categoryForm
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 export const categoryVideosMore = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -358,7 +358,7 @@ categoryVideosMore.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 categoryVideosMore.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -385,7 +385,7 @@ categoryVideosMore.url = (args: { slug: string | number } | [slug: string | numb
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 categoryVideosMore.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -395,7 +395,7 @@ categoryVideosMore.get = (args: { slug: string | number } | [slug: string | numb
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 categoryVideosMore.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -405,7 +405,7 @@ categoryVideosMore.head = (args: { slug: string | number } | [slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 const categoryVideosMoreForm = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -415,7 +415,7 @@ const categoryVideosMoreForm = (args: { slug: string | number } | [slug: string 
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 categoryVideosMoreForm.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -425,7 +425,7 @@ categoryVideosMoreForm.get = (args: { slug: string | number } | [slug: string | 
 
 /**
 * @see \App\Http\Controllers\PageController::categoryVideosMore
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 categoryVideosMoreForm.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -442,7 +442,7 @@ categoryVideosMore.form = categoryVideosMoreForm
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 export const packageDetail = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -457,7 +457,7 @@ packageDetail.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 packageDetail.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -484,7 +484,7 @@ packageDetail.url = (args: { slug: string | number } | [slug: string | number ] 
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 packageDetail.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -494,7 +494,7 @@ packageDetail.get = (args: { slug: string | number } | [slug: string | number ] 
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 packageDetail.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -504,7 +504,7 @@ packageDetail.head = (args: { slug: string | number } | [slug: string | number ]
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 const packageDetailForm = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -514,7 +514,7 @@ const packageDetailForm = (args: { slug: string | number } | [slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 packageDetailForm.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -524,7 +524,7 @@ packageDetailForm.get = (args: { slug: string | number } | [slug: string | numbe
 
 /**
 * @see \App\Http\Controllers\PageController::packageDetail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 packageDetailForm.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -541,7 +541,7 @@ packageDetail.form = packageDetailForm
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 const materialDetail21dd3e3cca47f3be9836d19e8e64c403 = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -556,7 +556,7 @@ materialDetail21dd3e3cca47f3be9836d19e8e64c403.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 materialDetail21dd3e3cca47f3be9836d19e8e64c403.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -583,7 +583,7 @@ materialDetail21dd3e3cca47f3be9836d19e8e64c403.url = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 materialDetail21dd3e3cca47f3be9836d19e8e64c403.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -593,7 +593,7 @@ materialDetail21dd3e3cca47f3be9836d19e8e64c403.get = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 materialDetail21dd3e3cca47f3be9836d19e8e64c403.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -603,7 +603,7 @@ materialDetail21dd3e3cca47f3be9836d19e8e64c403.head = (args: { slug: string | nu
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 const materialDetail21dd3e3cca47f3be9836d19e8e64c403Form = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -613,7 +613,7 @@ const materialDetail21dd3e3cca47f3be9836d19e8e64c403Form = (args: { slug: string
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 materialDetail21dd3e3cca47f3be9836d19e8e64c403Form.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -623,7 +623,7 @@ materialDetail21dd3e3cca47f3be9836d19e8e64c403Form.get = (args: { slug: string |
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/material/{slug}'
 */
 materialDetail21dd3e3cca47f3be9836d19e8e64c403Form.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -639,7 +639,7 @@ materialDetail21dd3e3cca47f3be9836d19e8e64c403Form.head = (args: { slug: string 
 materialDetail21dd3e3cca47f3be9836d19e8e64c403.form = materialDetail21dd3e3cca47f3be9836d19e8e64c403Form
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 const materialDetailfc435cef6f8b3eda52ec43a2d1a50e20 = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -654,7 +654,7 @@ materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -681,7 +681,7 @@ materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.url = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -691,7 +691,7 @@ materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.get = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -701,7 +701,7 @@ materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.head = (args: { slug: string | nu
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 const materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -711,7 +711,7 @@ const materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form = (args: { slug: string
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -721,7 +721,7 @@ materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form.get = (args: { slug: string |
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/materials/{slug}'
 */
 materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -737,7 +737,7 @@ materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form.head = (args: { slug: string 
 materialDetailfc435cef6f8b3eda52ec43a2d1a50e20.form = materialDetailfc435cef6f8b3eda52ec43a2d1a50e20Form
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 const materialDetail94060ffc9b90583d7b91a8a9c4436f24 = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -752,7 +752,7 @@ materialDetail94060ffc9b90583d7b91a8a9c4436f24.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 materialDetail94060ffc9b90583d7b91a8a9c4436f24.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -779,7 +779,7 @@ materialDetail94060ffc9b90583d7b91a8a9c4436f24.url = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 materialDetail94060ffc9b90583d7b91a8a9c4436f24.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -789,7 +789,7 @@ materialDetail94060ffc9b90583d7b91a8a9c4436f24.get = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 materialDetail94060ffc9b90583d7b91a8a9c4436f24.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -799,7 +799,7 @@ materialDetail94060ffc9b90583d7b91a8a9c4436f24.head = (args: { slug: string | nu
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 const materialDetail94060ffc9b90583d7b91a8a9c4436f24Form = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -809,7 +809,7 @@ const materialDetail94060ffc9b90583d7b91a8a9c4436f24Form = (args: { slug: string
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 materialDetail94060ffc9b90583d7b91a8a9c4436f24Form.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -819,7 +819,7 @@ materialDetail94060ffc9b90583d7b91a8a9c4436f24Form.get = (args: { slug: string |
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/pdf/{slug}'
 */
 materialDetail94060ffc9b90583d7b91a8a9c4436f24Form.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -835,7 +835,7 @@ materialDetail94060ffc9b90583d7b91a8a9c4436f24Form.head = (args: { slug: string 
 materialDetail94060ffc9b90583d7b91a8a9c4436f24.form = materialDetail94060ffc9b90583d7b91a8a9c4436f24Form
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 const materialDetail8de39c062596365d20c5a22ffdb26ec3 = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -850,7 +850,7 @@ materialDetail8de39c062596365d20c5a22ffdb26ec3.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 materialDetail8de39c062596365d20c5a22ffdb26ec3.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -877,7 +877,7 @@ materialDetail8de39c062596365d20c5a22ffdb26ec3.url = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 materialDetail8de39c062596365d20c5a22ffdb26ec3.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -887,7 +887,7 @@ materialDetail8de39c062596365d20c5a22ffdb26ec3.get = (args: { slug: string | num
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 materialDetail8de39c062596365d20c5a22ffdb26ec3.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -897,7 +897,7 @@ materialDetail8de39c062596365d20c5a22ffdb26ec3.head = (args: { slug: string | nu
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 const materialDetail8de39c062596365d20c5a22ffdb26ec3Form = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -907,7 +907,7 @@ const materialDetail8de39c062596365d20c5a22ffdb26ec3Form = (args: { slug: string
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 materialDetail8de39c062596365d20c5a22ffdb26ec3Form.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -917,7 +917,7 @@ materialDetail8de39c062596365d20c5a22ffdb26ec3Form.get = (args: { slug: string |
 
 /**
 * @see \App\Http\Controllers\PageController::materialDetail
-* @see app/Http/Controllers/PageController.php:189
+* @see app/Http/Controllers/PageController.php:181
 * @route '/worksheet/{slug}'
 */
 materialDetail8de39c062596365d20c5a22ffdb26ec3Form.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

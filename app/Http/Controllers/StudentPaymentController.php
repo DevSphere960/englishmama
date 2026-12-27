@@ -51,7 +51,7 @@ class StudentPaymentController extends Controller
     {
         $user = $request->user();
         abort_unless(
-            $payment->user_id === $user->id || strtolower($payment->student_email) === strtolower($user->email),
+            $payment->user_id === $user->id || strtolower($payment->student_email) === $user->confirmedEmail(),
             404,
         );
 

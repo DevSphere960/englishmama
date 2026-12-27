@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StudentSpaceController::request
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 export const request = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ request.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::request
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 request.url = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ request.url = (args: { package: number | { id: number } } | [packageParam: numbe
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::request
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 request.post = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ request.post = (args: { package: number | { id: number } } | [packageParam: numb
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::request
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 const requestForm = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ const requestForm = (args: { package: number | { id: number } } | [packageParam:
 
 /**
 * @see \App\Http\Controllers\StudentSpaceController::request
-* @see app/Http/Controllers/StudentSpaceController.php:199
+* @see app/Http/Controllers/StudentSpaceController.php:200
 * @route '/student/packages/{package}/request'
 */
 requestForm.post = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

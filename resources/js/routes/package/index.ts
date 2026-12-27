@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 export const detail = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ detail.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 detail.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ detail.url = (args: { slug: string | number } | [slug: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 detail.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ detail.get = (args: { slug: string | number } | [slug: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 detail.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ detail.head = (args: { slug: string | number } | [slug: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 const detailForm = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const detailForm = (args: { slug: string | number } | [slug: string | number ] |
 
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 detailForm.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ detailForm.get = (args: { slug: string | number } | [slug: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\PageController::detail
-* @see app/Http/Controllers/PageController.php:138
+* @see app/Http/Controllers/PageController.php:137
 * @route '/package/{slug}'
 */
 detailForm.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

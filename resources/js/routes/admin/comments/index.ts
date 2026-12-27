@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:524
+* @see app/Http/Controllers/AdminDashboardController.php:519
 * @route '/admin/comments/{comment}'
 */
 export const update = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:524
+* @see app/Http/Controllers/AdminDashboardController.php:519
 * @route '/admin/comments/{comment}'
 */
 update.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ update.url = (args: { comment: number | { id: number } } | [comment: number | { 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:524
+* @see app/Http/Controllers/AdminDashboardController.php:519
 * @route '/admin/comments/{comment}'
 */
 update.put = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -59,7 +59,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:524
+* @see app/Http/Controllers/AdminDashboardController.php:519
 * @route '/admin/comments/{comment}'
 */
 const updateForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -74,7 +74,7 @@ const updateForm = (args: { comment: number | { id: number } } | [comment: numbe
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::update
-* @see app/Http/Controllers/AdminDashboardController.php:524
+* @see app/Http/Controllers/AdminDashboardController.php:519
 * @route '/admin/comments/{comment}'
 */
 updateForm.put = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -91,7 +91,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:535
+* @see app/Http/Controllers/AdminDashboardController.php:530
 * @route '/admin/comments/{comment}'
 */
 export const deleteMethod = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -106,7 +106,7 @@ deleteMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:535
+* @see app/Http/Controllers/AdminDashboardController.php:530
 * @route '/admin/comments/{comment}'
 */
 deleteMethod.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -139,7 +139,7 @@ deleteMethod.url = (args: { comment: number | { id: number } } | [comment: numbe
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:535
+* @see app/Http/Controllers/AdminDashboardController.php:530
 * @route '/admin/comments/{comment}'
 */
 deleteMethod.delete = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -149,7 +149,7 @@ deleteMethod.delete = (args: { comment: number | { id: number } } | [comment: nu
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:535
+* @see app/Http/Controllers/AdminDashboardController.php:530
 * @route '/admin/comments/{comment}'
 */
 const deleteMethodForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -164,7 +164,7 @@ const deleteMethodForm = (args: { comment: number | { id: number } } | [comment:
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::deleteMethod
-* @see app/Http/Controllers/AdminDashboardController.php:535
+* @see app/Http/Controllers/AdminDashboardController.php:530
 * @route '/admin/comments/{comment}'
 */
 deleteMethodForm.delete = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

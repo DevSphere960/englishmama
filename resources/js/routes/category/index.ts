@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 export const videos = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ videos.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 videos.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ videos.url = (args: { slug: string | number } | [slug: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 videos.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ videos.get = (args: { slug: string | number } | [slug: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 videos.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ videos.head = (args: { slug: string | number } | [slug: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 const videosForm = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const videosForm = (args: { slug: string | number } | [slug: string | number ] |
 
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 videosForm.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ videosForm.get = (args: { slug: string | number } | [slug: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\PageController::videos
-* @see app/Http/Controllers/PageController.php:130
+* @see app/Http/Controllers/PageController.php:129
 * @route '/category/{slug}/videos'
 */
 videosForm.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

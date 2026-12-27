@@ -6,6 +6,7 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EnglishMamaSeeder extends Seeder
 {
@@ -16,7 +17,8 @@ class EnglishMamaSeeder extends Seeder
             ['email' => 'coach@englishmama.co.uk'],
             [
                 'name' => 'Magda & Marta (English MaMa)',
-                'password' => Hash::make('password123'),
+                // The easy demo password exists only on a local computer. On a server, use "Forgot password".
+                'password' => Hash::make(app()->environment('local', 'testing') ? 'password123' : Str::random(40)),
                 'role' => 'admin',
                 'phone' => '+44 7700 900077',
             ]

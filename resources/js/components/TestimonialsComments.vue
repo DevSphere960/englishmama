@@ -327,12 +327,11 @@ const submitComment = async () => {
             );
         }
 
-        commentsList.value.unshift(data.comment);
         status.value = {
             type: 'success',
             text: L(
-                'Thank you! Your review is now live.',
-                'Dziękujemy! Twoja opinia została opublikowana.',
+                'Thank you! Your review will appear here after we read it.',
+                'Dziękujemy! Opinia pojawi się tutaj, gdy ją przeczytamy.',
             ),
         };
         name.value = '';

@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\LearningMaterial;
 use App\Models\Order;
 use App\Models\Package;
-use App\Models\SeoMeta;
 use App\Models\SiteSetting;
+use App\Support\Seo;
 use App\Support\ShopContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,7 +75,7 @@ class ShopController extends Controller
             'packages' => $packages,
             'content' => ShopContent::get(),
             'owned' => $this->ownedIds($request),
-            'seo' => SeoMeta::where('page_key', 'shop')->first(),
+            'seo' => Seo::page('shop'),
             'settings' => SiteSetting::forVisitors(),
             'q' => Str::limit((string) $request->query('q', ''), 80, ''),
         ]);
@@ -122,7 +122,7 @@ class ShopController extends Controller
             return [];
         }
 
-        $email = strtolower($user->email);
+        $email = $user->confirmedEmail();
 
         return Order::where('payment_status', 'completed')
             ->where(fn ($q) => $q->where('user_id', $user->id)->orWhereRaw('LOWER(customer_email) = ?', [$email]))

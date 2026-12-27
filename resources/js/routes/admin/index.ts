@@ -754,7 +754,7 @@ payments.form = paymentsForm
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 export const students = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -769,7 +769,7 @@ students.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 students.url = (options?: RouteQueryOptions) => {
@@ -778,7 +778,7 @@ students.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 students.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -788,7 +788,7 @@ students.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 students.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -798,7 +798,7 @@ students.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 const studentsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -808,7 +808,7 @@ const studentsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 studentsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -818,7 +818,7 @@ studentsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Admin\StudentsController::students
-* @see app/Http/Controllers/Admin/StudentsController.php:18
+* @see app/Http/Controllers/Admin/StudentsController.php:21
 * @route '/coach/students'
 */
 studentsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1240,7 +1240,7 @@ messages.form = messagesForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 export const categories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1255,7 +1255,7 @@ categories.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 categories.url = (options?: RouteQueryOptions) => {
@@ -1264,7 +1264,7 @@ categories.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 categories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1274,7 +1274,7 @@ categories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1284,7 +1284,7 @@ categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 const categoriesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1294,7 +1294,7 @@ const categoriesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'>
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 categoriesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1304,7 +1304,7 @@ categoriesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::categories
-* @see app/Http/Controllers/AdminDashboardController.php:29
+* @see app/Http/Controllers/AdminDashboardController.php:30
 * @route '/coach/categories'
 */
 categoriesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1321,7 +1321,7 @@ categories.form = categoriesForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 export const stories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1336,7 +1336,7 @@ stories.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 stories.url = (options?: RouteQueryOptions) => {
@@ -1345,7 +1345,7 @@ stories.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 stories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1355,7 +1355,7 @@ stories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 stories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1365,7 +1365,7 @@ stories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 const storiesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1375,7 +1375,7 @@ const storiesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 storiesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1385,7 +1385,7 @@ storiesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::stories
-* @see app/Http/Controllers/AdminDashboardController.php:92
+* @see app/Http/Controllers/AdminDashboardController.php:93
 * @route '/coach/stories'
 */
 storiesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1402,7 +1402,7 @@ stories.form = storiesForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 export const worksheets = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1417,7 +1417,7 @@ worksheets.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 worksheets.url = (options?: RouteQueryOptions) => {
@@ -1426,7 +1426,7 @@ worksheets.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 worksheets.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1436,7 +1436,7 @@ worksheets.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 worksheets.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1446,7 +1446,7 @@ worksheets.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 const worksheetsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1456,7 +1456,7 @@ const worksheetsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'>
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 worksheetsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1466,7 +1466,7 @@ worksheetsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::worksheets
-* @see app/Http/Controllers/AdminDashboardController.php:101
+* @see app/Http/Controllers/AdminDashboardController.php:102
 * @route '/coach/worksheets'
 */
 worksheetsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1564,7 +1564,7 @@ demoLessons.form = demoLessonsForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 export const packages = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1579,7 +1579,7 @@ packages.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 packages.url = (options?: RouteQueryOptions) => {
@@ -1588,7 +1588,7 @@ packages.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 packages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1598,7 +1598,7 @@ packages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 packages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1608,7 +1608,7 @@ packages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 const packagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1618,7 +1618,7 @@ const packagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 packagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1628,7 +1628,7 @@ packagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::packages
-* @see app/Http/Controllers/AdminDashboardController.php:110
+* @see app/Http/Controllers/AdminDashboardController.php:111
 * @route '/coach/packages'
 */
 packagesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1645,7 +1645,7 @@ packages.form = packagesForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 export const reviews = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1660,7 +1660,7 @@ reviews.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 reviews.url = (options?: RouteQueryOptions) => {
@@ -1669,7 +1669,7 @@ reviews.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 reviews.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1679,7 +1679,7 @@ reviews.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 reviews.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1689,7 +1689,7 @@ reviews.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 const reviewsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1699,7 +1699,7 @@ const reviewsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 reviewsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1709,7 +1709,7 @@ reviewsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::reviews
-* @see app/Http/Controllers/AdminDashboardController.php:118
+* @see app/Http/Controllers/AdminDashboardController.php:119
 * @route '/coach/reviews'
 */
 reviewsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1726,7 +1726,7 @@ reviews.form = reviewsForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 export const seo = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1741,7 +1741,7 @@ seo.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 seo.url = (options?: RouteQueryOptions) => {
@@ -1750,7 +1750,7 @@ seo.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 seo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1760,7 +1760,7 @@ seo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 seo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1770,7 +1770,7 @@ seo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 const seoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1780,7 +1780,7 @@ const seoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 seoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1790,7 +1790,7 @@ seoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::seo
-* @see app/Http/Controllers/AdminDashboardController.php:125
+* @see app/Http/Controllers/AdminDashboardController.php:126
 * @route '/coach/seo'
 */
 seoForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1807,7 +1807,7 @@ seo.form = seoForm
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 export const settings = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1822,7 +1822,7 @@ settings.definition = {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 settings.url = (options?: RouteQueryOptions) => {
@@ -1831,7 +1831,7 @@ settings.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1841,7 +1841,7 @@ settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1851,7 +1851,7 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1861,7 +1861,7 @@ const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1871,7 +1871,7 @@ settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\AdminDashboardController::settings
-* @see app/Http/Controllers/AdminDashboardController.php:197
+* @see app/Http/Controllers/AdminDashboardController.php:192
 * @route '/coach/settings'
 */
 settingsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

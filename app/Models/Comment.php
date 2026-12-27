@@ -20,6 +20,9 @@ class Comment extends Model
         'is_approved',
     ];
 
+    /** Never sent to visitors. The coach's Reviews page asks for them. */
+    protected $hidden = ['email', 'user_id'];
+
     protected $casts = [
         'rating' => 'integer',
         'likes' => 'integer',

@@ -5,13 +5,14 @@ use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
 beforeEach(function () {
+    sellPackage(9001, 'Group Speaking Club', 18);
     $this->withoutMiddleware(PreventRequestForgery::class);
 });
 
 $basket = [
     'customer_name' => 'Guest Buyer',
     'customer_email' => 'guest@example.pl',
-    'items' => [['name' => 'Group Speaking Club', 'price' => 18.00, 'quantity' => 1]],
+    'items' => [['id' => 9001, 'name' => 'Group Speaking Club', 'price' => 18.00, 'quantity' => 1]],
 ];
 
 test('a visitor who is not signed in cannot start a payment', function () use ($basket) {

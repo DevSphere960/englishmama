@@ -86,6 +86,11 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
+        // Sign-up, "forgot password" and password checks: stops mass sign-ups, email floods and guessing
+        RateLimiter::for('account-forms', fn (Request $request) => $request->isMethod('post') && $request->is('register', 'forgot-password', 'reset-password', 'user/confirm-password')
+            ? Limit::perMinute(10)->by('account-forms|'.$request->path().'|'.$request->ip())
+            : Limit::none());
+
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });

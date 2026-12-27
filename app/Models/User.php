@@ -61,6 +61,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
+    /**
+     * The email used to find a student's older lessons, payments and messages.
+     * Until the person proves the address is theirs it matches nothing, so nobody
+     * can register with someone else's email and read their records.
+     */
+    public function confirmedEmail(): string
+    {
+        return $this->hasVerifiedEmail() ? strtolower($this->email) : '(not confirmed)';
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, ['admin', 'coach']);

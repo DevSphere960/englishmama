@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\LearningMaterial;
 use App\Models\Package;
 use App\Models\Story;
@@ -65,7 +66,7 @@ test('the old packages address forwards to the shop and keeps the cart open', fu
 });
 
 test('the shop never sends private lesson file or video addresses', function () {
-    App\Models\Package::create(['slug' => 'secret-pack', 'name' => 'Secret Pack', 'category' => '1-to-1', 'price' => 20, 'description' => 'Test', 'pdf_url' => '/storage/private/notes.pdf', 'video_url' => '/storage/private/v.mp4', 'is_active' => true]);
+    Package::create(['slug' => 'secret-pack', 'name' => 'Secret Pack', 'category' => '1-to-1', 'price' => 20, 'description' => 'Test', 'pdf_url' => '/storage/private/notes.pdf', 'video_url' => '/storage/private/v.mp4', 'is_active' => true]);
 
     $this->get('/shop')->assertInertia(fn ($p) => $p
         ->has('packages', 1)
@@ -158,18 +159,24 @@ test('comments api allows posting and liking comments', function () {
     $postResponse->assertStatus(200);
     $commentId = $postResponse->json('comment.id');
 
+    // A new review waits for the coach, so strangers cannot publish on the site
+    $this->postJson("/api/comments/{$commentId}/like")->assertNotFound();
+    Comment::whereKey($commentId)->update(['is_approved' => true]);
+
     $likeResponse = $this->postJson("/api/comments/{$commentId}/like");
     $likeResponse->assertStatus(200);
     $likeResponse->assertJson(['success' => true, 'likes' => 1]);
 });
 
 test('paypal checkout create and capture apis work', function () {
+    config(['services.paypal.client_id' => null, 'services.paypal.secret' => null]); // never contact PayPal from a test
+    sellPackage(9001, 'Group Speaking Club', 18);
     $this->actingAs(User::factory()->create(['role' => 'student']));
     $createResponse = $this->postJson('/api/checkout/paypal/create', [
         'customer_name' => 'Piotr Nowak',
         'customer_email' => 'piotr@example.pl',
         'items' => [
-            ['name' => '1-to-1 Intensive Coaching', 'price' => 35.00, 'quantity' => 1],
+            ['id' => 9001, 'quantity' => 1],
         ],
     ]);
 
@@ -179,7 +186,7 @@ test('paypal checkout create and capture apis work', function () {
 
     $captureResponse = $this->postJson('/api/checkout/paypal/capture', [
         'order_number' => $orderNumber,
-        'paypal_order_id' => 'PAYPAL-TEST-1234',
+        'paypal_order_id' => $createResponse->json('paypal_order_id'),
     ]);
 
     $captureResponse->assertStatus(200);
@@ -190,12 +197,13 @@ test('paypal checkout create and capture apis work', function () {
 });
 
 test('stripe checkout api creates completed order', function () {
+    sellPackage(9001, 'Group Speaking Club', 18);
     $this->actingAs(User::factory()->create(['role' => 'student']));
     $response = $this->postJson('/api/checkout/stripe', [
         'customer_name' => 'Ewa Dąbrowska',
         'customer_email' => 'ewa@example.pl',
         'items' => [
-            ['name' => 'Group Speaking Club', 'price' => 18.00, 'quantity' => 2],
+            ['id' => 9001, 'quantity' => 2],
         ],
     ]);
 

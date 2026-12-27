@@ -51,7 +51,18 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            {{-- Written by the server so Google and WhatsApp link previews see it without running scripts --}}
+            @php($seo = $page['props']['seo'] ?? null)
+            <title data-inertia="">{{ data_get($seo, 'meta_title') ?: config('app.name', 'Laravel') }}</title>
+            @if (is_array($seo) && filled($seo['meta_description'] ?? null))
+                <meta data-inertia="description" name="description" content="{{ $seo['meta_description'] }}">
+                <meta data-inertia="keywords" name="keywords" content="{{ $seo['keywords'] ?? '' }}">
+                <meta data-inertia="og:title" property="og:title" content="{{ $seo['meta_title'] ?? '' }}">
+                <meta data-inertia="og:description" property="og:description" content="{{ $seo['meta_description'] }}">
+                @if (filled($seo['og_image'] ?? null))
+                    <meta data-inertia="og:image" property="og:image" content="{{ url($seo['og_image']) }}">
+                @endif
+            @endif
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

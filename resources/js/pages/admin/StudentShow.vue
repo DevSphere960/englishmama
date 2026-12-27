@@ -149,6 +149,16 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
                 class="a-btn"
                 ><PhWhatsappLogo /> WhatsApp</a
             >
+            <Link
+                v-if="student.has_account && !student.email_confirmed"
+                :href="`/coach/students/${enc}/confirm-email`"
+                method="post"
+                as="button"
+                class="a-btn"
+                title="Only if you know this address belongs to the student"
+                preserve-scroll
+                >Confirm Email</Link
+            >
             <Link v-if="student.user_id" :href="`/coach/chat?student=${student.user_id}`" class="a-btn">Open Chat</Link>
             <Link :href="`/coach/messages?to=${enc}`" class="a-btn yellow"
                 ><PhPaperPlaneTilt /> Send Message</Link
