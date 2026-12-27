@@ -75,7 +75,7 @@ class PageController extends Controller
             ->get();
 
         $packages = Package::where('is_active', true)
-            ->where('category', 'like', "%{$slug}%")
+            ->whereLike('category', "%{$slug}%")
             ->get();
 
         $videoPage = $this->categoryVideos($slug, 0);

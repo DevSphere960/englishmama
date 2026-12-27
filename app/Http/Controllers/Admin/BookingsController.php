@@ -23,9 +23,9 @@ class BookingsController extends Controller
             ->when($when === 'past', fn ($b) => $b->whereDate('booking_date', '<', $today)->orderByDesc('booking_date'))
             ->when($when === 'all', fn ($b) => $b->orderByDesc('booking_date'))
             ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w
-                ->where('student_name', 'like', "%{$q}%")
-                ->orWhere('student_email', 'like', "%{$q}%")
-                ->orWhere('student_phone', 'like', "%{$q}%")))
+                ->whereLike('student_name', "%{$q}%")
+                ->orWhereLike('student_email', "%{$q}%")
+                ->orWhereLike('student_phone', "%{$q}%")))
             ->limit(300)
             ->get();
 
