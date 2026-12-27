@@ -61,6 +61,7 @@ class CalendarController extends Controller
                 'enquiries' => Enquiry::where('status', 'new')->count(),
                 'bankInvoices' => BankPayment::where('status', 'pending')->count(),
             ],
+            'packages' => \App\Models\Package::orderBy('name')->get(['id', 'name']),
             'slots' => Availability::grid(),
             'weekly' => Availability::weekly(),
         ]);
@@ -75,6 +76,7 @@ class CalendarController extends Controller
             'student_name' => ($isGroup ? 'nullable' : 'required').'|string|max:100',
             'student_email' => ($isGroup ? 'nullable' : 'required').'|email|max:150',
             'group_size' => 'nullable|integer|min:1|max:500',
+            'package_id' => 'nullable|integer|exists:packages,id',
             'enquiry_id' => 'nullable|integer|exists:enquiries,id',
             'student_phone' => 'nullable|string|max:40',
             'booking_date' => 'required|date',
@@ -184,6 +186,7 @@ class CalendarController extends Controller
             'student_email' => ($isGroup ? 'nullable' : 'required').'|email|max:150',
             'student_phone' => 'nullable|string|max:40',
             'group_size' => 'nullable|integer|min:1|max:500',
+            'package_id' => 'nullable|integer|exists:packages,id',
             'booking_date' => 'required|date',
             'time_slot' => ['required', 'string', Availability::rule()],
             'lesson_type' => 'required|string|max:50',
@@ -201,6 +204,7 @@ class CalendarController extends Controller
             $validated['student_name'] = filled($validated['student_name'] ?? null) ? $validated['student_name'] : 'Group class';
         } else {
             $validated['group_size'] = null;
+            $validated['package_id'] = null;
         }
         $validated['english_level'] = $validated['english_level'] ?? $booking->english_level;
 

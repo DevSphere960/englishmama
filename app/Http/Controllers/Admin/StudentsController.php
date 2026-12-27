@@ -36,6 +36,9 @@ class StudentsController extends Controller
             'messages' => MessageRecipient::with('message:id,subject,body,created_at')
                 ->whereRaw('LOWER(email) = ?', [$student['email']])->latest()->take(20)->get(),
             'stages' => StudentDirectory::STAGES,
+            'enrollments' => \App\Models\Enrollment::with('package:id,name,slug')
+                ->whereRaw('LOWER(student_email) = ?', [$student['email']])->latest()->get(),
+            'packages' => \App\Models\Package::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

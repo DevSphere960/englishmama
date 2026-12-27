@@ -826,6 +826,7 @@ const blockHere = (date: string, slot: string | null) => {
         :slot="formTarget?.slot ?? ''"
         :prefill="enquiryPerson"
         :booking="editBooking"
+        :packages="packages"
         @close="closeForm"
         @saved="clearEnquiry"
         @block="blockHere"

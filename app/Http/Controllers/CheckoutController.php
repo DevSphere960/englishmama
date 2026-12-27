@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Support\Enrollments;
 use App\Support\Autoresponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -320,6 +321,7 @@ class CheckoutController extends Controller
             ]);
             $this->countCouponUse($order);
             $this->sendReceipts($order);
+            Enrollments::fromOrder($order->fresh());
         }
 
         return response()->json([
@@ -382,6 +384,7 @@ class CheckoutController extends Controller
 
         $this->countCouponUse($order);
         $this->sendReceipts($order);
+        Enrollments::fromOrder($order);
 
         return response()->json([
             'success' => true,

@@ -30,6 +30,7 @@ const props = defineProps<{
     };
     students: Array<{ name: string; email: string }>;
     currencies: string[];
+    packages: Array<{ id: number; name: string }>;
 }>();
 
 const tab = ref<'paypal' | 'bank'>('paypal');
@@ -87,6 +88,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const blank = () => ({
     student_name: '',
     student_email: '',
+    package_id: '' as number | string,
     amount: '' as number | string,
     currency: 'GBP',
     paid_on: today(),
@@ -129,7 +131,10 @@ const save = () =>
     });
 
 const setStatus = (b: Record<string, any>, status: string) =>
-    router.put(`/coach/payments/${b.id}`, { status }, { preserveScroll: true });
+    router.put(`/coach/payments/${b.id}`, { status, package_id: b.package_id ?? null }, { preserveScroll: true });
+// Choose or change which program a transfer pays for (enrolls the student once it is received)
+const setProgram = (b: Record<string, any>, e: Event) =>
+    router.put(`/coach/payments/${b.id}`, { status: b.status, package_id: (e.target as HTMLSelectElement).value || null }, { preserveScroll: true });
 const remove = (b: Record<string, any>) => {
     if (window.confirm(`Delete the payment from ${b.student_name}? The uploaded invoice is deleted too.`))
         router.delete(`/coach/payments/${b.id}`, { preserveScroll: true });
@@ -258,6 +263,7 @@ const remove = (b: Record<string, any>) => {
                         <th>Date paid</th>
                         <th>Student</th>
                         <th class="num">Amount</th>
+                        <th>Program</th>
                         <th>Bank reference</th>
                         <th>Invoice</th>
                         <th>Status</th>
@@ -273,6 +279,12 @@ const remove = (b: Record<string, any>) => {
                             <div class="a-dim">Added by {{ b.uploaded_by === 'coach' ? 'you' : 'the student' }}</div>
                         </td>
                         <td class="num a-strong">{{ money(b.amount, b.currency) }}</td>
+                        <td>
+                            <select class="a-input ph-prog" :value="b.package_id ?? ''" :aria-label="`Program for ${b.student_name}`" @change="setProgram(b, $event)">
+                                <option value="">No program</option>
+                                <option v-for="p in packages" :key="p.id" :value="p.id">{{ p.name }}</option>
+                            </select>
+                        </td>
                         <td>
                             <div class="ph-ref">{{ b.reference || '—' }}</div>
                             <div v-if="b.note" class="a-dim ph-note" :title="b.note">{{ b.note }}</div>
@@ -350,6 +362,14 @@ const remove = (b: Record<string, any>) => {
                         <input id="pm-date" v-model="form.paid_on" type="date" :max="today()" class="a-input" required />
                         <span v-if="form.errors.paid_on" class="a-error">{{ form.errors.paid_on }}</span>
                     </div>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-prog">Program <em>Optional</em></label>
+                    <select id="pm-prog" v-model="form.package_id" class="a-input">
+                        <option value="">Not for a program</option>
+                        <option v-for="p in packages" :key="p.id" :value="p.id">{{ p.name }}</option>
+                    </select>
+                    <small class="a-dim">When the payment is marked received, the student is enrolled in this program.</small>
                 </div>
                 <div class="pm-field">
                     <label for="pm-ref">Bank reference <em>Optional</em></label>
@@ -715,4 +735,5 @@ const remove = (b: Record<string, any>) => {
     font-size: 12.5px;
     color: var(--a-muted);
 }
+.ph-prog { min-width: 150px; max-width: 200px; padding: 7px 10px; font-size: 13px; }
 </style>

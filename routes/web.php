@@ -148,6 +148,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/students/{email}', [StudentsController::class, 'show'])->where('email', '[^/]+')->name('admin.students.show');
     Route::put('/coach/students/{email}', [StudentsController::class, 'update'])->where('email', '[^/]+')->name('admin.students.update');
     Route::post('/coach/students/{email}/notes', [StudentsController::class, 'storeNote'])->where('email', '[^/]+')->name('admin.students.notes.store');
+    Route::post('/admin/enrollments', [\App\Http\Controllers\Admin\EnrollmentController::class, 'store'])->name('admin.enrollments.store');
+    Route::put('/admin/enrollments/{enrollment}', [\App\Http\Controllers\Admin\EnrollmentController::class, 'update'])->name('admin.enrollments.update');
+    Route::delete('/admin/enrollments/{enrollment}', [\App\Http\Controllers\Admin\EnrollmentController::class, 'destroy'])->name('admin.enrollments.delete');
     Route::delete('/coach/notes/{note}', [StudentsController::class, 'deleteNote'])->name('admin.students.notes.delete');
 
     Route::get('/coach/revenue', [RevenueController::class, 'index'])->name('admin.revenue');

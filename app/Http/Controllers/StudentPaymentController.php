@@ -17,6 +17,7 @@ class StudentPaymentController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
+            'package_id' => 'nullable|integer|exists:packages,id',
             'amount' => 'required|numeric|min:0.01|max:1000000',
             'currency' => 'required|in:'.implode(',', PaymentHistoryController::CURRENCIES),
             'paid_on' => 'required|date|before_or_equal:today',

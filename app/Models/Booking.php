@@ -15,6 +15,7 @@ class Booking extends Model
         'timezone',
         'lesson_type',
         'group_size',
+        'package_id',
         'enquiry_id',
         'platform',
         'english_level',

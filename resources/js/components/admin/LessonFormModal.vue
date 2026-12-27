@@ -21,6 +21,7 @@ const props = defineProps<{
     date: string;
     slot: string;
     booking?: Record<string, any> | null;
+    packages?: Array<{ id: number; name: string }>;
     prefill?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;
 }>();
 const emit = defineEmits<{ close: []; saved: []; block: [date: string, slot: string] }>();
@@ -39,6 +40,7 @@ const form = useForm({
     time_slot: props.slot,
     lesson_type: '1to1',
     group_size: '' as string | number,
+    package_id: '' as string | number,
     enquiry_id: null as number | null,
     platform: 'zoom',
     english_level: LEVELS[1],
@@ -88,6 +90,7 @@ watch(
             setTime(b.time_slot);
             form.lesson_type = b.lesson_type ?? '1to1';
             form.group_size = b.group_size ?? '';
+            form.package_id = b.package_id ?? '';
             form.platform = b.platform ?? 'zoom';
             form.english_level = b.english_level ?? LEVELS[1];
             form.meeting_link = b.meeting_link ?? '';
@@ -245,6 +248,14 @@ const save = () => {
                             class="a-input"
                             placeholder="e.g. 8"
                         />
+                    </div>
+                    <div v-if="isGroup && packages?.length" class="lf-field">
+                        <label for="lf-prog">Which program is it for? <em>Optional</em></label>
+                        <select id="lf-prog" v-model="form.package_id" class="a-input">
+                            <option value="">Not for one program</option>
+                            <option v-for="p in packages" :key="p.id" :value="p.id">{{ p.name }}</option>
+                        </select>
+                        <span class="lf-hint">Students enrolled in this program will see the class in their own calendar.</span>
                     </div>
                     <div v-if="!isGroup" class="lf-field">
                         <label for="lf-email"><PhEnvelopeSimple /> Email <em>Required</em></label>

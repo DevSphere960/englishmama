@@ -12,6 +12,7 @@ class BankPayment extends Model
         'user_id',
         'student_name',
         'student_email',
+        'package_id',
         'amount',
         'currency',
         'paid_on',
@@ -36,6 +37,12 @@ class BankPayment extends Model
     public function getHasInvoiceAttribute(): bool
     {
         return filled($this->invoice_path);
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Package, $this> */
+    public function package(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Package::class);
     }
 
     /** Never send the storage path to the browser. */

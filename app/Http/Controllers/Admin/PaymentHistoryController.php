@@ -7,6 +7,7 @@ use App\Models\BankPayment;
 use App\Models\Order;
 use App\Models\User;
 use App\Support\Autoresponder;
+use App\Support\Enrollments;
 use App\Support\StudentDirectory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class PaymentHistoryController extends Controller
         $paypal = Order::where('payment_method', 'paypal')->latest()->take(1000)
             ->get(['id', 'order_number', 'customer_name', 'customer_email', 'items', 'total', 'currency', 'payment_status', 'transaction_id', 'created_at']);
 
-        $bank = BankPayment::latest('paid_on')->latest('id')->take(1000)->get();
+        $bank = BankPayment::with('package:id,name')->latest('paid_on')->latest('id')->take(1000)->get();
 
         $sum = fn ($rows, string $field) => $rows->groupBy('currency')->map(fn ($g) => round((float) $g->sum($field), 2));
         $month = now()->startOfMonth();
@@ -42,6 +43,7 @@ class PaymentHistoryController extends Controller
             ],
             'students' => StudentDirectory::all()->map(fn ($s) => ['name' => $s['name'], 'email' => $s['email']])->values(),
             'currencies' => self::CURRENCIES,
+            'packages' => \App\Models\Package::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -51,6 +53,7 @@ class PaymentHistoryController extends Controller
         $data = $request->validate([
             'student_name' => 'required|string|max:120',
             'student_email' => 'required|email|max:150',
+            'package_id' => 'nullable|integer|exists:packages,id',
             'amount' => 'required|numeric|min:0.01|max:1000000',
             'currency' => 'required|in:'.implode(',', self::CURRENCIES),
             'paid_on' => 'required|date|before_or_equal:today',
@@ -66,19 +69,26 @@ class PaymentHistoryController extends Controller
         $payment->confirmed_at = $data['status'] === 'confirmed' ? now() : null;
         self::attachInvoice($payment, $request->file('invoice'));
         $payment->save();
+        Enrollments::fromBankPayment($payment);
 
         return back()->with('success', 'Bank payment saved.');
     }
 
     public function update(Request $request, BankPayment $payment): RedirectResponse
     {
-        $data = $request->validate(['status' => 'required|in:pending,confirmed,rejected']);
+        $data = $request->validate([
+            'status' => 'required|in:pending,confirmed,rejected',
+            'package_id' => 'nullable|integer|exists:packages,id',
+        ]);
 
         $wasConfirmed = $payment->status === 'confirmed';
         $payment->update([
             'status' => $data['status'],
             'confirmed_at' => $data['status'] === 'confirmed' ? now() : null,
+            // The coach can set or fix the program while confirming
+            'package_id' => array_key_exists('package_id', $data) ? $data['package_id'] : $payment->package_id,
         ]);
+        Enrollments::fromBankPayment($payment->fresh());
 
         if ($data['status'] === 'confirmed' && ! $wasConfirmed) {
             Autoresponder::send('bank_confirmed', $payment->student_email, Autoresponder::bankVars($payment));
