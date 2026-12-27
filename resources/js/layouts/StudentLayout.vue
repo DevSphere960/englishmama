@@ -4,7 +4,7 @@
  * with the EN/PL switch and log out at the bottom. Different from the coach studio.
  */
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import {
     PhBooks,
     PhCalendarDots,
@@ -60,6 +60,18 @@ const groups = computed<Array<{ title: string; items: Item[] }>>(() => [
 ]);
 const isActive = (l: Item) => (l.exact ? path.value === l.href : path.value.startsWith(l.prefix ?? l.href));
 
+// On phones the menu is a scrolling row: keep the current page in view
+const nav = ref<HTMLElement | null>(null);
+const showActive = async () => {
+    await nextTick();
+    const on = nav.value?.querySelector<HTMLElement>('.is-active');
+    if (nav.value && on && nav.value.scrollWidth > nav.value.clientWidth) {
+        nav.value.scrollLeft += on.getBoundingClientRect().left - nav.value.getBoundingClientRect().left - 12;
+    }
+};
+onMounted(showActive);
+watch(path, showActive);
+
 const toast = ref<{ text: string; error?: boolean } | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
 watch(
@@ -94,7 +106,7 @@ watch(
                 </div>
             </div>
 
-            <nav class="ss-nav" :aria-label="L('Student menu', 'Menu ucznia')">
+            <nav ref="nav" class="ss-nav" :aria-label="L('Student menu', 'Menu ucznia')">
                 <div v-for="g in groups" :key="g.title" class="ss-group">
                     <p>{{ g.title }}</p>
                     <Link
@@ -165,7 +177,7 @@ watch(
 .ss-main { min-width: 0; padding: 28px clamp(16px, 2.5vw, 36px) 60px; width: 100%; }
 
 @media (max-width: 900px) {
-    .stu-side { grid-template-columns: minmax(0, 1fr); }
+    .stu-side { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .ss-main { padding: 20px 14px 48px; }
     .ss-bar { position: static; height: auto; flex-direction: column; gap: 10px; padding: 12px; border-right: 0; border-bottom: 1px solid #ece7f0; }
     .ss-me { display: none; }

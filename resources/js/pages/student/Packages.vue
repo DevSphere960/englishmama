@@ -26,7 +26,7 @@ const feats = (p: Record<string, any>) => (Array.isArray(p.features) ? p.feature
             <article v-for="p in packages" :key="p.id" class="sp-card pk" :class="{ star: p.featured }">
                 <span v-if="p.featured" class="sp-pill pink">{{ L('Most popular', 'Najpopularniejszy') }}</span>
                 <h2>{{ p.name }}</h2>
-                <p class="pk-price"><b>{{ money(p.price, p.currency) }}</b><small v-if="p.unit"> / {{ p.unit }}</small></p>
+                <p class="pk-price"><b>{{ money(p.price, p.currency) }}</b><small v-if="p.unit">&nbsp;{{ p.unit }}</small></p>
                 <p v-if="p.description" class="pk-desc">{{ p.description }}</p>
                 <ul v-if="feats(p).length"><li v-for="f in feats(p)" :key="f"><PhCheckCircle weight="fill" /> {{ f }}</li></ul>
                 <div class="pk-act">
@@ -43,7 +43,7 @@ const feats = (p: Record<string, any>) => (Array.isArray(p.features) ? p.feature
 </template>
 
 <style scoped>
-.pk-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.pk-grid { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
 .pk { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .pk.star { border-color: #e0067a; box-shadow: 0 8px 26px rgba(224, 6, 122, 0.12); }
 .pk h2 { margin: 0; font-size: 20px; font-weight: 900; }
@@ -51,5 +51,7 @@ const feats = (p: Record<string, any>) => (Array.isArray(p.features) ? p.feature
 .pk-desc { margin: 0; color: #4a4452; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pk ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .pk li { display: flex; gap: 8px; align-items: flex-start; } .pk li svg { color: #1f9d55; flex: none; margin-top: 2px; }
-.pk-act { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-act { width: 100%; margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-act .sp-btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding-inline: 12px; }
+.pk-act .sp-pill { gap: 5px; }
 </style>

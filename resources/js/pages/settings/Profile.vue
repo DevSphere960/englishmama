@@ -129,7 +129,7 @@ const since = computed(() =>
 .pf { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
 .pf-form { display: flex; flex-direction: column; gap: 18px; }
 .sx-field em { font-style: normal; font-weight: 600; color: var(--a-muted); }
-.pf-actions { flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--a-line); }
+.pf-form .pf-actions.sx-actions { flex-wrap: wrap; padding-top: 18px !important; border-top: 1px solid var(--a-line); }
 .pf-saved { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--a-good); }
 .pf-dirty { font-size: 13px; color: var(--a-muted); }
 .pf-photo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }

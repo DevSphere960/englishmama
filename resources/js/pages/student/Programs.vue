@@ -72,7 +72,7 @@ const past = computed(() => props.enrollments.filter((e) => !['active', 'paused'
             <div class="sp-grid">
                 <Link v-for="p in more" :key="p.id" href="/student/packages" class="pr-more">
                     <strong>{{ p.name }}</strong>
-                    <span>{{ money(p.price, p.currency) }}<small v-if="p.unit"> / {{ p.unit }}</small></span>
+                    <span>{{ money(p.price, p.currency) }}<small v-if="p.unit">&nbsp;{{ p.unit }}</small></span>
                 </Link>
             </div>
         </section>

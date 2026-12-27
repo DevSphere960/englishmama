@@ -12,7 +12,7 @@ const form = useForm({ booking_date: today, time_slot: '', lesson_type: '1to1', 
 const TYPES = computed(() => [
     { v: 'free_consultation', t: L('Free consultation', 'Bezpłatna konsultacja'), d: L('A short chat to find the right plan', 'Krótka rozmowa o najlepszym planie') },
     { v: 'trial_lesson', t: L('Trial lesson', 'Lekcja próbna'), d: L('Try a lesson with no commitment', 'Wypróbuj lekcję bez zobowiązań') },
-    { v: '1to1', t: L('1-to-1 coaching', 'Lekcja indywidualna'), d: L('Personal lesson, just you and your coach', 'Lekcja tylko z trenerem') },
+    { v: '1to1', t: L('1-to-1 lesson', 'Lekcja indywidualna'), d: L('Personal lesson, just you and your coach', 'Lekcja tylko z trenerem') },
     { v: 'conversational', t: L('Conversation club', 'Klub konwersacji'), d: L('Relaxed speaking practice', 'Swobodna praktyka mówienia') },
     { v: 'business', t: L('Business English', 'Angielski biznesowy'), d: L('Meetings, emails and presentations', 'Spotkania, e-maile, prezentacje') },
 ]);
@@ -42,7 +42,7 @@ const submit = () => form.post('/student/book', { preserveScroll: true });
         <header class="sp-hero">
             <div>
                 <h1>{{ L('Book a Lesson', 'Zarezerwuj lekcję') }}</h1>
-                <p>{{ L('Pick a day and a time. It goes straight into your calendar and your coach is told.', 'Wybierz dzień i godzinę. Lekcja trafi do Twojego kalendarza, a trener dostanie powiadomienie.') }}</p>
+                <p>{{ L('Pick a day and a time. It goes straight into your calendar and we let your coach know.', 'Wybierz dzień i godzinę. Lekcja trafi do Twojego kalendarza, a trener dostanie powiadomienie.') }}</p>
             </div>
         </header>
 
@@ -74,7 +74,7 @@ const submit = () => form.post('/student/book', { preserveScroll: true });
                     <label class="bk-f">{{ L('Where do we meet?', 'Gdzie się spotkamy?') }}<select v-model="form.platform" class="a-input"><option v-for="p in PLAT" :key="p.v" :value="p.v">{{ p.t }}</option></select></label>
                     <label class="bk-f">{{ L('Your level', 'Twój poziom') }}<select v-model="form.english_level" class="a-input"><option v-for="l in LEVELS" :key="l" :value="l">{{ l }}</option></select></label>
                 </div>
-                <label class="bk-f">{{ L('Anything your coach should know?', 'Coś, o czym trener powinien wiedzieć?') }} <em>{{ L('Optional', 'Opcjonalnie') }}</em><textarea v-model="form.notes" class="a-input" rows="3" maxlength="1000"></textarea></label>
+                <label class="bk-f"><span>{{ L('Anything your coach should know?', 'Coś, o czym trener powinien wiedzieć?') }} <em>{{ L('Optional', 'Opcjonalnie') }}</em></span><textarea v-model="form.notes" class="a-input" rows="3" maxlength="1000"></textarea></label>
                 <button type="submit" class="sp-btn" :disabled="form.processing || !form.time_slot">{{ form.processing ? L('Booking…', 'Rezerwuję…') : L('Confirm My Lesson', 'Potwierdź lekcję') }}</button>
                 <span v-if="!form.time_slot" class="bk-hint">{{ L('Choose a time first.', 'Najpierw wybierz godzinę.') }}</span>
             </section>
