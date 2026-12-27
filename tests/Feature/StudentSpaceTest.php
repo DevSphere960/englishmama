@@ -108,6 +108,11 @@ test('the student calendar shows own lessons and group classes of their programs
         ->component('student/Calendar')->has('events', 2));
 
     expect(json_encode($res->viewData('page')))->not->toContain('PRIVATE NOTE')->not->toContain('Bob')->not->toContain('Other Group');
+
+    // The overview follows the same rule
+    $this->travelTo(now()->startOfMonth());
+    $home = $this->actingAs($u)->get('/student')->assertInertia(fn ($page) => $page->has('upcoming', 2)->has('enrollments', 1));
+    expect(json_encode($home->viewData('page')))->not->toContain('PRIVATE NOTE')->not->toContain('Bob')->not->toContain('Other Group');
 });
 
 test('the coach can attach a group class to a program', function () {

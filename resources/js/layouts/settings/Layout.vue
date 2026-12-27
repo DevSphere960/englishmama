@@ -6,17 +6,21 @@ import {
     PhShieldCheck,
     PhUserCircle,
 } from '@phosphor-icons/vue';
+import { useTranslations } from '@/composables/useTranslations';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 
-const tabs = [
-    { title: 'Profile', hint: 'Name & email', href: editProfile(), icon: PhUserCircle },
-    { title: 'Security', hint: 'Password & sign-in', href: editSecurity(), icon: PhShieldCheck },
-    { title: 'Appearance', hint: 'Light or dark', href: editAppearance(), icon: PhPalette },
-];
+const { locale } = useTranslations();
+const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
+
+const tabs = computed(() => [
+    { title: L('Profile', 'Profil'), hint: L('Photo & contact details', 'Zdjęcie i dane kontaktowe'), href: editProfile(), icon: PhUserCircle },
+    { title: L('Security', 'Bezpieczeństwo'), hint: L('Password & sign-in', 'Hasło i logowanie'), href: editSecurity(), icon: PhShieldCheck },
+    { title: L('Appearance', 'Wygląd'), hint: L('Light or dark', 'Jasny lub ciemny'), href: editAppearance(), icon: PhPalette },
+]);
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
@@ -35,16 +39,19 @@ const initials = computed(() =>
         .toUpperCase(),
 );
 const roleLabel = computed(() =>
-    ['admin', 'coach'].includes(user.value.role) ? 'Coach' : 'Student',
+    ['admin', 'coach'].includes(user.value.role) ? L('Coach', 'Trener') : L('Student', 'Uczeń'),
 );
 </script>
 
 <template>
     <div class="sx">
         <header class="sx-hero">
-            <span class="sx-avatar" aria-hidden="true">{{ initials }}</span>
+            <span class="sx-avatar" aria-hidden="true">
+                <img v-if="user.avatar" :src="user.avatar" alt="" />
+                <template v-else>{{ initials }}</template>
+            </span>
             <div class="sx-hero-text">
-                <span class="a-kicker">Account settings</span>
+                <span class="a-kicker">{{ L('My account', 'Moje konto') }}</span>
                 <h1>{{ user.name }}</h1>
                 <p>{{ user.email }}</p>
             </div>
@@ -75,8 +82,7 @@ const roleLabel = computed(() =>
 
 <style scoped>
 .sx {
-    max-width: 820px;
-    margin: 0 auto;
+    width: 100%;
     padding: 8px 0 40px;
     display: flex;
     flex-direction: column;
@@ -112,6 +118,12 @@ const roleLabel = computed(() =>
         0 0 0 4px var(--a-surface),
         0 0 0 6px var(--a-yellow),
         0 12px 24px -10px var(--a-pink);
+}
+.sx-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
 }
 .sx-hero-text {
     flex: 1;

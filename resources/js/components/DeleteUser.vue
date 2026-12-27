@@ -15,7 +15,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useTranslations } from '@/composables/useTranslations';
 import { Label } from '@/components/ui/label';
+
+const { locale } = useTranslations();
+const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 
 const passwordInput = useTemplateRef('passwordInput');
 </script>
@@ -23,17 +27,16 @@ const passwordInput = useTemplateRef('passwordInput');
 <template>
     <section class="sx-card sx-danger">
         <header class="sx-card-head">
-            <h2>Delete account</h2>
+            <h2>{{ L('Delete account', 'Usuń konto') }}</h2>
             <p>
-                Permanently remove your account and everything in it. This
-                cannot be undone.
+                {{ L('Permanently remove your account and sign-in. This cannot be undone.', 'Trwale usuń swoje konto i dostęp. Tej operacji nie można cofnąć.') }}
             </p>
         </header>
         <div class="sx-actions">
             <Dialog>
                 <DialogTrigger as-child>
                     <Button variant="destructive" data-test="delete-user-button"
-                        >Delete Account</Button
+                        >{{ L('Delete Account', 'Usuń konto') }}</Button
                     >
                 </DialogTrigger>
                 <DialogContent>
@@ -49,15 +52,10 @@ const passwordInput = useTemplateRef('passwordInput');
                     >
                         <DialogHeader class="space-y-3">
                             <DialogTitle
-                                >Are you sure you want to delete your
-                                account?</DialogTitle
+                                >{{ L('Are you sure you want to delete your account?', 'Czy na pewno chcesz usunąć konto?') }}</DialogTitle
                             >
                             <DialogDescription>
-                                Once your account is deleted, all of its
-                                resources and data will also be permanently
-                                deleted. Please enter your password to confirm
-                                you would like to permanently delete your
-                                account.
+                                {{ L('Your account and sign-in will be removed for good. Enter your password to confirm.', 'Twoje konto i dostęp zostaną trwale usunięte. Wpisz hasło, aby potwierdzić.') }}
                             </DialogDescription>
                         </DialogHeader>
 
@@ -85,7 +83,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                         }
                                     "
                                 >
-                                    Cancel
+                                    {{ L('Cancel', 'Anuluj') }}
                                 </Button>
                             </DialogClose>
 
@@ -95,7 +93,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                 :disabled="processing"
                                 data-test="confirm-delete-user-button"
                             >
-                                Delete Account
+                                {{ L('Delete Account', 'Usuń konto') }}
                             </Button>
                         </DialogFooter>
                     </Form>

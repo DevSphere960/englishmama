@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { PhEnvelopeOpen } from '@phosphor-icons/vue';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
 
 const props = defineProps<{ messages: Array<{ id: number; subject: string | null; body: string | null; sent_at: string; read: boolean }> }>();
 const { locale } = useTranslations();
 const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 
-const open = ref<number | null>(props.messages.find((m) => !m.read)?.id ?? props.messages[0]?.id ?? null);
+// The dashboard links straight to one message: /student/messages?open=12
+const asked = Number(new URLSearchParams(usePage().url.split('?')[1] ?? '').get('open'));
+const open = ref<number | null>(props.messages.find((m) => m.id === asked)?.id ?? props.messages.find((m) => !m.read)?.id ?? props.messages[0]?.id ?? null);
 const current = computed(() => props.messages.find((m) => m.id === open.value) ?? null);
 const unread = computed(() => props.messages.filter((m) => !m.read).length);
 const when = (iso: string) => new Date(iso).toLocaleDateString(locale.value === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -17,7 +19,9 @@ const select = (m: { id: number; read: boolean }) => {
     open.value = m.id;
     if (!m.read) router.post(`/student/messages/${m.id}/read`, {}, { preserveScroll: true, preserveState: true });
 };
-if (current.value && !current.value.read) select(current.value);
+onMounted(() => {
+    if (current.value && !current.value.read) select(current.value);
+});
 </script>
 
 <template>

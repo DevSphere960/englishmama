@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -123,4 +125,30 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('a phone number and a profile photo can be saved, replaced and removed', function () {
+    Storage::fake('public');
+    $disk = Storage::disk('public');
+    $user = User::factory()->create();
+    $file = fn (string $name) => UploadedFile::fake()->image($name, 200, 200);
+
+    $this->actingAs($user)->patch('/settings/profile', ['name' => 'Anna', 'email' => $user->email, 'phone' => '+44 7700 900123'])->assertSessionHasNoErrors();
+    expect($user->refresh()->phone)->toBe('+44 7700 900123');
+    $this->actingAs($user)->patch('/settings/profile', ['name' => 'Anna', 'email' => $user->email, 'phone' => 'call me'])->assertSessionHasErrors('phone');
+
+    $this->actingAs($user)->post('/settings/photo', ['photo' => $file('a.jpg')])->assertSessionHasNoErrors();
+    $first = substr($user->refresh()->avatar, strlen('/storage/'));
+    $disk->assertExists($first);
+
+    $this->actingAs($user)->post('/settings/photo', ['photo' => $file('b.png')])->assertSessionHasNoErrors();
+    $second = substr($user->refresh()->avatar, strlen('/storage/'));
+    $disk->assertMissing($first);
+    $disk->assertExists($second);
+
+    $this->actingAs($user)->post('/settings/photo', ['photo' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('photo');
+
+    $this->actingAs($user)->delete('/settings/photo')->assertRedirect();
+    expect($user->refresh()->avatar)->toBeNull();
+    $disk->assertMissing($second);
 });

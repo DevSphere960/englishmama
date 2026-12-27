@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
@@ -23,6 +24,45 @@ class Booking extends Model
         'status',
         'meeting_link',
     ];
+
+    /**
+     * What one student may see: their own lessons, plus the group classes of the programs they are in.
+     *
+     * @param  Builder<Booking>  $query
+     */
+    public function scopeForStudent(Builder $query, User $user): void
+    {
+        $email = strtolower($user->email);
+        $programs = Enrollment::whereIn('status', ['active', 'paused'])
+            ->where(fn ($q) => $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]))
+            ->pluck('package_id');
+
+        $query->where('status', '!=', 'cancelled')->where(fn ($q) => $q
+            ->whereRaw('LOWER(student_email) = ?', [$email])
+            ->orWhere(fn ($g) => $g->where('lesson_type', 'group')->whereIn('package_id', $programs)));
+    }
+
+    /**
+     * Only what a student needs: never the coach's private notes or contact details.
+     *
+     * @return array<string, mixed>
+     */
+    public function forStudentView(): array
+    {
+        $group = $this->lesson_type === 'group';
+
+        return [
+            'id' => $this->id,
+            'title' => $group ? ($this->student_name ?: 'Group class') : null,
+            'date' => $this->booking_date->toDateString(),
+            'time_slot' => $this->time_slot,
+            'lesson_type' => $this->lesson_type,
+            'platform' => $this->platform,
+            'meeting_link' => $this->meeting_link,
+            'status' => $this->status,
+            'group' => $group,
+        ];
+    }
 
     protected $casts = [
         'booking_date' => 'date',

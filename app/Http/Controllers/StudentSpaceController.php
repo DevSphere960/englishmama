@@ -59,39 +59,16 @@ class StudentSpaceController extends Controller
             return redirect('/coach');
         }
 
-        [$user, $email] = $this->mine($request);
-
         $month = $request->query('month');
         $first = ($month && preg_match('/^\d{4}-\d{2}$/', $month) ? Carbon::createFromFormat('Y-m-d', $month.'-01') : now())->startOfMonth();
         $from = $first->copy()->startOfWeek(Carbon::MONDAY);
         $to = $first->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
 
-        // The programs this student is part of: their group classes show up here too
-        $programIds = $this->enrollmentsFor($user, $email)->whereIn('status', ['active', 'paused'])->pluck('package_id');
-
-        $events = Booking::whereDate('booking_date', '>=', $from->toDateString())
+        $events = Booking::forStudent($request->user())
+            ->whereDate('booking_date', '>=', $from->toDateString())
             ->whereDate('booking_date', '<=', $to->toDateString())
-            ->where('status', '!=', 'cancelled')
-            ->where(function ($q) use ($email, $programIds) {
-                $q->whereRaw('LOWER(student_email) = ?', [$email]);
-                if ($programIds->isNotEmpty()) {
-                    $q->orWhere(fn ($g) => $g->where('lesson_type', 'group')->whereIn('package_id', $programIds));
-                }
-            })
             ->orderBy('booking_date')->orderBy('time_slot')
-            // Only what the student needs: never the coach's private notes or other people's details
-            ->get(['id', 'student_name', 'booking_date', 'time_slot', 'lesson_type', 'platform', 'meeting_link', 'status', 'package_id'])
-            ->map(fn ($b) => [
-                'id' => $b->id,
-                'title' => $b->lesson_type === 'group' ? ($b->student_name ?: 'Group class') : null,
-                'date' => $b->booking_date->toDateString(),
-                'time_slot' => $b->time_slot,
-                'lesson_type' => $b->lesson_type,
-                'platform' => $b->platform,
-                'meeting_link' => $b->meeting_link,
-                'status' => $b->status,
-                'group' => $b->lesson_type === 'group',
-            ]);
+            ->get()->map(fn (Booking $b) => $b->forStudentView());
 
         return Inertia::render('student/Calendar', [
             'month' => $first->format('Y-m'),

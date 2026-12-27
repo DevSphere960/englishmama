@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\BankPayment;
 use App\Models\Booking;
 use App\Models\Coupon;
+use App\Models\Enrollment;
 use App\Models\LearningMaterial;
 use App\Models\MessageRecipient;
 use App\Models\Order;
-use App\Models\Package;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,27 +30,39 @@ class StudentDashboardController extends Controller
 
         $email = strtolower($user->email);
 
-        $bookings = Booking::whereRaw('LOWER(student_email) = ?', [$email])
-            ->orderBy('booking_date')
-            ->get();
+        $mine = fn ($q, string $column) => $q->where(fn ($w) => $w->where('user_id', $user->id)->orWhereRaw("LOWER({$column}) = ?", [$email]));
 
-        $orders = Order::where(function ($q) use ($user, $email) {
-            $q->where('user_id', $user->id)->orWhereRaw('LOWER(customer_email) = ?', [$email]);
-        })
-            ->latest()
-            ->get();
-
-        $today = now()->toDateString();
+        $orders = $mine(Order::query(), 'customer_email')->where('payment_status', 'completed')->latest()->get();
+        $ownedPdfs = $orders->flatMap(fn (Order $o) => collect($o->items ?? [])->pluck('id'))
+            ->filter(fn ($id) => is_string($id) && str_starts_with($id, 'mat-'))
+            ->map(fn ($id) => (int) substr($id, 4));
+        $lastBank = $mine(BankPayment::query(), 'student_email')->latest('paid_on')->latest('id')->first();
+        $messages = MessageRecipient::with('message:id,subject,body')->whereRaw('LOWER(email) = ?', [$email]);
 
         return Inertia::render('StudentDashboard', [
-            'student' => [
-                'name' => $user->name,
-                'email' => $user->email,
-                'member_since' => optional($user->created_at)->toDateString(),
+            'student' => ['name' => $user->name],
+            'upcoming' => Booking::forStudent($user)->whereDate('booking_date', '>=', now()->toDateString())
+                ->orderBy('booking_date')->orderBy('time_slot')->take(5)->get()
+                ->map(fn (Booking $b) => $b->forStudentView()),
+            'enrollments' => $mine(Enrollment::with('package:id,name'), 'student_email')
+                ->whereIn('status', ['active', 'paused'])->latest()->take(3)->get(),
+            'messages' => $messages->latest()->take(3)->get()->map(fn ($r) => [
+                'id' => $r->id,
+                'subject' => $r->message?->subject,
+                'body' => Str::limit((string) $r->message?->body, 110),
+                'sent_at' => $r->created_at?->toIso8601String(),
+                'read' => $r->read_at !== null,
+            ]),
+            'payments' => [
+                'lastOnline' => $orders->first()?->only(['total', 'currency', 'created_at']),
+                'lastBank' => $lastBank?->only(['amount', 'currency', 'paid_on', 'status']),
             ],
-            'upcoming' => $bookings->filter(fn ($b) => (string) $b->booking_date >= $today && $b->status !== 'cancelled')->values(),
-            'past' => $bookings->filter(fn ($b) => (string) $b->booking_date < $today || $b->status === 'cancelled')->values(),
-            'orders' => $orders,
+            // PDFs the student bought first, then a few free ones
+            'files' => LearningMaterial::where('is_active', true)->whereNotNull('file_url')->where('file_url', '!=', '')
+                ->where(fn ($q) => $q->whereIn('id', $ownedPdfs)->orWhere('price', 0)->orWhereNull('price'))
+                ->get(['id', 'slug', 'title', 'title_pl', 'level'])
+                ->map(fn ($m) => [...$m->only(['id', 'slug', 'title', 'title_pl', 'level']), 'owned' => $ownedPdfs->contains($m->id)])
+                ->sortByDesc('owned')->take(4)->values(),
             'offers' => Coupon::offersFor($user->email)->map(fn (Coupon $c) => [
                 'code' => $c->code,
                 'label' => $c->label(),
@@ -58,29 +71,6 @@ class StudentDashboardController extends Controller
                 'expires_at' => $c->expires_at?->toDateString(),
                 'once' => $c->once_per_customer,
             ]),
-            'bankPayments' => BankPayment::where(function ($q) use ($user, $email) {
-                $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]);
-            })->latest('paid_on')->latest('id')->get(),
-            'stats' => [
-                'sessions' => $bookings->where('status', '!=', 'cancelled')->count(),
-                'completedOrders' => $orders->where('payment_status', 'completed')->count(),
-                'spent' => (float) $orders->where('payment_status', 'completed')->sum('total'),
-            ],
-            'freeMaterials' => LearningMaterial::where('is_active', true)
-                ->where(fn ($q) => $q->where('price', 0)->orWhereNull('price'))
-                ->take(4)
-                ->get(['id', 'slug', 'title', 'title_pl', 'category', 'level', 'type']),
-            'packages' => Package::where('is_active', true)->orderByDesc('featured')->take(3)->get(),
-            'messages' => MessageRecipient::with('message:id,subject,body,created_at')
-                ->whereRaw('LOWER(email) = ?', [$email])
-                ->latest()->take(10)->get()
-                ->map(fn ($r) => [
-                    'id' => $r->id,
-                    'subject' => $r->message?->subject,
-                    'body' => $r->message?->body,
-                    'sent_at' => $r->created_at?->toIso8601String(),
-                    'read' => $r->read_at !== null,
-                ]),
         ]);
     }
 

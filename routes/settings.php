@@ -10,6 +10,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('settings/photo', [ProfileController::class, 'photo'])->middleware('throttle:20,1')->name('profile.photo');
+    Route::delete('settings/photo', [ProfileController::class, 'removePhoto'])->name('profile.photo.delete');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { PhBank, PhDownloadSimple, PhEye, PhPaypalLogo, PhUploadSimple } from '@phosphor-icons/vue';
 import { computed, ref } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
@@ -33,7 +33,7 @@ const BANK = computed<Record<string, { label: string; tone: string }>>(() => ({
 const items = (o: Record<string, any>) => (Array.isArray(o.items) ? o.items.map((i: any) => i.name ?? i.title).filter(Boolean).join(', ') : '');
 
 const today = () => new Date().toISOString().slice(0, 10);
-const preset = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('program') ?? '';
+const preset = new URLSearchParams(usePage().url.split('?')[1] ?? '').get('program') ?? '';
 const form = useForm({ package_id: (preset && Number(preset)) || ('' as number | string), amount: '' as number | string, currency: 'GBP', paid_on: today(), reference: '', note: '', invoice: null as File | null });
 const pick = (e: Event) => (form.invoice = (e.target as HTMLInputElement).files?.[0] ?? null);
 const send = () =>

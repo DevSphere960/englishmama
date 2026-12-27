@@ -3,7 +3,8 @@ import { Head, Link } from '@inertiajs/vue3';
 import { PhCaretLeft, PhCaretRight, PhUsersThree, PhVideoCamera } from '@phosphor-icons/vue';
 import { computed, ref } from 'vue';
 import { useTranslations } from '@/composables/useTranslations';
-import { lessonLabel, platformLabel } from '@/lib/admin';
+import { platformLabel } from '@/lib/admin';
+import { studentLesson } from '@/lib/student';
 
 type Ev = { id: number; title: string | null; date: string; time_slot: string; lesson_type: string; platform: string; meeting_link: string | null; status: string; group: boolean };
 const props = defineProps<{ month: string; from: string; to: string; events: Ev[] }>();
@@ -40,7 +41,7 @@ const upcoming = computed(() => props.events.filter((e) => e.date >= todayKey));
 const picked = ref<string | null>(null);
 const shown = computed(() => (picked.value ? props.events.filter((e) => e.date === picked.value) : upcoming.value));
 const dayName = (k: string) => new Date(`${k}T00:00:00`).toLocaleDateString(loc.value, { weekday: 'long', day: 'numeric', month: 'long' });
-const name = (e: Ev) => (e.group ? (e.title ?? L('Group class', 'Zajęcia grupowe')) : lessonLabel(e.lesson_type));
+const name = (e: Ev) => (e.group ? (e.title ?? L('Group class', 'Zajęcia grupowe')) : studentLesson(e.lesson_type, locale.value));
 </script>
 
 <template>

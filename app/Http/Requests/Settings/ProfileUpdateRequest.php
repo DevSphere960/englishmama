@@ -28,6 +28,15 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        return [
+            ...$this->profileRules($this->user()->id),
+            'phone' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[0-9+()\-.\s]{6,40}$/'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['phone.regex' => 'Please use numbers only, for example +44 7700 900123.'];
     }
 }
