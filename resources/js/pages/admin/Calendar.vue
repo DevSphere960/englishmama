@@ -48,6 +48,7 @@ const props = defineProps<{
         enquiries: number;
         bankInvoices: number;
     };
+    packages: Array<{ id: number; name: string }>;
     slots: string[];
     weekly: Record<string, string[]>;
     fromEnquiry?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;

@@ -27,9 +27,25 @@ const props = defineProps<{
     notes: Array<Record<string, any>>;
     messages: Array<Record<string, any>>;
     stages: string[];
+    enrollments: Array<Record<string, any>>;
+    packages: Array<{ id: number; name: string }>;
 }>();
 
 const enc = encodeURIComponent(props.student.email);
+
+/* ---------- Programs ---------- */
+const PROGRAM_STATUS: Record<string, string> = { active: 'Active', paused: 'On hold', completed: 'Finished', cancelled: 'Stopped' };
+const enrol = useForm({ student_email: props.student.email, package_id: '' as number | string, lessons_total: '' as number | string });
+const addProgram = () =>
+    enrol.post('/admin/enrollments', { preserveScroll: true, onSuccess: () => enrol.reset('package_id', 'lessons_total') });
+const saveProgram = (e: Record<string, any>, patch: Record<string, any>) =>
+    router.put(`/admin/enrollments/${e.id}`, {
+        status: e.status, lessons_total: e.lessons_total, lessons_done: e.lessons_done,
+        started_on: e.started_on, ends_on: e.ends_on, coach_note: e.coach_note, ...patch,
+    }, { preserveScroll: true });
+const removeProgram = (e: Record<string, any>) => {
+    if (confirm('Remove this student from the program?')) router.delete(`/admin/enrollments/${e.id}`, { preserveScroll: true });
+};
 const LEVELS = [
     'Beginner (A1-A2)',
     'Intermediate (B1-B2)',
@@ -214,6 +230,42 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
 
     <div class="a-grid a-grid-main">
         <div class="a-stack">
+            <section class="a-card">
+                <div class="a-card-head">
+                    <h2 class="a-card-title">Programs</h2>
+                </div>
+                <p class="a-dim" style="margin: 4px 0 12px">The programs this student is taking part in. A paid package adds itself here; you can also add one by hand.</p>
+                <div v-for="e in enrollments" :key="e.id" class="sp-row">
+                    <div class="sp-main">
+                        <strong>{{ e.package?.name ?? 'Program' }}</strong>
+                        <small class="a-dim">Joined {{ fmtDate(e.started_on ?? e.created_at) }} · {{ e.source === 'coach' ? 'added by you' : e.source === 'bank' ? 'paid by bank transfer' : 'paid online' }}</small>
+                    </div>
+                    <div class="sp-ctl">
+                        <select class="a-input" :value="e.status" aria-label="Program status" @change="saveProgram(e, { status: ($event.target as HTMLSelectElement).value })">
+                            <option v-for="(label, key) in PROGRAM_STATUS" :key="key" :value="key">{{ label }}</option>
+                        </select>
+                        <label class="sp-num">Lessons done
+                            <input type="number" min="0" max="500" class="a-input" :value="e.lessons_done" @change="saveProgram(e, { lessons_done: ($event.target as HTMLInputElement).value || 0 })" />
+                        </label>
+                        <label class="sp-num">Out of
+                            <input type="number" min="1" max="500" class="a-input" :value="e.lessons_total" placeholder="—" @change="saveProgram(e, { lessons_total: ($event.target as HTMLInputElement).value || null })" />
+                        </label>
+                        <button type="button" class="a-btn ghost sm icon danger" aria-label="Remove from program" @click="removeProgram(e)"><PhTrash /></button>
+                    </div>
+                    <input class="a-input sp-note" :value="e.coach_note ?? ''" maxlength="1000" placeholder="A short note the student can read (optional)" @change="saveProgram(e, { coach_note: ($event.target as HTMLInputElement).value || null })" />
+                </div>
+                <p v-if="!enrollments.length" class="a-dim">Not in any program yet.</p>
+                <form class="sp-add" @submit.prevent="addProgram">
+                    <select v-model="enrol.package_id" class="a-input" required aria-label="Program">
+                        <option value="" disabled>Choose a program…</option>
+                        <option v-for="p in packages" :key="p.id" :value="p.id">{{ p.name }}</option>
+                    </select>
+                    <input v-model="enrol.lessons_total" type="number" min="1" max="500" class="a-input" placeholder="Lessons (optional)" />
+                    <button type="submit" class="a-btn primary" :disabled="enrol.processing">Add To Program</button>
+                </form>
+                <span v-if="enrol.errors.package_id" class="a-error">{{ enrol.errors.package_id }}</span>
+            </section>
+
             <section class="a-card flush">
                 <div class="a-card-head">
                     <h2 class="a-card-title">Lesson history</h2>
@@ -522,3 +574,16 @@ const wa = computed(() => String(props.student.phone || '').replace(/\D/g, ''));
 
     <BookingDrawer :booking="selected" @close="selected = null" />
 </template>
+
+<style scoped>
+.sp-row { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--a-line, #ece7f0); }
+.sp-main { display: flex; flex-direction: column; gap: 2px; }
+.sp-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.sp-ctl select { width: auto; min-width: 130px; }
+.sp-num { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #6b6573; font-weight: 600; }
+.sp-num input { width: 92px; }
+.sp-note { font-size: 13px; }
+.sp-add { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--a-line, #ece7f0); margin-top: 6px; }
+.sp-add select { flex: 1 1 220px; }
+.sp-add input { flex: 0 1 170px; }
+</style>

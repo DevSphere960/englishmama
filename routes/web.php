@@ -5,10 +5,12 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\DemoLessonController;
 use App\Http\Controllers\Admin\EmailSettingsController;
+use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\MessagesController;
 use App\Http\Controllers\Admin\PaymentHistoryController;
 use App\Http\Controllers\Admin\PdfSignatureController;
 use App\Http\Controllers\Admin\RevenueController;
+use App\Http\Controllers\Admin\ShopPageController;
 use App\Http\Controllers\Admin\StudentsController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\Auth\CoachLoginController;
@@ -23,6 +25,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentPaymentController;
+use App\Http\Controllers\StudentSpaceController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -36,7 +39,7 @@ Route::redirect('/home-2', '/', 301);
 Route::redirect('/home-3', '/', 301);
 Route::get('/about', [PageController::class, 'about'])->name('about');
 // Packages and PDFs now live together in the Shop. Old links and bookmarks keep working.
-Route::get('/services', fn (\Illuminate\Http\Request $request) => redirect('/shop'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->name('services');
+Route::get('/services', fn (Request $request) => redirect('/shop'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->name('services');
 Route::get('/booking', [PageController::class, 'booking'])->name('booking');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/shop/download/{slug}', [ShopController::class, 'download'])->middleware('throttle:30,1')->name('shop.download');
@@ -96,6 +99,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/student', [StudentDashboardController::class, 'index'])->name('student.dashboard');
     // Students mark a coach message as read
+    Route::get('/student/programs', [StudentSpaceController::class, 'programs'])->name('student.programs');
+    Route::get('/student/calendar', [StudentSpaceController::class, 'calendar'])->name('student.calendar');
+    Route::get('/student/payments', [StudentSpaceController::class, 'payments'])->name('student.payments');
     Route::post('/student/messages/{recipient}/read', [StudentDashboardController::class, 'markRead'])->name('student.messages.read');
     // Students upload the invoice of a bank transfer and open their own invoices
     Route::post('/student/payments', [StudentPaymentController::class, 'store'])->middleware('throttle:20,1')->name('student.payments.store');
@@ -107,9 +113,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
 
     // Coach dashboard pages
     Route::inertia('/coach/thumbnails', 'admin/Thumbnails')->name('admin.thumbnails');
-    Route::get('/coach/shop-page', [\App\Http\Controllers\Admin\ShopPageController::class, 'index'])->name('admin.shop-page');
-    Route::post('/admin/shop-page', [\App\Http\Controllers\Admin\ShopPageController::class, 'update'])->name('admin.shop-page.update');
-    Route::post('/admin/shop-page/reset', [\App\Http\Controllers\Admin\ShopPageController::class, 'reset'])->name('admin.shop-page.reset');
+    Route::get('/coach/shop-page', [ShopPageController::class, 'index'])->name('admin.shop-page');
+    Route::post('/admin/shop-page', [ShopPageController::class, 'update'])->name('admin.shop-page.update');
+    Route::post('/admin/shop-page/reset', [ShopPageController::class, 'reset'])->name('admin.shop-page.reset');
     Route::get('/coach/sign-pdf', [PdfSignatureController::class, 'tool'])->name('admin.sign-pdf');
     Route::post('/coach/sign-pdf', [PdfSignatureController::class, 'store'])->middleware('throttle:60,1')->name('admin.sign-pdf.store');
     Route::get('/coach/sign-pdf/{signed}/preview', [PdfSignatureController::class, 'preview'])->name('admin.sign-pdf.preview');
@@ -148,9 +154,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     Route::get('/coach/students/{email}', [StudentsController::class, 'show'])->where('email', '[^/]+')->name('admin.students.show');
     Route::put('/coach/students/{email}', [StudentsController::class, 'update'])->where('email', '[^/]+')->name('admin.students.update');
     Route::post('/coach/students/{email}/notes', [StudentsController::class, 'storeNote'])->where('email', '[^/]+')->name('admin.students.notes.store');
-    Route::post('/admin/enrollments', [\App\Http\Controllers\Admin\EnrollmentController::class, 'store'])->name('admin.enrollments.store');
-    Route::put('/admin/enrollments/{enrollment}', [\App\Http\Controllers\Admin\EnrollmentController::class, 'update'])->name('admin.enrollments.update');
-    Route::delete('/admin/enrollments/{enrollment}', [\App\Http\Controllers\Admin\EnrollmentController::class, 'destroy'])->name('admin.enrollments.delete');
+    Route::post('/admin/enrollments', [EnrollmentController::class, 'store'])->name('admin.enrollments.store');
+    Route::put('/admin/enrollments/{enrollment}', [EnrollmentController::class, 'update'])->name('admin.enrollments.update');
+    Route::delete('/admin/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('admin.enrollments.delete');
     Route::delete('/coach/notes/{note}', [StudentsController::class, 'deleteNote'])->name('admin.students.notes.delete');
 
     Route::get('/coach/revenue', [RevenueController::class, 'index'])->name('admin.revenue');

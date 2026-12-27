@@ -55,6 +55,6 @@ class StudentPaymentController extends Controller
             404,
         );
 
-        return PaymentHistoryController::sendInvoice($payment);
+        return PaymentHistoryController::sendInvoice($payment, $request->boolean('download'));
     }
 }

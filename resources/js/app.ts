@@ -49,7 +49,7 @@ void createInertiaApp({
             // Coach studio (sidebar) and student space (top bar) are separate designs
             case name.startsWith('admin/'):
                 return DashLayout;
-            case name === 'StudentDashboard':
+            case name === 'StudentDashboard' || name.startsWith('student/'):
                 return StudentLayout;
             case name.startsWith('settings/'):
                 return [AccountLayout, SettingsLayout];
@@ -86,7 +86,7 @@ router.on('navigate', (event) => {
     // Dashboard pages paint the whole page in the dashboard background
     document.documentElement.classList.toggle(
         'is-dash',
-        /^(admin\/|settings\/|StudentDashboard$)/.test(page?.component ?? ''),
+        /^(admin\/|settings\/|student\/|StudentDashboard$)/.test(page?.component ?? ''),
     );
 });
 
