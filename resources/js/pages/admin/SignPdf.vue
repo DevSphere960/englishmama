@@ -34,6 +34,7 @@ const file = ref<File | null>(null);
 const error = ref('');
 const over = ref(false);
 const working = ref(false);
+const copyFailed = ref(false);
 const input = ref<HTMLInputElement | null>(null);
 
 /** Before signing: the file the coach picked. After: the signed copy. */
@@ -87,21 +88,23 @@ const keepCopy = async (bytes: Uint8Array, name: string, pages: number) => {
         body.append('pdf', new Blob([bytes as BlobPart], { type: 'application/pdf' }), 'signed.pdf');
         body.append('original_name', name);
         body.append('pages', String(pages));
-        await fetch('/coach/sign-pdf', {
+        const res = await fetch('/coach/sign-pdf', {
             method: 'POST',
             body,
             credentials: 'same-origin',
             headers: { 'X-XSRF-TOKEN': xsrf(), Accept: 'application/json' },
         });
+        if (!res.ok) throw new Error();
         router.reload({ only: ['history'] });
     } catch {
-        /* the signed file is already on screen, so this is not worth an error */
+        copyFailed.value = true;
     }
 };
 
 const submit = async () => {
     if (!file.value || working.value) return;
     working.value = true;
+    copyFailed.value = false;
     error.value = '';
     try {
         const name = file.value.name;
@@ -175,6 +178,9 @@ const summary = computed(() =>
                 <PhArrowCounterClockwise /> Sign Another
             </button>
         </div>
+        <p v-if="copyFailed" class="sp-error" role="alert" style="margin: 0 18px 14px">
+            A copy could not be saved under "Recently signed". Please download your signed PDF now.
+        </p>
         <div class="sp-result-bar">
             <strong><PhEye weight="duotone" /> Preview</strong>
             <span class="a-dim">Scroll through the pages to check the signature.</span>

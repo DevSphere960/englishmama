@@ -93,6 +93,42 @@ const onlyModernFonts = () => ({
     },
 });
 
+/**
+ * When a package is missing from node_modules the build still "succeeds", but the
+ * page that needs it is broken for visitors. Stop the build instead.
+ */
+const noMissingPackages = () => {
+    let ssr = false;
+
+    return {
+        name: 'no-missing-packages',
+        apply: 'build' as const,
+        enforce: 'post' as const,
+        configResolved(config: any) {
+            ssr = Boolean(config.build.ssr);
+        },
+        generateBundle(this: any, _options: unknown, bundle: Record<string, any>) {
+            if (ssr) {
+                return;
+            }
+
+            const missing = new Set<string>();
+
+            for (const file of Object.values(bundle)) {
+                for (const name of [...(file.imports ?? []), ...(file.dynamicImports ?? [])]) {
+                    if (!bundle[name] && !/^(https?:|data:|\/)/.test(name)) {
+                        missing.add(name);
+                    }
+                }
+            }
+
+            if (missing.size) {
+                this.error(`Missing packages: ${[...missing].join(', ')}. Run "npm install", then build again.`);
+            }
+        },
+    };
+};
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         onlyUsedIcons(),
@@ -123,6 +159,7 @@ export default defineConfig({
             ],
         }),
         onlyModernFonts(),
+        noMissingPackages(),
         inertia(),
         tailwindcss(),
         vue({

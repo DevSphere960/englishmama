@@ -172,7 +172,9 @@ export async function signPdf(
     input: ArrayBuffer,
     settings: SignatureSettings,
 ): Promise<{ bytes: Uint8Array; pages: number }> {
-    const lib = await import('pdf-lib');
+    const lib = await import('pdf-lib').catch(() => {
+        throw new PdfSignError('The signing tool could not load. Please refresh the page and try again.');
+    });
     let doc: import('pdf-lib').PDFDocument;
     try {
         doc = await lib.PDFDocument.load(input);

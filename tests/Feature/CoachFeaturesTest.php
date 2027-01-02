@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\Enquiry;
 use App\Models\Order;
 use App\Models\Package;
+use App\Models\SignedPdf;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\Autoresponder;
@@ -298,4 +299,19 @@ test('the coach can edit the shop page text and the shop uses it', function () {
 
     $this->actingAs($coach)->post('/admin/shop-page/reset')->assertSessionHasNoErrors();
     $this->get('/shop')->assertInertia(fn ($p) => $p->where('content.hero.highlight.en', 'speak with confidence'));
+});
+
+test('a signed PDF is listed only when its copy was really saved', function () {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    $send = fn () => $this->post('/coach/sign-pdf', ['pdf' => UploadedFile::fake()->createWithContent('a.pdf', "%PDF-1.4\n%%EOF"), 'original_name' => 'a.pdf', 'pages' => 1], ['Accept' => 'application/json']);
+
+    $id = $send()->assertOk()->json('id');
+    $this->get("/coach/sign-pdf/{$id}/download")->assertOk();
+
+    // The folder cannot be written to, as happens on a server with wrong permissions
+    Storage::disk('local')->deleteDirectory('signed-pdfs');
+    file_put_contents(Storage::disk('local')->path('signed-pdfs'), '');
+    $send()->assertStatus(500);
+    expect(SignedPdf::count())->toBe(1);
 });

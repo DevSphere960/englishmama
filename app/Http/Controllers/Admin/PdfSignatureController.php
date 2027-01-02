@@ -8,6 +8,7 @@ use App\Models\SignedPdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -43,7 +44,11 @@ class PdfSignatureController extends Controller
         $file = $request->file('pdf');
         $settings = PdfSignatureSetting::current();
         $relative = 'signed-pdfs/'.Str::uuid().'.pdf';
-        Storage::disk('local')->putFileAs('signed-pdfs', $file, basename($relative));
+        if (! Storage::disk('local')->putFileAs('signed-pdfs', $file, basename($relative))) {
+            Log::error('Signed PDF could not be saved: storage/app/private is not writable.');
+
+            return response()->json(['message' => 'The copy could not be saved.'], 500);
+        }
 
         $record = SignedPdf::create([
             'user_id' => $request->user()?->id,
