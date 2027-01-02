@@ -7,6 +7,7 @@ use App\Models\BankPayment;
 use App\Support\Autoresponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudentPaymentController extends Controller
@@ -30,8 +31,7 @@ class StudentPaymentController extends Controller
             'invoice.max' => 'The file is too big. The limit is 10 MB.',
         ]);
 
-        $payment = new BankPayment(collect($data)->except('invoice')->all());
-        $payment->user_id = $user->id;
+        $payment = new BankPayment([...Arr::except($data, 'invoice'), 'user_id' => $user->id]);
         $payment->student_name = $user->name;
         $payment->student_email = $user->email;
         $payment->uploaded_by = 'student';

@@ -27,10 +27,14 @@ class Booking extends Model
         'meeting_link',
     ];
 
-    /** The coach may paste "zoom.us/j/123": it is saved as a full web address, so it always opens. */
+    /**
+     * The coach may paste "zoom.us/j/123": it is saved as a full web address, so it always opens.
+     *
+     * @return Attribute<string|null, string|null>
+     */
     protected function meetingLink(): Attribute
     {
-        return Attribute::set(function (?string $link) {
+        return Attribute::make(get: fn (?string $link) => $link, set: function (?string $link) {
             $link = trim((string) $link);
 
             return $link === '' ? null : (preg_match('#^https?://#i', $link) ? $link : 'https://'.$link);

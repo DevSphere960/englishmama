@@ -224,6 +224,7 @@ class AdminDashboardController extends Controller
         }
 
         $path = $file->store($directory, 'public');
+        abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
 
         return '/storage/'.ltrim($path, '/');
     }
@@ -419,9 +420,10 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Update Package pricing & details
+     * Shared rules for adding and editing a package.
+     *
+     * @return array<string, mixed>
      */
-    /** Shared rules for adding and editing a package. */
     private function packageData(Request $request): array
     {
         $v = $request->validate([
@@ -442,7 +444,7 @@ class AdminDashboardController extends Controller
         ]);
 
         // "What's included" is typed one item per line
-        $lines = fn (?string $t) => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $t))));
+        $lines = fn (?string $t) => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $t) ?: [])));
         $v['features'] = $lines($v['features_text'] ?? '');
         $v['features_pl'] = $lines($v['features_pl_text'] ?? '');
         unset($v['features_text'], $v['features_pl_text']);
@@ -575,6 +577,7 @@ class AdminDashboardController extends Controller
             SiteSetting::set('site_logo', '');
         } elseif ($request->hasFile('logo_file')) {
             $path = $request->file('logo_file')->store('branding', 'public');
+            abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
             SiteSetting::set('site_logo', '/storage/'.ltrim($path, '/'), 'branding');
         }
 

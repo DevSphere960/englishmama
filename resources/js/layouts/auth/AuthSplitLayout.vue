@@ -101,11 +101,7 @@ const shownDescription = computed(() =>
                 </div>
 
                 <!-- Coach Image -->
-                <div
-                    class="auth-slider"
-                    @mouseenter="stop"
-                    @mouseleave="play"
-                >
+                <div class="auth-slider" @mouseenter="stop" @mouseleave="play">
                     <img
                         v-for="(s, i) in slides"
                         :key="s.src"
@@ -133,9 +129,14 @@ const shownDescription = computed(() =>
                 </div>
 
                 <div class="auth-floating-badge">
-                    <span>{{ L('OVER 500+ STUDENTS', 'PONAD 500 UCZNIÓW') }}</span>
+                    <span>{{
+                        L('OVER 500+ STUDENTS', 'PONAD 500 UCZNIÓW')
+                    }}</span>
                     <strong>{{
-                        L('Speaking Fearless English!', 'Mówią po angielsku bez lęku!')
+                        L(
+                            'Speaking Fearless English!',
+                            'Mówią po angielsku bez lęku!',
+                        )
                     }}</strong>
                     <div class="stars-gold">
                         ★★★★★
@@ -744,9 +745,6 @@ const shownDescription = computed(() =>
     box-shadow: 0 0 0 4px rgba(224, 6, 122, 0.14);
     outline: none;
 }
-
-
-
 
 .form-card-box :deep(.auth-google) {
     display: flex;

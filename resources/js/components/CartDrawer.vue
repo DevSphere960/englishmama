@@ -473,10 +473,7 @@ const checkoutStripe = async () => {
                     English Mama has sent your onboarding materials & zoom links
                     to your email.
                 </p>
-                <a
-                    v-if="!account"
-                    href="/register"
-                    class="cart-account-after"
+                <a v-if="!account" href="/register" class="cart-account-after"
                     >{{
                         L(
                             'Create a free account with this email to see your order and receipt in your dashboard',
@@ -532,7 +529,10 @@ const checkoutStripe = async () => {
                     <div class="cart-trust">
                         <span
                             ><PhShieldCheck weight="fill" />{{
-                                L('Secure PayPal Payment', 'Bezpieczna płatność PayPal')
+                                L(
+                                    'Secure PayPal Payment',
+                                    'Bezpieczna płatność PayPal',
+                                )
                             }}</span
                         >
                         <span
@@ -619,10 +619,29 @@ const checkoutStripe = async () => {
                                 </p>
                                 <ol class="cart-flow">
                                     <li>
-                                        {{ L('Create your account', 'Załóż konto') }}
+                                        {{
+                                            L(
+                                                'Create your account',
+                                                'Załóż konto',
+                                            )
+                                        }}
                                     </li>
-                                    <li>{{ L('Back to your cart', 'Wracasz do koszyka') }}</li>
-                                    <li>{{ L('Pay securely', 'Płacisz bezpiecznie') }}</li>
+                                    <li>
+                                        {{
+                                            L(
+                                                'Back to your cart',
+                                                'Wracasz do koszyka',
+                                            )
+                                        }}
+                                    </li>
+                                    <li>
+                                        {{
+                                            L(
+                                                'Pay securely',
+                                                'Płacisz bezpiecznie',
+                                            )
+                                        }}
+                                    </li>
                                 </ol>
                             </div>
                         </div>
@@ -631,9 +650,8 @@ const checkoutStripe = async () => {
                                 ><PhUserCircle weight="fill"
                             /></span>
                             <div>
-                                <strong>{{
-                                    L('Signed in as', 'Zalogowano jako')
-                                }}
+                                <strong
+                                    >{{ L('Signed in as', 'Zalogowano jako') }}
                                     {{ account.name }}</strong
                                 >
                                 <p>
@@ -648,82 +666,88 @@ const checkoutStripe = async () => {
                         </div>
 
                         <template v-if="account">
-                        <h4 class="cart-step">
-                            <i>1</i>{{ L('Your Details', 'Twoje dane') }}
-                        </h4>
-                        <div class="grid gap-2">
-                            <input
-                                v-model="customerName"
-                                type="text"
-                                placeholder="Your Full Name (e.g. Kasia Kowalska)"
-                                class="cart-input"
-                                required
-                            />
-                            <input
-                                v-model="customerEmail"
-                                type="email"
-                                :readonly="!!account"
-                                placeholder="Your Email for Lesson Links & PDFs"
-                                class="cart-input"
-                                required
-                            />
-                        </div>
+                            <h4 class="cart-step">
+                                <i>1</i>{{ L('Your Details', 'Twoje dane') }}
+                            </h4>
+                            <div class="grid gap-2">
+                                <input
+                                    v-model="customerName"
+                                    type="text"
+                                    placeholder="Your Full Name (e.g. Kasia Kowalska)"
+                                    class="cart-input"
+                                    required
+                                />
+                                <input
+                                    v-model="customerEmail"
+                                    type="email"
+                                    :readonly="!!account"
+                                    placeholder="Your Email for Lesson Links & PDFs"
+                                    class="cart-input"
+                                    required
+                                />
+                            </div>
 
-                        <!-- Payment Method Tabs -->
-                        <h4 class="cart-step mt-3">
-                            <i>2</i>{{ L('How Would You Like To Pay?', 'Jak chcesz zapłacić?') }}
-                        </h4>
-                        <div class="payment-tabs">
-                            <button
-                                type="button"
-                                class="tab-btn"
-                                :class="{ active: activeTab === 'paypal' }"
-                                @click="activeTab = 'paypal'"
-                            >
-                                PayPal
-                            </button>
-                            <button
-                                type="button"
-                                class="tab-btn"
-                                :class="{ active: activeTab === 'stripe' }"
-                                @click="activeTab = 'stripe'"
-                            >
-                                Stripe / Card
-                            </button>
-                        </div>
-
-                        <!-- Pending PayPal Approval helper modal/banner -->
-                        <div
-                            v-if="pendingPayPal"
-                            class="pending-paypal-banner mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs"
-                        >
-                            <strong class="mb-1 block text-amber-800"
-                                >PayPal Order Initiated: #{{
-                                    pendingPayPal.order_number
-                                }}</strong
-                            >
-                            <p class="mb-2 text-amber-700">
-                                If your PayPal checkout window did not open,
-                                click below:
-                            </p>
-                            <div class="flex gap-2">
-                                <a
-                                    :href="pendingPayPal.approval_url"
-                                    target="_blank"
-                                    class="button button-primary button-tiny flex-1"
-                                >
-                                    Open PayPal Window
-                                </a>
+                            <!-- Payment Method Tabs -->
+                            <h4 class="cart-step mt-3">
+                                <i>2</i
+                                >{{
+                                    L(
+                                        'How Would You Like To Pay?',
+                                        'Jak chcesz zapłacić?',
+                                    )
+                                }}
+                            </h4>
+                            <div class="payment-tabs">
                                 <button
-                                    class="button button-dark button-tiny flex-1"
                                     type="button"
-                                    :disabled="isProcessing"
-                                    @click="confirmPendingPayPal"
+                                    class="tab-btn"
+                                    :class="{ active: activeTab === 'paypal' }"
+                                    @click="activeTab = 'paypal'"
                                 >
-                                    Complete Order
+                                    PayPal
+                                </button>
+                                <button
+                                    type="button"
+                                    class="tab-btn"
+                                    :class="{ active: activeTab === 'stripe' }"
+                                    @click="activeTab = 'stripe'"
+                                >
+                                    Stripe / Card
                                 </button>
                             </div>
-                        </div>
+
+                            <!-- Pending PayPal Approval helper modal/banner -->
+                            <div
+                                v-if="pendingPayPal"
+                                class="pending-paypal-banner mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs"
+                            >
+                                <strong class="mb-1 block text-amber-800"
+                                    >PayPal Order Initiated: #{{
+                                        pendingPayPal.order_number
+                                    }}</strong
+                                >
+                                <p class="mb-2 text-amber-700">
+                                    If your PayPal checkout window did not open,
+                                    click below:
+                                </p>
+                                <div class="flex gap-2">
+                                    <a
+                                        :href="pendingPayPal.approval_url"
+                                        target="_blank"
+                                        class="button button-primary button-tiny flex-1"
+                                    >
+                                        Open PayPal Window
+                                    </a>
+                                    <button
+                                        class="button button-dark button-tiny flex-1"
+                                        type="button"
+                                        :disabled="isProcessing"
+                                        @click="confirmPendingPayPal"
+                                    >
+                                        Complete Order
+                                    </button>
+                                </div>
+                            </div>
                         </template>
                     </div>
                 </div>
@@ -788,53 +812,62 @@ const checkoutStripe = async () => {
                             <i aria-hidden="true">→</i>
                         </a>
                         <p>
-                            {{ L('Already have an account?', 'Masz już konto?') }}
+                            {{
+                                L('Already have an account?', 'Masz już konto?')
+                            }}
                             <a href="/checkout/account?mode=login">{{
                                 L('Log In', 'Zaloguj się')
                             }}</a>
                         </p>
                     </div>
                     <template v-else>
-                    <!-- PayPal Checkout Section -->
-                    <div v-if="activeTab === 'paypal'" class="checkout-actions">
-                        <!-- Official PayPal Smart Buttons Container -->
-                        <div id="paypal-button-container" class="mb-2"></div>
-
-                        <!-- Direct PayPal Checkout Button -->
-                        <button
-                            class="paypal-btn"
-                            type="button"
-                            :disabled="isProcessing"
-                            @click="startPayPalCheckoutDirect"
+                        <!-- PayPal Checkout Section -->
+                        <div
+                            v-if="activeTab === 'paypal'"
+                            class="checkout-actions"
                         >
-                            <span v-if="isProcessing"
-                                >Connecting to PayPal...</span
-                            >
-                            <span v-else
-                                >Checkout with PayPal (£{{
-                                    payable.toFixed(2)
-                                }})</span
-                            >
-                        </button>
-                    </div>
+                            <!-- Official PayPal Smart Buttons Container -->
+                            <div
+                                id="paypal-button-container"
+                                class="mb-2"
+                            ></div>
 
-                    <!-- Stripe Checkout Section -->
-                    <div v-else class="checkout-actions">
-                        <button
-                            class="stripe-btn"
-                            type="button"
-                            :disabled="isProcessing"
-                            @click="checkoutStripe"
-                        >
-                            <span v-if="isProcessing">Processing Card...</span>
-                            <span v-else
-                                >{{ t('cart.checkout_stripe') }} (£{{
-                                    payable.toFixed(2)
-                                }})</span
+                            <!-- Direct PayPal Checkout Button -->
+                            <button
+                                class="paypal-btn"
+                                type="button"
+                                :disabled="isProcessing"
+                                @click="startPayPalCheckoutDirect"
                             >
-                        </button>
-                    </div>
+                                <span v-if="isProcessing"
+                                    >Connecting to PayPal...</span
+                                >
+                                <span v-else
+                                    >Checkout with PayPal (£{{
+                                        payable.toFixed(2)
+                                    }})</span
+                                >
+                            </button>
+                        </div>
 
+                        <!-- Stripe Checkout Section -->
+                        <div v-else class="checkout-actions">
+                            <button
+                                class="stripe-btn"
+                                type="button"
+                                :disabled="isProcessing"
+                                @click="checkoutStripe"
+                            >
+                                <span v-if="isProcessing"
+                                    >Processing Card...</span
+                                >
+                                <span v-else
+                                    >{{ t('cart.checkout_stripe') }} (£{{
+                                        payable.toFixed(2)
+                                    }})</span
+                                >
+                            </button>
+                        </div>
                     </template>
 
                     <p class="secure-note">

@@ -81,7 +81,10 @@ export function parseMediaUrl(rawUrl?: string | null): ParsedMedia {
     }
 
     // 6. Cloudflare Stream iframe
-    if (/videodelivery\.net|cloudflarestream\.com/i.test(url) && !/\.(mp4|m3u8|webm)(\?|$)/i.test(url)) {
+    if (
+        /videodelivery\.net|cloudflarestream\.com/i.test(url) &&
+        !/\.(mp4|m3u8|webm)(\?|$)/i.test(url)
+    ) {
         return {
             kind: 'iframe',
             provider: 'cloudflare',

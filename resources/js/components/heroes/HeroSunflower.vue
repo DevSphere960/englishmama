@@ -263,9 +263,21 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
     border-radius: 50%;
     opacity: 0.55;
     background:
-        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.7) 0 7%, transparent 19%),
-        radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.2) 0 5%, transparent 16%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.22) 100%);
+        radial-gradient(
+            circle at 30% 26%,
+            rgba(255, 255, 255, 0.7) 0 7%,
+            transparent 19%
+        ),
+        radial-gradient(
+            circle at 70% 80%,
+            rgba(255, 255, 255, 0.2) 0 5%,
+            transparent 16%
+        ),
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 255, 255, 0.02) 55%,
+            rgba(255, 255, 255, 0.22) 100%
+        );
     border: 1.5px solid rgba(255, 255, 255, 0.4);
     box-shadow: inset -8px -10px 22px rgba(255, 255, 255, 0.1);
     animation: sun-bubble-float 9s ease-in-out infinite;
@@ -311,11 +323,21 @@ const petals = Array.from({ length: 18 }, (_, i) => i * 20);
 }
 /* A slow drift up and sideways, with a gentle breathing squish, like a real bubble */
 @keyframes sun-bubble-float {
-    0%   { transform: translate(0, 0) scale(1, 1); }
-    25%  { transform: translate(10px, -22px) scale(1.04, 0.97); }
-    50%  { transform: translate(-6px, -40px) scale(0.97, 1.04); }
-    75%  { transform: translate(8px, -20px) scale(1.03, 0.98); }
-    100% { transform: translate(0, 0) scale(1, 1); }
+    0% {
+        transform: translate(0, 0) scale(1, 1);
+    }
+    25% {
+        transform: translate(10px, -22px) scale(1.04, 0.97);
+    }
+    50% {
+        transform: translate(-6px, -40px) scale(0.97, 1.04);
+    }
+    75% {
+        transform: translate(8px, -20px) scale(1.03, 0.98);
+    }
+    100% {
+        transform: translate(0, 0) scale(1, 1);
+    }
 }
 
 .sun-split {

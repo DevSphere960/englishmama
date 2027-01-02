@@ -1,122 +1,126 @@
 services:
-  # ----------------------------------------------------------------------------
-  # 1. Laravel Web Application & Inertia SSR (PHP-FPM + Supervisor)
-  # ----------------------------------------------------------------------------
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: englishmama_app
-    restart: unless-stopped
-    working_dir: /var/www
-    environment:
-      APP_NAME: "${APP_NAME:-English Mama}"
-      APP_ENV: "${APP_ENV:-production}"
-      APP_KEY: "${APP_KEY:?Please set APP_KEY in the .env file}"
-      APP_DEBUG: "${APP_DEBUG:-false}"
-      APP_URL: "${APP_URL:-http://localhost}"
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: "${DB_DATABASE:-englishmama}"
-      DB_USERNAME: "${DB_USERNAME:-englishmama}"
-      DB_PASSWORD: "${DB_PASSWORD:?Please set DB_PASSWORD in the .env file}"
-      INERTIA_SSR_ENABLED: "true"
-      SESSION_DRIVER: database
-      QUEUE_CONNECTION: database
-      PAYPAL_MODE: "${PAYPAL_MODE:-sandbox}"
-      PAYPAL_CLIENT_ID: "${PAYPAL_CLIENT_ID:-BAAIdjeEuNVKDdn-GNPX7yW10xbnIVXA0MMD8pg6L4q9BmbyvHRP93xg-jxTOSP80WdOH2XDuPQuG9to4g}"
-      PAYPAL_CLIENT_SECRET: "${PAYPAL_CLIENT_SECRET:?Please set PAYPAL_CLIENT_SECRET in the .env file}"
-      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
-    volumes:
-      - storage_data:/var/www/storage
-      - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/99-uploads.ini:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - englishmama_net
+    # ----------------------------------------------------------------------------
+    # 1. Laravel Web Application & Inertia SSR (PHP-FPM + Supervisor)
+    # ----------------------------------------------------------------------------
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: englishmama_app
+        restart: unless-stopped
+        working_dir: /var/www
+        environment:
+            APP_NAME: '${APP_NAME:-English Mama}'
+            APP_ENV: '${APP_ENV:-production}'
+            APP_KEY: '${APP_KEY:?Please set APP_KEY in the .env file}'
+            APP_DEBUG: '${APP_DEBUG:-false}'
+            APP_URL: '${APP_URL:-http://localhost}'
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: 5432
+            DB_DATABASE: '${DB_DATABASE:-englishmama}'
+            DB_USERNAME: '${DB_USERNAME:-englishmama}'
+            DB_PASSWORD: '${DB_PASSWORD:?Please set DB_PASSWORD in the .env file}'
+            INERTIA_SSR_ENABLED: 'true'
+            SESSION_DRIVER: database
+            QUEUE_CONNECTION: database
+            PAYPAL_MODE: '${PAYPAL_MODE:-sandbox}'
+            PAYPAL_CLIENT_ID: '${PAYPAL_CLIENT_ID:-BAAIdjeEuNVKDdn-GNPX7yW10xbnIVXA0MMD8pg6L4q9BmbyvHRP93xg-jxTOSP80WdOH2XDuPQuG9to4g}'
+            PAYPAL_CLIENT_SECRET: '${PAYPAL_CLIENT_SECRET:?Please set PAYPAL_CLIENT_SECRET in the .env file}'
+            STRIPE_SECRET_KEY: '${STRIPE_SECRET_KEY:-}'
+        volumes:
+            - storage_data:/var/www/storage
+            - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/99-uploads.ini:ro
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - englishmama_net
 
-  # ----------------------------------------------------------------------------
-  # 2. Nginx Reverse Proxy Web Server
-  # ----------------------------------------------------------------------------
-  web:
-    image: nginx:1.27-alpine
-    container_name: englishmama_nginx
-    restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8000}:80"
-      - "${SSL_PORT:-443}:443"
-    volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - .:/var/www:ro
-      - storage_data:/var/www/storage:ro
-    depends_on:
-      - app
-    networks:
-      - englishmama_net
+    # ----------------------------------------------------------------------------
+    # 2. Nginx Reverse Proxy Web Server
+    # ----------------------------------------------------------------------------
+    web:
+        image: nginx:1.27-alpine
+        container_name: englishmama_nginx
+        restart: unless-stopped
+        ports:
+            - '${APP_PORT:-8000}:80'
+            - '${SSL_PORT:-443}:443'
+        volumes:
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+            - .:/var/www:ro
+            - storage_data:/var/www/storage:ro
+        depends_on:
+            - app
+        networks:
+            - englishmama_net
 
-  # ----------------------------------------------------------------------------
-  # 3. PostgreSQL Database
-  # ----------------------------------------------------------------------------
-  postgres:
-    image: postgres:16-alpine
-    container_name: englishmama_postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: "${DB_DATABASE:-englishmama}"
-      POSTGRES_USER: "${DB_USERNAME:-englishmama}"
-      POSTGRES_PASSWORD: "${DB_PASSWORD:?Please set DB_PASSWORD in the .env file}"
-      PGDATA: /var/lib/postgresql/data/pgdata
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "127.0.0.1:${DB_EXTERNAL_PORT:-5432}:5432" # this server only, not the internet
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-englishmama} -d ${DB_DATABASE:-englishmama}" ]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    networks:
-      - englishmama_net
+    # ----------------------------------------------------------------------------
+    # 3. PostgreSQL Database
+    # ----------------------------------------------------------------------------
+    postgres:
+        image: postgres:16-alpine
+        container_name: englishmama_postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: '${DB_DATABASE:-englishmama}'
+            POSTGRES_USER: '${DB_USERNAME:-englishmama}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:?Please set DB_PASSWORD in the .env file}'
+            PGDATA: /var/lib/postgresql/data/pgdata
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        ports:
+            - '127.0.0.1:${DB_EXTERNAL_PORT:-5432}:5432' # this server only, not the internet
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U ${DB_USERNAME:-englishmama} -d ${DB_DATABASE:-englishmama}',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        networks:
+            - englishmama_net
 
-  # ----------------------------------------------------------------------------
-  # 4. pgAdmin 4 Database Management Web UI
-  # ----------------------------------------------------------------------------
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: englishmama_pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_EMAIL:-support@englishmama.network}"
-      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_PASSWORD:?Please set PGADMIN_PASSWORD in the .env file}"
-      PGADMIN_CONFIG_SERVER_MODE: "False"
-      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
-    ports:
-      - "127.0.0.1:${PGADMIN_PORT:-5050}:80" # this server only: pgAdmin here has no login screen
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - englishmama_net
+    # ----------------------------------------------------------------------------
+    # 4. pgAdmin 4 Database Management Web UI
+    # ----------------------------------------------------------------------------
+    pgadmin:
+        image: dpage/pgadmin4:latest
+        container_name: englishmama_pgadmin
+        restart: unless-stopped
+        environment:
+            PGADMIN_DEFAULT_EMAIL: '${PGADMIN_EMAIL:-support@englishmama.network}'
+            PGADMIN_DEFAULT_PASSWORD: '${PGADMIN_PASSWORD:?Please set PGADMIN_PASSWORD in the .env file}'
+            PGADMIN_CONFIG_SERVER_MODE: 'False'
+            PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+        ports:
+            - '127.0.0.1:${PGADMIN_PORT:-5050}:80' # this server only: pgAdmin here has no login screen
+        volumes:
+            - pgadmin_data:/var/lib/pgadmin
+            - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - englishmama_net
 
 # ------------------------------------------------------------------------------
 # Persistent Docker Volumes
 # ------------------------------------------------------------------------------
 volumes:
-  postgres_data:
-    driver: local
-  storage_data:
-    driver: local
-  pgadmin_data:
-    driver: local
+    postgres_data:
+        driver: local
+    storage_data:
+        driver: local
+    pgadmin_data:
+        driver: local
 
 # ------------------------------------------------------------------------------
 # Isolated Bridge Network
 # ------------------------------------------------------------------------------
 networks:
-  englishmama_net:
-    driver: bridge
+    englishmama_net:
+        driver: bridge

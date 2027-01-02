@@ -114,7 +114,11 @@ class ShopController extends Controller
         return redirect()->away($url);
     }
 
-    /** Material ids that the signed-in student has paid for. */
+    /**
+     * Material ids that the signed-in student has paid for.
+     *
+     * @return array<int, int>
+     */
     private function ownedIds(Request $request): array
     {
         $user = $request->user();

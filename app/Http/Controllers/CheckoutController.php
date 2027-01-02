@@ -111,7 +111,7 @@ class CheckoutController extends Controller
 
         // A logged-in student is recognised by their account; a guest can type their email in the cart
         $lines = Cart::lines($validated['items']);
-        $p = $this->pricing($lines, $validated['code'], $request->user()?->email ?? ($validated['email'] ?? null));
+        $p = $this->pricing($lines, $validated['code'], $request->user()->email ?? ($validated['email'] ?? null));
 
         if ($p['error']) {
             return response()->json(['valid' => false, 'message' => $p['error']], 422);
@@ -355,6 +355,9 @@ class CheckoutController extends Controller
                 ], 402);
             }
         }
+
+        // The coach may have confirmed it while PayPal was answering: do not send receipts twice
+        $order->refresh();
 
         if ($order->payment_status !== 'completed') {
             $order->update([

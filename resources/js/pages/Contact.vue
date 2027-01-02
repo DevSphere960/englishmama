@@ -31,7 +31,9 @@ const { locale } = useTranslations();
 const L = (en, pl) => (locale.value === 'pl' ? pl : en);
 
 // The address saved in Coach Studio > Settings
-const EMAIL = usePage().props.siteSettings?.contact_email || 'support@englishmama.network';
+const EMAIL =
+    usePage().props.siteSettings?.contact_email ||
+    'support@englishmama.network';
 const WHATSAPP = '447700900077';
 
 const name = ref('');
@@ -163,15 +165,30 @@ const sendWhatsApp = () => {
                 <ul>
                     <li>
                         <PhChatCircleDots weight="fill" />
-                        {{ L('Not sure which package fits?', 'Nie wiesz, który pakiet wybrać?') }}
+                        {{
+                            L(
+                                'Not sure which package fits?',
+                                'Nie wiesz, który pakiet wybrać?',
+                            )
+                        }}
                     </li>
                     <li>
                         <PhCalendarCheck weight="fill" />
-                        {{ L('Need a different time?', 'Potrzebujesz innego terminu?') }}
+                        {{
+                            L(
+                                'Need a different time?',
+                                'Potrzebujesz innego terminu?',
+                            )
+                        }}
                     </li>
                     <li>
                         <PhEnvelopeSimple weight="fill" />
-                        {{ L('Training for your team?', 'Szkolenie dla Twojego zespołu?') }}
+                        {{
+                            L(
+                                'Training for your team?',
+                                'Szkolenie dla Twojego zespołu?',
+                            )
+                        }}
                     </li>
                 </ul>
             </section>
@@ -441,7 +458,10 @@ const sendWhatsApp = () => {
                                         type="submit"
                                     >
                                         {{
-                                            L('Send by Email', 'Wyślij e-mailem')
+                                            L(
+                                                'Send by Email',
+                                                'Wyślij e-mailem',
+                                            )
                                         }}
                                     </button>
                                     <button

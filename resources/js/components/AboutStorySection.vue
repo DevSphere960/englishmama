@@ -19,14 +19,22 @@ const L = (en, pl) => (locale.value === 'pl' ? pl : en);
                 <span class="photo-blob" aria-hidden="true"></span>
                 <img
                     src="/images/banner-coach-2.png"
-                    :alt="L('Magda and Marta, your English Mama coaches', 'Magda i Marta, trenerki English Mama')"
+                    :alt="
+                        L(
+                            'Magda and Marta, your English Mama coaches',
+                            'Magda i Marta, trenerki English Mama',
+                        )
+                    "
                     loading="lazy"
                     decoding="async"
                 />
                 <span class="name-tag tag-magda">Magda</span>
                 <span class="name-tag tag-marta">Marta</span>
                 <span class="photo-sticker">{{
-                    L('Best friends. Real coaches.', 'Przyjaciółki. Prawdziwe trenerki.')
+                    L(
+                        'Best friends. Real coaches.',
+                        'Przyjaciółki. Prawdziwe trenerki.',
+                    )
                 }}</span>
             </div>
 

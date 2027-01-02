@@ -169,12 +169,10 @@ const saveReason = () => {
     const b = props.target?.block;
     if (!b || reason.value === (b.reason ?? '')) return;
     state.value = 'saving';
-    send(
-        'put',
-        `/coach/calendar/time-off/${b.id}`,
-        { reason: reason.value },
-        ['blocked', 'upcomingTimeOff'],
-    );
+    send('put', `/coach/calendar/time-off/${b.id}`, { reason: reason.value }, [
+        'blocked',
+        'upcomingTimeOff',
+    ]);
 };
 const removeBlock = () => {
     const b = props.target?.block;
@@ -303,7 +301,9 @@ onBeforeUnmount(() => {
 
                 <div class="ce-body">
                     <!-- Booking: who / status / link -->
-                    <template v-if="target.kind === 'booking' && target.booking">
+                    <template
+                        v-if="target.kind === 'booking' && target.booking"
+                    >
                         <div class="ce-chips">
                             <span class="a-pill yellow">{{
                                 lessonLabel(target.booking.lesson_type)
@@ -335,7 +335,11 @@ onBeforeUnmount(() => {
                                     type="button"
                                     :class="[
                                         'st-' + s.value,
-                                        { on: target.booking.status === s.value },
+                                        {
+                                            on:
+                                                target.booking.status ===
+                                                s.value,
+                                        },
                                     ]"
                                     @click="setStatus(s.value)"
                                 >
@@ -360,7 +364,10 @@ onBeforeUnmount(() => {
                     </template>
 
                     <!-- Time off: reason -->
-                    <div v-if="target.kind === 'blocked' && target.block" class="ce-field">
+                    <div
+                        v-if="target.kind === 'blocked' && target.block"
+                        class="ce-field"
+                    >
                         <label for="ce-reason">Reason shown in the box</label>
                         <input
                             id="ce-reason"
@@ -416,19 +423,25 @@ onBeforeUnmount(() => {
                         </button>
                     </template>
                     <template
-                        v-else-if="target.kind === 'open' || target.kind === 'off'"
+                        v-else-if="
+                            target.kind === 'open' || target.kind === 'off'
+                        "
                     >
                         <button
                             type="button"
                             class="a-btn sm yellow"
-                            @click="emit('block-slot', target.date, target.slot)"
+                            @click="
+                                emit('block-slot', target.date, target.slot)
+                            "
                         >
                             <PhProhibit /> Block
                         </button>
                         <button
                             type="button"
                             class="a-btn sm primary"
-                            @click="emit('add-lesson', target.date, target.slot)"
+                            @click="
+                                emit('add-lesson', target.date, target.slot)
+                            "
                         >
                             <PhCalendarPlus /> Add Lesson
                         </button>
@@ -470,7 +483,11 @@ onBeforeUnmount(() => {
     gap: 10px;
     padding: 14px 14px 12px 16px;
     border-bottom: 1px solid var(--a-line);
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
     border-radius: 18px 18px 0 0;
 }
 .ce-title {

@@ -32,8 +32,24 @@ const props = defineProps<{
     totals: Record<string, number>;
     topItems: Array<{ name: string; revenue: number; units: number }>;
     orders: Array<Record<string, any>>;
-    packageSales: Array<{ id: number; name: string; price: number; active: boolean; units: number; revenue: number; buyers: number; last_sold: string | null }>;
-    recentPackageBuys: Array<{ order_number: string; customer_name: string; customer_email: string; package: string; amount: number; date: string }>;
+    packageSales: Array<{
+        id: number;
+        name: string;
+        price: number;
+        active: boolean;
+        units: number;
+        revenue: number;
+        buyers: number;
+        last_sold: string | null;
+    }>;
+    recentPackageBuys: Array<{
+        order_number: string;
+        customer_name: string;
+        customer_email: string;
+        package: string;
+        amount: number;
+        date: string;
+    }>;
     split: { packages: number; pdfs: number };
 }>();
 
@@ -44,7 +60,10 @@ const RANGES = {
     '12m': 'Last 12 months',
 } as const;
 const per = computed(
-    () => ({ month: 'day', '30d': 'day', '90d': 'week', '12m': 'month' })[props.range],
+    () =>
+        ({ month: 'day', '30d': 'day', '90d': 'week', '12m': 'month' })[
+            props.range
+        ],
 );
 
 const revData = computed(() =>
@@ -79,8 +98,12 @@ const filteredOrders = computed(() =>
                 o.kind === 'mixed'),
     ),
 );
-const packageUnits = computed(() => props.packageSales.reduce((n, p) => n + p.units, 0));
-const splitTotal = computed(() => Math.max(1, props.split.packages + props.split.pdfs));
+const packageUnits = computed(() =>
+    props.packageSales.reduce((n, p) => n + p.units, 0),
+);
+const splitTotal = computed(() =>
+    Math.max(1, props.split.packages + props.split.pdfs),
+);
 
 const invoice = ref<Record<string, any> | null>(null);
 const print = () => window.print();
@@ -172,7 +195,8 @@ const print = () => window.print();
             <div class="a-kpi-value">{{ money(totals.discounts, 0) }}</div>
             <div class="a-kpi-foot">
                 PayPal {{ moneyShort(totals.paypal) }} · Card
-                {{ moneyShort(totals.stripe) }} · Bank {{ moneyShort(totals.bank) }}
+                {{ moneyShort(totals.stripe) }} · Bank
+                {{ moneyShort(totals.bank) }}
             </div>
         </div>
     </div>
@@ -267,20 +291,40 @@ const print = () => window.print();
             <div>
                 <h2 class="a-card-title">Lesson package sales</h2>
                 <p class="a-card-sub">
-                    {{ packageUnits }} sold in {{ RANGES[range].toLowerCase() }}.
-                    Add or change packages in
-                    <Link href="/coach/packages" class="a-link">Content → Packages</Link>.
+                    {{ packageUnits }} sold in
+                    {{ RANGES[range].toLowerCase() }}. Add or change packages in
+                    <Link href="/coach/packages" class="a-link"
+                        >Content → Packages</Link
+                    >.
                 </p>
             </div>
-            <div class="rv-split" :title="`Packages ${money(split.packages, 0)} · PDFs ${money(split.pdfs, 0)}`">
+            <div
+                class="rv-split"
+                :title="`Packages ${money(split.packages, 0)} · PDFs ${money(split.pdfs, 0)}`"
+            >
                 <div class="rv-split-bar">
-                    <span class="pk" :style="{ width: `${(split.packages / splitTotal) * 100}%` }"></span>
-                    <span class="pd" :style="{ width: `${(split.pdfs / splitTotal) * 100}%` }"></span>
+                    <span
+                        class="pk"
+                        :style="{
+                            width: `${(split.packages / splitTotal) * 100}%`,
+                        }"
+                    ></span>
+                    <span
+                        class="pd"
+                        :style="{
+                            width: `${(split.pdfs / splitTotal) * 100}%`,
+                        }"
+                    ></span>
                 </div>
-                <small><i class="pk"></i> Packages {{ money(split.packages, 0) }} <i class="pd"></i> PDFs {{ money(split.pdfs, 0) }}</small>
+                <small
+                    ><i class="pk"></i> Packages {{ money(split.packages, 0) }}
+                    <i class="pd"></i> PDFs {{ money(split.pdfs, 0) }}</small
+                >
             </div>
         </div>
-        <div v-if="!packageSales.length" class="a-empty">No lesson packages yet.</div>
+        <div v-if="!packageSales.length" class="a-empty">
+            No lesson packages yet.
+        </div>
         <div v-else class="a-table-wrap" style="margin-top: 12px">
             <table class="a-table">
                 <thead>
@@ -296,13 +340,20 @@ const print = () => window.print();
                     <tr v-for="p in packageSales" :key="p.id">
                         <td>
                             <span class="a-strong">{{ p.name }}</span>
-                            <span v-if="!p.active" class="a-pill" style="margin-left: 6px">Hidden</span>
+                            <span
+                                v-if="!p.active"
+                                class="a-pill"
+                                style="margin-left: 6px"
+                                >Hidden</span
+                            >
                             <div class="a-dim">{{ money(p.price) }} each</div>
                         </td>
                         <td class="num">{{ p.units }}</td>
                         <td class="num">{{ p.buyers }}</td>
                         <td class="num a-strong">{{ money(p.revenue) }}</td>
-                        <td>{{ p.last_sold ? fmtDate(p.last_sold) : 'Not yet' }}</td>
+                        <td>
+                            {{ p.last_sold ? fmtDate(p.last_sold) : 'Not yet' }}
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -310,10 +361,19 @@ const print = () => window.print();
         <div v-if="recentPackageBuys.length" class="rv-buys">
             <h3>Latest package purchases</h3>
             <ul>
-                <li v-for="b in recentPackageBuys" :key="b.order_number + b.package">
-                    <span class="who"><b>{{ b.customer_name }}</b><small>{{ b.customer_email }}</small></span>
+                <li
+                    v-for="b in recentPackageBuys"
+                    :key="b.order_number + b.package"
+                >
+                    <span class="who"
+                        ><b>{{ b.customer_name }}</b
+                        ><small>{{ b.customer_email }}</small></span
+                    >
                     <span class="what">{{ b.package }}</span>
-                    <span class="amt">{{ money(b.amount) }}<small>{{ fmtDate(b.date) }}</small></span>
+                    <span class="amt"
+                        >{{ money(b.amount)
+                        }}<small>{{ fmtDate(b.date) }}</small></span
+                    >
                 </li>
             </ul>
         </div>
@@ -346,7 +406,11 @@ const print = () => window.print();
             </div>
             <div class="a-seg">
                 <button
-                    v-for="k in [['all', 'Everything'], ['package', 'Packages'], ['pdf', 'PDFs']]"
+                    v-for="k in [
+                        ['all', 'Everything'],
+                        ['package', 'Packages'],
+                        ['pdf', 'PDFs'],
+                    ]"
                     :key="k[0]"
                     type="button"
                     :class="{ 'is-on': kind === k[0] }"
@@ -571,18 +635,84 @@ const print = () => window.print();
     }
 }
 
-.rv-split { min-width: 220px; display: flex; flex-direction: column; gap: 5px; }
-.rv-split-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--a-line); }
-.rv-split-bar .pk, .rv-split i.pk { background: var(--a-pink); }
-.rv-split-bar .pd, .rv-split i.pd { background: #ffd21f; }
-.rv-split small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--a-muted); font-weight: 700; }
-.rv-split i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.rv-buys { padding: 18px 20px 6px; border-top: 1px solid var(--a-line); margin-top: 14px; }
-.rv-buys h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
-.rv-buys ul { margin: 0; padding: 0; list-style: none; }
-.rv-buys li { display: grid; grid-template-columns: 1.4fr 1.2fr auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--a-line); }
-.rv-buys li:last-child { border-bottom: 0; }
-.rv-buys small { display: block; color: var(--a-muted); font-size: 12px; }
-.rv-buys .amt { text-align: right; font-weight: 800; }
-@media (max-width: 720px) { .rv-buys li { grid-template-columns: 1fr auto; } .rv-buys .what { grid-column: 1 / -1; order: 3; color: var(--a-muted); } }
+.rv-split {
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.rv-split-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--a-line);
+}
+.rv-split-bar .pk,
+.rv-split i.pk {
+    background: var(--a-pink);
+}
+.rv-split-bar .pd,
+.rv-split i.pd {
+    background: #ffd21f;
+}
+.rv-split small {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--a-muted);
+    font-weight: 700;
+}
+.rv-split i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.rv-buys {
+    padding: 18px 20px 6px;
+    border-top: 1px solid var(--a-line);
+    margin-top: 14px;
+}
+.rv-buys h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+}
+.rv-buys ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.rv-buys li {
+    display: grid;
+    grid-template-columns: 1.4fr 1.2fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--a-line);
+}
+.rv-buys li:last-child {
+    border-bottom: 0;
+}
+.rv-buys small {
+    display: block;
+    color: var(--a-muted);
+    font-size: 12px;
+}
+.rv-buys .amt {
+    text-align: right;
+    font-weight: 800;
+}
+@media (max-width: 720px) {
+    .rv-buys li {
+        grid-template-columns: 1fr auto;
+    }
+    .rv-buys .what {
+        grid-column: 1 / -1;
+        order: 3;
+        color: var(--a-muted);
+    }
+}
 </style>

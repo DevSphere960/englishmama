@@ -34,7 +34,9 @@ defineOptions({
 <template>
     <Head title="Enroll Now" />
 
-    <GoogleButton :label="L('Sign up with Google', 'Zarejestruj się przez Google')" />
+    <GoogleButton
+        :label="L('Sign up with Google', 'Zarejestruj się przez Google')"
+    />
 
     <Form
         v-bind="store.form()"
@@ -59,7 +61,9 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">{{ L('Email address', 'Adres e-mail') }}</Label>
+                <Label for="email">{{
+                    L('Email address', 'Adres e-mail')
+                }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -87,7 +91,9 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">{{ L('Confirm password', 'Powtórz hasło') }}</Label>
+                <Label for="password_confirmation">{{
+                    L('Confirm password', 'Powtórz hasło')
+                }}</Label>
                 <PasswordInput
                     id="password_confirmation"
                     required

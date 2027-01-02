@@ -40,10 +40,21 @@ const props = defineProps<{
     to: string;
     bookings: Booking[];
     blocked: Blocked[];
-    notes: Array<{ id: number; date: string; time_slot: string | null; body: string }>;
+    notes: Array<{
+        id: number;
+        date: string;
+        time_slot: string | null;
+        body: string;
+    }>;
     upcomingTimeOff: Blocked[];
     attention: {
-        waiting: Array<{ id: number; student_name: string; booking_date: string; time_slot: string; lesson_type: string }>;
+        waiting: Array<{
+            id: number;
+            student_name: string;
+            booking_date: string;
+            time_slot: string;
+            lesson_type: string;
+        }>;
         waitingTotal: number;
         enquiries: number;
         bankInvoices: number;
@@ -51,25 +62,48 @@ const props = defineProps<{
     packages: Array<{ id: number; name: string }>;
     slots: string[];
     weekly: Record<string, string[]>;
-    fromEnquiry?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;
+    fromEnquiry?: {
+        id: number;
+        name: string;
+        email: string;
+        phone?: string | null;
+        message?: string;
+    } | null;
 }>();
 
 /** Person from an enquiry we are booking a lesson for (cleared once saved or dismissed). */
 const enquiryPerson = ref(props.fromEnquiry ?? null);
 const clearEnquiry = () => {
     enquiryPerson.value = null;
-    router.get('/coach/calendar', { view: props.view, date: props.anchor }, { replace: true, preserveState: true, preserveScroll: true });
+    router.get(
+        '/coach/calendar',
+        { view: props.view, date: props.anchor },
+        { replace: true, preserveState: true, preserveScroll: true },
+    );
 };
 
 /* ---------- Needs attention + cancelled lessons ---------- */
 const showWaiting = ref(false);
 const confirmLesson = (id: number) =>
-    router.put(`/admin/bookings/${id}`, { status: 'confirmed' }, { preserveScroll: true });
+    router.put(
+        `/admin/bookings/${id}`,
+        { status: 'confirmed' },
+        { preserveScroll: true },
+    );
 const restoreLesson = (id: number) =>
-    router.post(`/coach/calendar/lessons/${id}/restore`, {}, { preserveScroll: true });
-const cancelled = computed(() => props.bookings.filter((b) => b.status === 'cancelled'));
+    router.post(
+        `/coach/calendar/lessons/${id}/restore`,
+        {},
+        { preserveScroll: true },
+    );
+const cancelled = computed(() =>
+    props.bookings.filter((b) => b.status === 'cancelled'),
+);
 const needsAttention = computed(
-    () => props.attention.waitingTotal + props.attention.enquiries + props.attention.bankInvoices,
+    () =>
+        props.attention.waitingTotal +
+        props.attention.enquiries +
+        props.attention.bankInvoices,
 );
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -136,11 +170,14 @@ const rows = computed(() => {
         from = Math.min(from, Math.floor(r[0] / 60) * 60);
         to = Math.max(to, Math.ceil(r[1] / 60) * 60);
     };
-    for (const b of props.bookings) if (b.status !== 'cancelled') stretch(rangeOf(b.time_slot));
+    for (const b of props.bookings)
+        if (b.status !== 'cancelled') stretch(rangeOf(b.time_slot));
     for (const b of props.blocked) stretch(rangeOf(b.time_slot));
-    for (const list of Object.values(props.weekly)) for (const sl of list) stretch(rangeOf(sl));
+    for (const list of Object.values(props.weekly))
+        for (const sl of list) stretch(rangeOf(sl));
     const out: string[] = [];
-    for (let m = from; m < to; m += 30) out.push(`${hhmm(m)} - ${hhmm(m + 30)}`);
+    for (let m = from; m < to; m += 30)
+        out.push(`${hhmm(m)} - ${hhmm(m + 30)}`);
     return out;
 });
 
@@ -182,11 +219,26 @@ const cell = (dayKey: string, iso: number, slot: string) => {
 
 /** Every cell of the week grid, placed by row and column (covered rows are skipped). */
 const weekCells = computed(() => {
-    const out: Array<{ key: string; d: (typeof days.value)[number]; slot: string; row: number; col: number; c: ReturnType<typeof cell> }> = [];
+    const out: Array<{
+        key: string;
+        d: (typeof days.value)[number];
+        slot: string;
+        row: number;
+        col: number;
+        c: ReturnType<typeof cell>;
+    }> = [];
     rows.value.forEach((slot, ri) =>
         days.value.forEach((d, di) => {
             const c = cell(d.key, d.iso, slot);
-            if (c.kind !== 'covered') out.push({ key: d.key + slot, d, slot, row: ri + 2, col: di + 2, c });
+            if (c.kind !== 'covered')
+                out.push({
+                    key: d.key + slot,
+                    d,
+                    slot,
+                    row: ri + 2,
+                    col: di + 2,
+                    c,
+                });
         }),
     );
     return out;
@@ -196,14 +248,20 @@ const weekCells = computed(() => {
 const agenda = (dayKey: string) =>
     activeOn(dayKey)
         .slice()
-        .sort((x, y) => (rangeOf(x.time_slot)?.[0] ?? 0) - (rangeOf(y.time_slot)?.[0] ?? 0));
+        .sort(
+            (x, y) =>
+                (rangeOf(x.time_slot)?.[0] ?? 0) -
+                (rangeOf(y.time_slot)?.[0] ?? 0),
+        );
 const agendaBlocks = (dayKey: string) => blockedByDay.value[dayKey] ?? [];
 
 /** Month view: add a lesson on a day. Picks the first free time; the form lets the coach change it. */
 const addOnDay = (d: { key: string; iso: number }) => {
     const free =
         rows.value.find((s) => cell(d.key, d.iso, s).kind === 'open') ??
-        rows.value.find((s) => ['past', 'off'].includes(cell(d.key, d.iso, s).kind)) ??
+        rows.value.find((s) =>
+            ['past', 'off'].includes(cell(d.key, d.iso, s).kind),
+        ) ??
         rows.value[0];
     openNew(d.key, free);
 };
@@ -253,7 +311,10 @@ const editBooking = ref<Booking | null>(null);
 const openEdit = (b: Booking) => {
     viewId.value = null;
     editBooking.value = b;
-    formTarget.value = { date: String(b.booking_date).slice(0, 10), slot: b.time_slot };
+    formTarget.value = {
+        date: String(b.booking_date).slice(0, 10),
+        slot: b.time_slot,
+    };
     formOpen.value = true;
 };
 const closeForm = () => {
@@ -317,7 +378,9 @@ const saveOff = () =>
         .transform((d) => ({
             ...d,
             until: offPart.value ? null : d.until || null,
-            time_slot: offPart.value ? `${offFrom.value} - ${offTo.value}` : null,
+            time_slot: offPart.value
+                ? `${offFrom.value} - ${offTo.value}`
+                : null,
         }))
         .post('/coach/calendar/time-off', {
             preserveScroll: true,
@@ -408,7 +471,8 @@ const blockHere = (date: string, slot: string | null) => {
                     v-if="weekStats.pending"
                 >
                     · {{ weekStats.pending }} waiting for confirmation</template
-                >. Click an empty time to add a lesson, or a booked lesson to see its details.
+                >. Click an empty time to add a lesson, or a booked lesson to
+                see its details.
             </p>
         </div>
         <div class="a-head-actions">
@@ -421,24 +485,92 @@ const blockHere = (date: string, slot: string | null) => {
         </div>
     </div>
 
-    <section v-if="needsAttention" class="cal-attn" aria-label="Needs your attention">
+    <section
+        v-if="needsAttention"
+        class="cal-attn"
+        aria-label="Needs your attention"
+    >
         <div class="cal-attn-top">
             <strong>Needs Your Attention</strong>
-            <button v-if="attention.waitingTotal" type="button" class="cal-attn-chip warn" :aria-expanded="showWaiting" @click="showWaiting = !showWaiting">
-                {{ attention.waitingTotal }} lesson{{ attention.waitingTotal === 1 ? '' : 's' }} waiting to be confirmed
+            <button
+                v-if="attention.waitingTotal"
+                type="button"
+                class="cal-attn-chip warn"
+                :aria-expanded="showWaiting"
+                @click="showWaiting = !showWaiting"
+            >
+                {{ attention.waitingTotal }} lesson{{
+                    attention.waitingTotal === 1 ? '' : 's'
+                }}
+                waiting to be confirmed
                 <span aria-hidden="true">{{ showWaiting ? '▲' : '▼' }}</span>
             </button>
-            <a v-if="attention.enquiries" href="/coach/enquiries" class="cal-attn-chip">{{ attention.enquiries }} new enquir{{ attention.enquiries === 1 ? 'y' : 'ies' }} →</a>
-            <a v-if="attention.bankInvoices" href="/coach/payments" class="cal-attn-chip">{{ attention.bankInvoices }} bank invoice{{ attention.bankInvoices === 1 ? '' : 's' }} to confirm →</a>
+            <a
+                v-if="attention.enquiries"
+                href="/coach/enquiries"
+                class="cal-attn-chip"
+                >{{ attention.enquiries }} new enquir{{
+                    attention.enquiries === 1 ? 'y' : 'ies'
+                }}
+                →</a
+            >
+            <a
+                v-if="attention.bankInvoices"
+                href="/coach/payments"
+                class="cal-attn-chip"
+                >{{ attention.bankInvoices }} bank invoice{{
+                    attention.bankInvoices === 1 ? '' : 's'
+                }}
+                to confirm →</a
+            >
         </div>
-        <ul v-if="showWaiting && attention.waiting.length" class="cal-attn-list">
+        <ul
+            v-if="showWaiting && attention.waiting.length"
+            class="cal-attn-list"
+        >
             <li v-for="w in attention.waiting" :key="w.id">
-                <button type="button" class="cal-attn-who" @click="go({ view: 'week', date: String(w.booking_date).slice(0, 10) })">
+                <button
+                    type="button"
+                    class="cal-attn-who"
+                    @click="
+                        go({
+                            view: 'week',
+                            date: String(w.booking_date).slice(0, 10),
+                        })
+                    "
+                >
                     <strong>{{ w.student_name }}</strong>
-                    <span>{{ fmtDate(w.booking_date, { weekday: 'short', day: 'numeric', month: 'short' }) }} · {{ w.time_slot }} · {{ lessonLabel(w.lesson_type) }}</span>
+                    <span
+                        >{{
+                            fmtDate(w.booking_date, {
+                                weekday: 'short',
+                                day: 'numeric',
+                                month: 'short',
+                            })
+                        }}
+                        · {{ w.time_slot }} ·
+                        {{ lessonLabel(w.lesson_type) }}</span
+                    >
                 </button>
-                <button type="button" class="a-btn primary sm" @click="confirmLesson(w.id)">Confirm</button>
-                <button type="button" class="a-btn sm" @click="go({ view: 'week', date: String(w.booking_date).slice(0, 10) })">Show in Calendar</button>
+                <button
+                    type="button"
+                    class="a-btn primary sm"
+                    @click="confirmLesson(w.id)"
+                >
+                    Confirm
+                </button>
+                <button
+                    type="button"
+                    class="a-btn sm"
+                    @click="
+                        go({
+                            view: 'week',
+                            date: String(w.booking_date).slice(0, 10),
+                        })
+                    "
+                >
+                    Show in Calendar
+                </button>
             </li>
         </ul>
     </section>
@@ -446,11 +578,13 @@ const blockHere = (date: string, slot: string | null) => {
     <div v-if="enquiryPerson" class="cal-enq" role="status">
         <PhEnvelopeSimple weight="duotone" />
         <p>
-            Booking a lesson for <strong>{{ enquiryPerson.name }}</strong>
-            (from their enquiry). <strong>Click any empty time below</strong> and
+            Booking a lesson for <strong>{{ enquiryPerson.name }}</strong> (from
+            their enquiry). <strong>Click any empty time below</strong> and
             their details will be filled in for you.
         </p>
-        <button type="button" class="a-btn sm" @click="clearEnquiry">Dismiss</button>
+        <button type="button" class="a-btn sm" @click="clearEnquiry">
+            Dismiss
+        </button>
     </div>
 
     <div class="a-toolbar">
@@ -479,7 +613,9 @@ const blockHere = (date: string, slot: string | null) => {
                 <PhCaretRight weight="bold" />
             </button>
         </div>
-        <h2 class="a-card-title grow cal-title" style="font-size: 18px">{{ title }}</h2>
+        <h2 class="a-card-title cal-title grow" style="font-size: 18px">
+            {{ title }}
+        </h2>
         <div class="a-seg">
             <button
                 type="button"
@@ -517,7 +653,10 @@ const blockHere = (date: string, slot: string | null) => {
                     gridTemplateRows: `auto repeat(${rows.length}, minmax(44px, auto))`,
                 }"
             >
-                <div class="cal-corner" style="grid-row: 1; grid-column: 1"></div>
+                <div
+                    class="cal-corner"
+                    style="grid-row: 1; grid-column: 1"
+                ></div>
                 <div
                     v-for="(d, di) in days"
                     :key="d.key"
@@ -531,7 +670,9 @@ const blockHere = (date: string, slot: string | null) => {
                         type="button"
                         class="cal-daynote"
                         :class="{ has: noteFor(d.key, null) }"
-                        :title="noteFor(d.key, null) || 'Add a note for this day'"
+                        :title="
+                            noteFor(d.key, null) || 'Add a note for this day'
+                        "
                         :aria-label="`Note for ${d.key}`"
                         @click="openDay($event, d.key)"
                     >
@@ -555,11 +696,20 @@ const blockHere = (date: string, slot: string | null) => {
                     class="cal-cell"
                     :class="[
                         `k-${x.c.kind}`,
-                        x.c.kind === 'booking' && `s-${(x.c as any).booking.status}`,
-                        { half: x.slot.slice(3, 5) !== '00', active: editor?.date === x.d.key && editor?.slot === x.slot },
+                        x.c.kind === 'booking' &&
+                            `s-${(x.c as any).booking.status}`,
+                        {
+                            half: x.slot.slice(3, 5) !== '00',
+                            active:
+                                editor?.date === x.d.key &&
+                                editor?.slot === x.slot,
+                        },
                     ]"
                     :style="{
-                        gridRow: x.c.kind === 'booking' ? `${x.row} / span ${(x.c as any).span}` : x.row,
+                        gridRow:
+                            x.c.kind === 'booking'
+                                ? `${x.row} / span ${(x.c as any).span}`
+                                : x.row,
                         gridColumn: x.col,
                     }"
                     @click="openCell($event, x.d.key, x.d.iso, x.slot)"
@@ -567,29 +717,52 @@ const blockHere = (date: string, slot: string | null) => {
                     <template v-if="x.c.kind === 'booking'">
                         <strong>{{ (x.c as any).booking.student_name }}</strong>
                         <small
-                            >{{ (x.c as any).booking.time_slot.replace(' - ', '–') }} ·
-                            {{ lessonLabel((x.c as any).booking.lesson_type)
+                            >{{
+                                (x.c as any).booking.time_slot.replace(
+                                    ' - ',
+                                    '–',
+                                )
+                            }}
+                            · {{ lessonLabel((x.c as any).booking.lesson_type)
                             }}<template v-if="(x.c as any).booking.group_size">
-                                · {{ (x.c as any).booking.group_size }} students</template
+                                ·
+                                {{ (x.c as any).booking.group_size }}
+                                students</template
                             ></small
                         >
-                        <span v-if="(x.c as any).more" class="cal-also">+{{ (x.c as any).more }} more at this time</span>
+                        <span v-if="(x.c as any).more" class="cal-also"
+                            >+{{ (x.c as any).more }} more at this time</span
+                        >
                         <span v-if="(x.c as any).booking.notes" class="cal-note"
-                            ><PhNotePencil weight="fill" />{{ (x.c as any).booking.notes }}</span
+                            ><PhNotePencil weight="fill" />{{
+                                (x.c as any).booking.notes
+                            }}</span
                         >
                     </template>
                     <template v-else-if="x.c.kind === 'blocked'">
-                        <small>{{ (x.c as any).block.reason || 'Time off' }}</small>
+                        <small>{{
+                            (x.c as any).block.reason || 'Time off'
+                        }}</small>
                         <span v-if="noteFor(x.d.key, x.slot)" class="cal-note"
-                            ><PhNotePencil weight="fill" />{{ noteFor(x.d.key, x.slot) }}</span
+                            ><PhNotePencil weight="fill" />{{
+                                noteFor(x.d.key, x.slot)
+                            }}</span
                         >
                     </template>
                     <template v-else>
                         <span v-if="noteFor(x.d.key, x.slot)" class="cal-note"
-                            ><PhNotePencil weight="fill" />{{ noteFor(x.d.key, x.slot) }}</span
+                            ><PhNotePencil weight="fill" />{{
+                                noteFor(x.d.key, x.slot)
+                            }}</span
                         >
-                        <PhPlus v-else-if="x.c.kind !== 'past'" class="cal-plus" weight="bold" />
-                        <span class="sr-only-a">{{ x.c.kind }} {{ x.d.key }} {{ x.slot }}</span>
+                        <PhPlus
+                            v-else-if="x.c.kind !== 'past'"
+                            class="cal-plus"
+                            weight="bold"
+                        />
+                        <span class="sr-only-a"
+                            >{{ x.c.kind }} {{ x.d.key }} {{ x.slot }}</span
+                        >
                     </template>
                 </button>
             </div>
@@ -606,17 +779,35 @@ const blockHere = (date: string, slot: string | null) => {
         >
             <header>
                 <div>
-                    <strong>{{ WEEKDAYS[d.iso - 1] }} {{ d.date.getDate() }}</strong>
-                    <span v-if="d.key === todayKey" class="cal-today-pill">Today</span>
+                    <strong
+                        >{{ WEEKDAYS[d.iso - 1] }}
+                        {{ d.date.getDate() }}</strong
+                    >
+                    <span v-if="d.key === todayKey" class="cal-today-pill"
+                        >Today</span
+                    >
                 </div>
                 <div class="cal-aact">
-                    <button type="button" class="a-btn sm" :aria-label="`Note for ${d.key}`" @click="openDay($event, d.key)">
+                    <button
+                        type="button"
+                        class="a-btn sm"
+                        :aria-label="`Note for ${d.key}`"
+                        @click="openDay($event, d.key)"
+                    >
                         <PhNotePencil /> Note
                     </button>
-                    <button type="button" class="a-btn sm primary" @click="addOnDay(d)"><PhPlus weight="bold" /> Add Lesson</button>
+                    <button
+                        type="button"
+                        class="a-btn sm primary"
+                        @click="addOnDay(d)"
+                    >
+                        <PhPlus weight="bold" /> Add Lesson
+                    </button>
                 </div>
             </header>
-            <p v-if="noteFor(d.key, null)" class="cal-anote"><PhNotePencil weight="fill" /> {{ noteFor(d.key, null) }}</p>
+            <p v-if="noteFor(d.key, null)" class="cal-anote">
+                <PhNotePencil weight="fill" /> {{ noteFor(d.key, null) }}
+            </p>
             <button
                 v-for="b in agenda(d.key)"
                 :key="b.id"
@@ -628,13 +819,34 @@ const blockHere = (date: string, slot: string | null) => {
                 <b>{{ b.time_slot.replace(' - ', '–') }}</b>
                 <span>
                     <strong>{{ b.student_name }}</strong>
-                    <small>{{ lessonLabel(b.lesson_type) }}<template v-if="b.group_size"> · {{ b.group_size }} students</template><template v-if="b.status === 'pending'"> · Waiting to confirm</template></small>
+                    <small
+                        >{{ lessonLabel(b.lesson_type)
+                        }}<template v-if="b.group_size">
+                            · {{ b.group_size }} students</template
+                        ><template v-if="b.status === 'pending'">
+                            · Waiting to confirm</template
+                        ></small
+                    >
                 </span>
             </button>
-            <div v-for="bl in agendaBlocks(d.key)" :key="'b' + bl.id" class="cal-ablock">
-                Time off · {{ bl.time_slot ? bl.time_slot.replace(' - ', '–') : 'Whole day' }}<template v-if="bl.reason"> · {{ bl.reason }}</template>
+            <div
+                v-for="bl in agendaBlocks(d.key)"
+                :key="'b' + bl.id"
+                class="cal-ablock"
+            >
+                Time off ·
+                {{
+                    bl.time_slot
+                        ? bl.time_slot.replace(' - ', '–')
+                        : 'Whole day'
+                }}<template v-if="bl.reason"> · {{ bl.reason }}</template>
             </div>
-            <p v-if="!agenda(d.key).length && !agendaBlocks(d.key).length" class="cal-aempty">No lessons</p>
+            <p
+                v-if="!agenda(d.key).length && !agendaBlocks(d.key).length"
+                class="cal-aempty"
+            >
+                No lessons
+            </p>
         </article>
     </section>
 
@@ -685,7 +897,9 @@ const blockHere = (date: string, slot: string | null) => {
                             @click="openDay($event, d.key)"
                         >
                             <PhNotePencil
-                                :weight="noteFor(d.key, null) ? 'fill' : 'duotone'"
+                                :weight="
+                                    noteFor(d.key, null) ? 'fill' : 'duotone'
+                                "
                             />
                         </button>
                     </div>
@@ -717,7 +931,11 @@ const blockHere = (date: string, slot: string | null) => {
                         @click="openBooking($event, b)"
                     >
                         {{ b.time_slot.split(' ')[0] }}
-                        {{ b.lesson_type === 'group' ? b.student_name : b.student_name.split(' ')[0] }}
+                        {{
+                            b.lesson_type === 'group'
+                                ? b.student_name
+                                : b.student_name.split(' ')[0]
+                        }}
                     </button>
                     <button
                         type="button"
@@ -728,7 +946,7 @@ const blockHere = (date: string, slot: string | null) => {
                                 (x) => x.status !== 'cancelled',
                             ).length > 3
                         "
-                                            >
+                    >
                         +{{
                             (byDay[d.key] || []).filter(
                                 (x) => x.status !== 'cancelled',
@@ -746,19 +964,33 @@ const blockHere = (date: string, slot: string | null) => {
         <div class="a-card-head">
             <div>
                 <h2 class="a-card-title">Cancelled Lessons</h2>
-                <p class="a-card-sub">Cancelled lessons in this {{ view }}. Restore one to put it back on the calendar.</p>
+                <p class="a-card-sub">
+                    Cancelled lessons in this {{ view }}. Restore one to put it
+                    back on the calendar.
+                </p>
             </div>
         </div>
         <div class="a-list">
             <div v-for="b in cancelled" :key="b.id" class="a-list-row">
                 <div class="a-date-chip">
-                    <b>{{ toDate(b.booking_date)?.getDate() }}</b><span>{{ fmtDate(b.booking_date, { month: 'short' }) }}</span>
+                    <b>{{ toDate(b.booking_date)?.getDate() }}</b
+                    ><span>{{
+                        fmtDate(b.booking_date, { month: 'short' })
+                    }}</span>
                 </div>
                 <div class="grow">
                     <span class="a-strong">{{ b.student_name }}</span>
-                    <div class="a-dim">{{ b.time_slot }} · {{ lessonLabel(b.lesson_type) }}</div>
+                    <div class="a-dim">
+                        {{ b.time_slot }} · {{ lessonLabel(b.lesson_type) }}
+                    </div>
                 </div>
-                <button type="button" class="a-btn sm" @click="restoreLesson(b.id)">Restore Lesson</button>
+                <button
+                    type="button"
+                    class="a-btn sm"
+                    @click="restoreLesson(b.id)"
+                >
+                    Restore Lesson
+                </button>
             </div>
         </div>
     </section>
@@ -833,7 +1065,11 @@ const blockHere = (date: string, slot: string | null) => {
         @block="blockHere"
     />
 
-    <LessonViewModal :booking="viewing" @close="viewId = null" @edit="openEdit" />
+    <LessonViewModal
+        :booking="viewing"
+        @close="viewId = null"
+        @edit="openEdit"
+    />
 
     <!-- Weekly hours -->
     <AdmModal
@@ -951,22 +1187,56 @@ const blockHere = (date: string, slot: string | null) => {
             <div class="a-field">
                 <span class="a-label">Which time</span>
                 <div class="a-seg" style="align-self: flex-start">
-                    <button type="button" :class="{ 'is-on': !offPart }" @click="offPart = false">Whole Day</button>
-                    <button type="button" :class="{ 'is-on': offPart }" @click="offPart = true">Part of the Day</button>
+                    <button
+                        type="button"
+                        :class="{ 'is-on': !offPart }"
+                        @click="offPart = false"
+                    >
+                        Whole Day
+                    </button>
+                    <button
+                        type="button"
+                        :class="{ 'is-on': offPart }"
+                        @click="offPart = true"
+                    >
+                        Part of the Day
+                    </button>
                 </div>
             </div>
             <div v-if="offPart" class="a-row">
                 <div class="a-field">
                     <label class="a-label" for="to-from">From</label>
-                    <input id="to-from" v-model="offFrom" type="time" step="900" min="06:00" max="22:45" class="a-input" required />
+                    <input
+                        id="to-from"
+                        v-model="offFrom"
+                        type="time"
+                        step="900"
+                        min="06:00"
+                        max="22:45"
+                        class="a-input"
+                        required
+                    />
                 </div>
                 <div class="a-field">
                     <label class="a-label" for="to-to">Until</label>
-                    <input id="to-to" v-model="offTo" type="time" step="900" min="06:15" max="23:00" class="a-input" required />
+                    <input
+                        id="to-to"
+                        v-model="offTo"
+                        type="time"
+                        step="900"
+                        min="06:15"
+                        max="23:00"
+                        class="a-input"
+                        required
+                    />
                 </div>
-                <span v-if="off.errors.time_slot" class="a-error">{{ off.errors.time_slot }}</span>
+                <span v-if="off.errors.time_slot" class="a-error">{{
+                    off.errors.time_slot
+                }}</span>
             </div>
-            <span v-if="offPart" class="a-hint">A part of a day applies to the first date only.</span>
+            <span v-if="offPart" class="a-hint"
+                >A part of a day applies to the first date only.</span
+            >
             <div class="a-field">
                 <label class="a-label" for="to-reason"
                     >Reason (only you see this)</label

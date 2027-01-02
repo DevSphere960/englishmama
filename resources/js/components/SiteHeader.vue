@@ -133,7 +133,11 @@ onMounted(() => {
     if (url.searchParams.get('cart') === 'open') {
         openCart();
         url.searchParams.delete('cart');
-        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        window.history.replaceState(
+            {},
+            '',
+            url.pathname + url.search + url.hash,
+        );
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -405,10 +409,7 @@ onBeforeUnmount(() => {
                     class="book-btn desktop-only"
                     :href="page.props.auth?.user ? '/dashboard' : '/register'"
                 >
-                    <PhSquaresFour
-                        v-if="page.props.auth?.user"
-                        weight="bold"
-                    />
+                    <PhSquaresFour v-if="page.props.auth?.user" weight="bold" />
                     <span>{{
                         page.props.auth?.user
                             ? t('nav.dashboard')
@@ -497,7 +498,8 @@ onBeforeUnmount(() => {
                     <span class="brand-text">
                         <span class="brand-sub">{{ brandSub }}</span>
                         <strong class="brand-main"
-                            >{{ brandMain }}<span class="brand-dot">.</span></strong
+                            >{{ brandMain
+                            }}<span class="brand-dot">.</span></strong
                         >
                     </span>
                 </Link>

@@ -63,12 +63,19 @@ const year = new Date().getFullYear();
                         v-if="siteLogo"
                         :src="siteLogo"
                         :alt="`${brandSub} ${brandMain}`"
-                        style="height: 44px; width: auto; object-fit: contain; margin-bottom: 6px; border-radius: 10px;"
+                        style="
+                            height: 44px;
+                            width: auto;
+                            object-fit: contain;
+                            margin-bottom: 6px;
+                            border-radius: 10px;
+                        "
                     />
                     <template v-else>
                         <span class="brand-sub-light">{{ brandSub }}</span>
                         <strong class="brand-main-light"
-                            >{{ brandMain }}<span class="brand-dot">.</span></strong
+                            >{{ brandMain
+                            }}<span class="brand-dot">.</span></strong
                         >
                     </template>
                 </Link>

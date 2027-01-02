@@ -194,10 +194,7 @@ const downloadOrBuy = (mat) => {
 </script>
 
 <template>
-    <SeoHead
-        :seo="seo"
-        :default-title="`${cat.title} | English Mama`"
-    />
+    <SeoHead :seo="seo" :default-title="`${cat.title} | English Mama`" />
 
     <div class="english-coach-page">
         <SiteHeader />
@@ -806,8 +803,7 @@ const downloadOrBuy = (mat) => {
                     </div>
                     <MediaPlayer
                         :src="
-                            activeTrial.trial_video_url ||
-                            activeTrial.media_url
+                            activeTrial.trial_video_url || activeTrial.media_url
                         "
                         :poster="sizedImage(activeTrial.thumbnail_url, 960)"
                         autoplay

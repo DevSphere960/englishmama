@@ -35,7 +35,11 @@ class MailSettings
         return array_merge(self::DEFAULTS, is_array($saved) ? $saved : []);
     }
 
-    /** The settings with the password decrypted, for sending only. Never send this to the browser. */
+    /**
+     * The settings with the password decrypted, for sending only. Never send this to the browser.
+     *
+     * @return array<string, mixed>
+     */
     public static function load(): array
     {
         $c = self::raw();

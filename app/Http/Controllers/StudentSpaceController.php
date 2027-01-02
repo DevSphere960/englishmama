@@ -10,10 +10,12 @@ use App\Models\Enrollment;
 use App\Models\MessageRecipient;
 use App\Models\Order;
 use App\Models\Package;
+use App\Models\User;
 use App\Support\Autoresponder;
 use App\Support\Availability;
 use App\Support\Chat;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +25,7 @@ use Inertia\Response;
 /** The student's own pages: programs, calendar and payments. Everything is read-only except the invoice upload. */
 class StudentSpaceController extends Controller
 {
+    /** @return array{User, string} */
     private function mine(Request $request): array
     {
         $user = $request->user();
@@ -30,7 +33,8 @@ class StudentSpaceController extends Controller
         return [$user, $user->confirmedEmail()];
     }
 
-    private function enrollmentsFor($user, string $email)
+    /** @return Collection<int, Enrollment> */
+    private function enrollmentsFor(User $user, string $email): Collection
     {
         return Enrollment::with('package:id,name,slug,description,features,price,currency,unit')
             ->where(fn ($q) => $q->where('user_id', $user->id)->orWhereRaw('LOWER(student_email) = ?', [$email]))

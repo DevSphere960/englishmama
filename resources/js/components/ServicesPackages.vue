@@ -60,7 +60,8 @@ const priceCeil = computed(() =>
     ),
 );
 const maxPrice = ref(priceCeil.value);
-const symbolFor = (c) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[c || 'GBP'] || '£';
+const symbolFor = (c) =>
+    ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[c || 'GBP'] || '£';
 const currencySymbol = computed(
     () =>
         ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[
@@ -136,7 +137,11 @@ const handleAddToCart = (pkg) => {
 </script>
 
 <template>
-    <section v-if="packages && packages.length" id="services" class="services-section section-wrap">
+    <section
+        v-if="packages && packages.length"
+        id="services"
+        class="services-section section-wrap"
+    >
         <!-- Funky outline bubbles floating behind the section -->
         <span class="bubble-o b1" aria-hidden="true"></span>
         <span class="bubble-o b2" aria-hidden="true"></span>
@@ -251,7 +256,9 @@ const handleAddToCart = (pkg) => {
                 <div class="price-slider-wrap">
                     <label for="pkg-price" class="filter-label"
                         >{{ locale === 'pl' ? 'Maks. cena' : 'Max price' }}:
-                        <strong>{{ currencySymbol }}{{ maxPrice }}</strong></label
+                        <strong
+                            >{{ currencySymbol }}{{ maxPrice }}</strong
+                        ></label
                     >
                     <input
                         id="pkg-price"
@@ -325,7 +332,12 @@ const handleAddToCart = (pkg) => {
                 </p>
 
                 <div class="package-price">
-                    {{ symbolFor(item.currency) }}{{ Number(item.price) % 1 ? Number(item.price).toFixed(2) : Number(item.price).toFixed(0) }}
+                    {{ symbolFor(item.currency)
+                    }}{{
+                        Number(item.price) % 1
+                            ? Number(item.price).toFixed(2)
+                            : Number(item.price).toFixed(0)
+                    }}
                     <small>{{ item.unit }}</small>
                 </div>
 

@@ -30,7 +30,20 @@ const blank = () => ({
 const form = useForm(blank());
 const open = ref(false);
 
-const emojiPresets = ['💬', '📚', '🎧', '✍️', '🗣️', '🎓', '🌍', '💼', '✈️', '🎬', '🧠', '⭐'];
+const emojiPresets = [
+    '💬',
+    '📚',
+    '🎧',
+    '✍️',
+    '🗣️',
+    '🎓',
+    '🌍',
+    '💼',
+    '✈️',
+    '🎬',
+    '🧠',
+    '⭐',
+];
 
 const slugify = (v: string) =>
     v
@@ -83,7 +96,8 @@ const remove = (c: Record<string, any>) => {
             <h1 class="a-title">Categories</h1>
             <p class="a-sub">
                 Create unlimited categories for your videos, stories and PDFs.
-                Each category automatically gets its own page and navigation link.
+                Each category automatically gets its own page and navigation
+                link.
             </p>
         </div>
         <div class="a-head-actions">
@@ -117,7 +131,9 @@ const remove = (c: Record<string, any>) => {
                     <tr v-for="c in categories" :key="c.id">
                         <td>
                             <div class="a-who">
-                                <span class="a-avatar">{{ c.icon || '📚' }}</span>
+                                <span class="a-avatar">{{
+                                    c.icon || '📚'
+                                }}</span>
                                 <div>
                                     <span class="a-strong">{{ c.name }}</span>
                                     <span class="a-dim">{{
@@ -189,143 +205,161 @@ const remove = (c: Record<string, any>) => {
             </div>
 
             <div class="cf-col">
-            <!-- Names -->
-            <section class="cf-section">
-                <header class="cf-section-head">
-                    <PhTag weight="duotone" />
-                    <div>
-                        <h3>Category name</h3>
-                        <p>Shown in menus, cards and the category page title.</p>
-                    </div>
-                </header>
-                <div class="cf-grid">
-                    <div class="cf-field">
-                        <label for="cat-name">
-                            Name <span class="cf-lang">EN</span>
-                            <span class="cf-req">Required</span>
-                        </label>
-                        <input
-                            id="cat-name"
-                            v-model="form.name"
-                            class="a-input"
-                            :class="{ 'cf-invalid': form.errors.name }"
-                            placeholder="e.g. Everyday English"
-                            maxlength="100"
-                            required
-                        />
-                        <span v-if="form.errors.name" class="a-error">{{
-                            form.errors.name
-                        }}</span>
-                    </div>
-                    <div class="cf-field">
-                        <label for="cat-name-pl">
-                            Name <span class="cf-lang pl">PL</span>
-                        </label>
-                        <input
-                            id="cat-name-pl"
-                            v-model="form.name_pl"
-                            class="a-input"
-                            placeholder="np. Angielski na co dzień"
-                            maxlength="100"
-                        />
-                    </div>
-                </div>
-            </section>
-
-            <!-- Visibility -->
-            <section class="cf-section cf-switch-row">
-                <header class="cf-section-head">
-                    <PhEye weight="duotone" />
-                    <div>
-                        <h3>Visible on website</h3>
-                        <p>
-                            When off, the category is hidden from the navigation
-                            menu and public pages.
-                        </p>
-                    </div>
-                </header>
-                <label class="cf-switch">
-                    <input
-                        v-model="form.is_active"
-                        type="checkbox"
-                        role="switch"
-                        aria-label="Visible on website and navigation menus"
-                    />
-                    <span class="cf-track"><span class="cf-thumb"></span></span>
-                </label>
-            </section>
-            </div>
-            <div class="cf-col">
-            <!-- Appearance & URL -->
-            <section class="cf-section">
-                <header class="cf-section-head">
-                    <PhPalette weight="duotone" />
-                    <div>
-                        <h3>Icon &amp; page link</h3>
-                        <p>Pick an icon and choose the link people will open.</p>
-                    </div>
-                </header>
-
-                <div class="cf-field">
-                    <label for="cat-icon">Icon</label>
-                    <div class="cf-icon-row">
-                        <input
-                            id="cat-icon"
-                            v-model="form.icon"
-                            class="a-input cf-icon-input"
-                            placeholder="💬"
-                            maxlength="30"
-                            aria-label="Emoji or icon"
-                        />
-                        <div class="cf-emojis" role="group" aria-label="Quick icons">
-                            <button
-                                v-for="e in emojiPresets"
-                                :key="e"
-                                type="button"
-                                class="cf-emoji"
-                                :class="{ on: form.icon === e }"
-                                :aria-label="`Use ${e}`"
-                                @click="form.icon = e"
-                            >
-                                {{ e }}
-                            </button>
+                <!-- Names -->
+                <section class="cf-section">
+                    <header class="cf-section-head">
+                        <PhTag weight="duotone" />
+                        <div>
+                            <h3>Category name</h3>
+                            <p>
+                                Shown in menus, cards and the category page
+                                title.
+                            </p>
                         </div>
-                    </div>
-                </div>
-
-                <div class="cf-grid cf-grid-url">
-                    <div class="cf-field">
-                        <label for="cat-slug">
-                            <PhLink /> Page link name
-                        </label>
-                        <div class="cf-addon">
-                            <span>/category/</span>
+                    </header>
+                    <div class="cf-grid">
+                        <div class="cf-field">
+                            <label for="cat-name">
+                                Name <span class="cf-lang">EN</span>
+                                <span class="cf-req">Required</span>
+                            </label>
                             <input
-                                id="cat-slug"
-                                v-model="form.slug"
-                                :placeholder="slugPreview || 'e.g. business-english'"
-                                autocomplete="off"
+                                id="cat-name"
+                                v-model="form.name"
+                                class="a-input"
+                                :class="{ 'cf-invalid': form.errors.name }"
+                                placeholder="e.g. Everyday English"
+                                maxlength="100"
+                                required
+                            />
+                            <span v-if="form.errors.name" class="a-error">{{
+                                form.errors.name
+                            }}</span>
+                        </div>
+                        <div class="cf-field">
+                            <label for="cat-name-pl">
+                                Name <span class="cf-lang pl">PL</span>
+                            </label>
+                            <input
+                                id="cat-name-pl"
+                                v-model="form.name_pl"
+                                class="a-input"
+                                placeholder="np. Angielski na co dzień"
+                                maxlength="100"
                             />
                         </div>
-                        <span class="cf-hint">Leave empty and we will create it from the category name.</span>
-                        <span v-if="form.errors.slug" class="a-error">{{
-                            form.errors.slug
-                        }}</span>
                     </div>
-                    <div class="cf-field">
-                        <label for="cat-order">Sort order</label>
-                        <input
-                            id="cat-order"
-                            v-model.number="form.sort_order"
-                            type="number"
-                            min="0"
-                            class="a-input"
-                        />
-                        <span class="cf-hint">Lower numbers appear first.</span>
-                    </div>
-                </div>
-            </section>
+                </section>
 
+                <!-- Visibility -->
+                <section class="cf-section cf-switch-row">
+                    <header class="cf-section-head">
+                        <PhEye weight="duotone" />
+                        <div>
+                            <h3>Visible on website</h3>
+                            <p>
+                                When off, the category is hidden from the
+                                navigation menu and public pages.
+                            </p>
+                        </div>
+                    </header>
+                    <label class="cf-switch">
+                        <input
+                            v-model="form.is_active"
+                            type="checkbox"
+                            role="switch"
+                            aria-label="Visible on website and navigation menus"
+                        />
+                        <span class="cf-track"
+                            ><span class="cf-thumb"></span
+                        ></span>
+                    </label>
+                </section>
+            </div>
+            <div class="cf-col">
+                <!-- Appearance & URL -->
+                <section class="cf-section">
+                    <header class="cf-section-head">
+                        <PhPalette weight="duotone" />
+                        <div>
+                            <h3>Icon &amp; page link</h3>
+                            <p>
+                                Pick an icon and choose the link people will
+                                open.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="cf-field">
+                        <label for="cat-icon">Icon</label>
+                        <div class="cf-icon-row">
+                            <input
+                                id="cat-icon"
+                                v-model="form.icon"
+                                class="a-input cf-icon-input"
+                                placeholder="💬"
+                                maxlength="30"
+                                aria-label="Emoji or icon"
+                            />
+                            <div
+                                class="cf-emojis"
+                                role="group"
+                                aria-label="Quick icons"
+                            >
+                                <button
+                                    v-for="e in emojiPresets"
+                                    :key="e"
+                                    type="button"
+                                    class="cf-emoji"
+                                    :class="{ on: form.icon === e }"
+                                    :aria-label="`Use ${e}`"
+                                    @click="form.icon = e"
+                                >
+                                    {{ e }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cf-grid cf-grid-url">
+                        <div class="cf-field">
+                            <label for="cat-slug">
+                                <PhLink /> Page link name
+                            </label>
+                            <div class="cf-addon">
+                                <span>/category/</span>
+                                <input
+                                    id="cat-slug"
+                                    v-model="form.slug"
+                                    :placeholder="
+                                        slugPreview || 'e.g. business-english'
+                                    "
+                                    autocomplete="off"
+                                />
+                            </div>
+                            <span class="cf-hint"
+                                >Leave empty and we will create it from the
+                                category name.</span
+                            >
+                            <span v-if="form.errors.slug" class="a-error">{{
+                                form.errors.slug
+                            }}</span>
+                        </div>
+                        <div class="cf-field">
+                            <label for="cat-order">Sort order</label>
+                            <input
+                                id="cat-order"
+                                v-model.number="form.sort_order"
+                                type="number"
+                                min="0"
+                                class="a-input"
+                            />
+                            <span class="cf-hint"
+                                >Lower numbers appear first.</span
+                            >
+                        </div>
+                    </div>
+                </section>
             </div>
             <!-- Description -->
             <section class="cf-section cf-desc">
@@ -349,7 +383,9 @@ const remove = (c: Record<string, any>) => {
                             maxlength="500"
                             placeholder="What will students learn here?"
                         ></textarea>
-                        <span class="cf-count">{{ form.description.length }}/500</span>
+                        <span class="cf-count"
+                            >{{ form.description.length }}/500</span
+                        >
                     </div>
                     <div class="cf-field">
                         <label for="cat-desc-pl">
@@ -363,11 +399,12 @@ const remove = (c: Record<string, any>) => {
                             maxlength="500"
                             placeholder="Czego nauczą się tu uczniowie?"
                         ></textarea>
-                        <span class="cf-count">{{ form.description_pl.length }}/500</span>
+                        <span class="cf-count"
+                            >{{ form.description_pl.length }}/500</span
+                        >
                     </div>
                 </div>
             </section>
-
         </form>
         <template #foot>
             <button type="button" class="a-btn" @click="open = false">
@@ -426,7 +463,11 @@ const remove = (c: Record<string, any>) => {
     gap: 14px;
     padding: 14px 16px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
     border: 1px solid var(--a-line);
 }
 .cf-preview-icon {

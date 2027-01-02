@@ -13,6 +13,8 @@ use App\Support\Enrollments;
 use App\Support\StudentDirectory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -65,7 +67,7 @@ class PaymentHistoryController extends Controller
             'invoice' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
 
-        $payment = new BankPayment(collect($data)->except('invoice')->all());
+        $payment = new BankPayment(Arr::except($data, 'invoice'));
         $payment->uploaded_by = 'coach';
         $payment->user_id = User::whereRaw('LOWER(email) = ?', [strtolower($data['student_email'])])->value('id');
         $payment->confirmed_at = $data['status'] === 'confirmed' ? now() : null;
@@ -148,12 +150,13 @@ class PaymentHistoryController extends Controller
         return self::sendInvoice($payment, $request->boolean('download'));
     }
 
-    public static function attachInvoice(BankPayment $payment, $file): void
+    public static function attachInvoice(BankPayment $payment, ?UploadedFile $file): void
     {
         if (! $file) {
             return;
         }
         $path = $file->storeAs('payment-invoices', Str::uuid().'.'.$file->getClientOriginalExtension(), 'local');
+        abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
         $payment->invoice_path = $path;
         $payment->invoice_name = Str::limit($file->getClientOriginalName(), 190, '');
         $payment->invoice_mime = $file->getMimeType();

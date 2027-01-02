@@ -8,6 +8,7 @@ use App\Models\BlockedSlot;
 use App\Models\Booking;
 use App\Models\CalendarNote;
 use App\Models\Enquiry;
+use App\Models\Package;
 use App\Support\Autoresponder;
 use App\Support\Availability;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class CalendarController extends Controller
                 'enquiries' => Enquiry::where('status', 'new')->count(),
                 'bankInvoices' => BankPayment::where('status', 'pending')->count(),
             ],
-            'packages' => \App\Models\Package::orderBy('name')->get(['id', 'name']),
+            'packages' => Package::orderBy('name')->get(['id', 'name']),
             'slots' => Availability::grid(),
             'weekly' => Availability::weekly(),
         ]);

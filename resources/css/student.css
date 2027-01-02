@@ -144,24 +144,120 @@
 }
 
 /* ---------- Student space: left sidebar pages ---------- */
-.ss-main .em-dash { padding: 0; max-width: none; }
-.sp-page { display: flex; flex-direction: column; gap: 22px; }
-.sp-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
-.sp-hero h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 900; letter-spacing: -0.02em; }
-.sp-hero p { margin: 4px 0 0; color: #6b6573; font-size: 15px; max-width: 56ch; }
-.sp-card { background: #fff; border: 1px solid #ece7f0; border-radius: 18px; padding: 20px; box-shadow: 0 1px 2px rgba(23, 21, 27, 0.04); }
-.sp-card > h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
-.sp-card > .sp-sub { margin: 0 0 14px; color: #6b6573; font-size: 14px; }
-.sp-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #f1edf4; color: #5a5362; }
-.sp-pill.ok { background: #e3f7ea; color: #14703a; }
-.sp-pill.warn { background: #fff3cd; color: #8a5a00; }
-.sp-pill.bad { background: #fde3e3; color: #a12020; }
-.sp-pill.pink { background: #fde7f2; color: #b0045f; }
-.sp-empty { text-align: center; padding: 34px 16px; color: #6b6573; }
-.sp-empty strong { display: block; color: #17151b; font-size: 16px; margin-bottom: 4px; }
-.sp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 0; background: #e0067a; color: #fff; font: inherit; font-weight: 800; font-size: 14px; text-decoration: none; cursor: pointer; }
-.sp-btn:hover { background: #c40569; }
-.sp-btn.ghost { background: #fff; color: #17151b; border: 1px solid #dcd5e2; }
-.sp-btn.ghost:hover { background: #f7f3f9; }
-.sp-btn:disabled { opacity: 0.6; cursor: default; }
-.sp-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ss-main .em-dash {
+    padding: 0;
+    max-width: none;
+}
+.sp-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+.sp-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+}
+.sp-hero h1 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+}
+.sp-hero p {
+    margin: 4px 0 0;
+    color: #6b6573;
+    font-size: 15px;
+    max-width: 56ch;
+}
+.sp-card {
+    background: #fff;
+    border: 1px solid #ece7f0;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(23, 21, 27, 0.04);
+}
+.sp-card > h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 800;
+}
+.sp-card > .sp-sub {
+    margin: 0 0 14px;
+    color: #6b6573;
+    font-size: 14px;
+}
+.sp-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #f1edf4;
+    color: #5a5362;
+}
+.sp-pill.ok {
+    background: #e3f7ea;
+    color: #14703a;
+}
+.sp-pill.warn {
+    background: #fff3cd;
+    color: #8a5a00;
+}
+.sp-pill.bad {
+    background: #fde3e3;
+    color: #a12020;
+}
+.sp-pill.pink {
+    background: #fde7f2;
+    color: #b0045f;
+}
+.sp-empty {
+    text-align: center;
+    padding: 34px 16px;
+    color: #6b6573;
+}
+.sp-empty strong {
+    display: block;
+    color: #17151b;
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+.sp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 0;
+    background: #e0067a;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sp-btn:hover {
+    background: #c40569;
+}
+.sp-btn.ghost {
+    background: #fff;
+    color: #17151b;
+    border: 1px solid #dcd5e2;
+}
+.sp-btn.ghost:hover {
+    background: #f7f3f9;
+}
+.sp-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.sp-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}

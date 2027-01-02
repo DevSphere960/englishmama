@@ -60,7 +60,7 @@ class Enrollments
                 'student_email' => strtolower($payment->student_email),
                 'status' => 'active',
                 'source' => 'bank',
-                'started_on' => $payment->paid_on?->toDateString() ?? now()->toDateString(),
+                'started_on' => $payment->paid_on->toDateString(),
             ],
         );
     }

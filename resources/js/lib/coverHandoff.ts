@@ -9,7 +9,10 @@ export const stashCover = (file: File): Promise<void> =>
         const reader = new FileReader();
         reader.onload = () => {
             try {
-                sessionStorage.setItem(KEY, JSON.stringify({ name: file.name, data: reader.result }));
+                sessionStorage.setItem(
+                    KEY,
+                    JSON.stringify({ name: file.name, data: reader.result }),
+                );
             } catch {
                 // Storage full or blocked: the form simply opens without the cover
             }

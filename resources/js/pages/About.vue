@@ -197,7 +197,9 @@ const credentials = [
                 :crumb="L('About Us', 'O nas')"
                 :eyebrow="L('Our story', 'Nasza historia')"
                 :title="L('Learn English with', 'Ucz się angielskiego z')"
-                :highlight="L('two friendly coaches', 'dwiema życzliwymi trenerkami')"
+                :highlight="
+                    L('two friendly coaches', 'dwiema życzliwymi trenerkami')
+                "
                 :description="
                     L(
                         'Warm, honest and fun lessons from London, built around how Polish speakers really learn.',

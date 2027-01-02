@@ -22,15 +22,21 @@ const props = defineProps<{
     slot: string;
     booking?: Record<string, any> | null;
     packages?: Array<{ id: number; name: string }>;
-    prefill?: { id: number; name: string; email: string; phone?: string | null; message?: string } | null;
+    prefill?: {
+        id: number;
+        name: string;
+        email: string;
+        phone?: string | null;
+        message?: string;
+    } | null;
 }>();
-const emit = defineEmits<{ close: []; saved: []; block: [date: string, slot: string] }>();
+const emit = defineEmits<{
+    close: [];
+    saved: [];
+    block: [date: string, slot: string];
+}>();
 
-const LEVELS = [
-    'Beginner (A1-A2)',
-    'Intermediate (B1-B2)',
-    'Advanced (C1-C2)',
-];
+const LEVELS = ['Beginner (A1-A2)', 'Intermediate (B1-B2)', 'Advanced (C1-C2)'];
 
 const form = useForm({
     student_name: '',
@@ -59,7 +65,9 @@ const toMin = (t: string) => {
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-const endTime = computed(() => hm(toMin(start.value || '00:00') + duration.value));
+const endTime = computed(() =>
+    hm(toMin(start.value || '00:00') + duration.value),
+);
 const setTime = (slot: string) => {
     const m = /^(\d{2}:\d{2}) - (\d{2}:\d{2})$/.exec(slot || '');
     if (!m) return;
@@ -129,17 +137,26 @@ const save = () => {
             emit('close');
         },
     };
-    if (props.booking) form.put(`/coach/calendar/lessons/${props.booking.id}`, opts);
+    if (props.booking)
+        form.put(`/coach/calendar/lessons/${props.booking.id}`, opts);
     else form.post('/coach/calendar/lessons', opts);
 };
 </script>
 
 <template>
-    <AdmModal :open="open" :title="editing ? 'Edit lesson' : 'Add a lesson'" wide xl @close="emit('close')">
+    <AdmModal
+        :open="open"
+        :title="editing ? 'Edit lesson' : 'Add a lesson'"
+        wide
+        xl
+        @close="emit('close')"
+    >
         <form id="lesson-form" class="lf" @submit.prevent="save">
             <!-- When -->
             <div class="lf-when">
-                <span class="lf-when-icon"><PhCalendarBlank weight="duotone" /></span>
+                <span class="lf-when-icon"
+                    ><PhCalendarBlank weight="duotone"
+                /></span>
                 <div class="lf-when-text">
                     <strong>{{ when }}</strong>
                     <span><PhClock /> {{ form.time_slot }}</span>
@@ -152,10 +169,23 @@ const save = () => {
                         aria-label="Date"
                         required
                     />
-                    <input v-model="start" type="time" step="900" min="06:00" max="22:45" class="a-input" aria-label="Start time" required />
+                    <input
+                        v-model="start"
+                        type="time"
+                        step="900"
+                        min="06:00"
+                        max="22:45"
+                        class="a-input"
+                        aria-label="Start time"
+                        required
+                    />
                 </div>
             </div>
-            <div class="lf-len" role="group" aria-label="How long is the lesson?">
+            <div
+                class="lf-len"
+                role="group"
+                aria-label="How long is the lesson?"
+            >
                 <span>How long?</span>
                 <button
                     v-for="d in DURATIONS"
@@ -164,26 +194,51 @@ const save = () => {
                     :class="{ on: duration === d }"
                     @click="duration = d"
                 >
-                    {{ d < 60 ? `${d} min` : d === 60 ? '1 hour' : d === 90 ? '1½ hours' : '2 hours' }}
+                    {{
+                        d < 60
+                            ? `${d} min`
+                            : d === 60
+                              ? '1 hour'
+                              : d === 90
+                                ? '1½ hours'
+                                : '2 hours'
+                    }}
                 </button>
                 <em>Ends at {{ endTime }}</em>
             </div>
-            <span v-if="form.errors.time_slot || form.errors.booking_date" class="a-error">
+            <span
+                v-if="form.errors.time_slot || form.errors.booking_date"
+                class="a-error"
+            >
                 {{ form.errors.time_slot || form.errors.booking_date }}
             </span>
 
             <div v-if="!editing" class="lf-repeat">
                 <label for="lf-rep">Repeat</label>
-                <select id="lf-rep" v-model.number="form.repeat_weeks" class="a-input">
+                <select
+                    id="lf-rep"
+                    v-model.number="form.repeat_weeks"
+                    class="a-input"
+                >
                     <option :value="0">Does not repeat</option>
-                    <option v-for="n in [1, 2, 3, 4, 5, 7, 9, 11, 15, 25]" :key="n" :value="n">Every week, {{ n + 1 }} weeks in total</option>
+                    <option
+                        v-for="n in [1, 2, 3, 4, 5, 7, 9, 11, 15, 25]"
+                        :key="n"
+                        :value="n"
+                    >
+                        Every week, {{ n + 1 }} weeks in total
+                    </option>
                 </select>
-                <span v-if="form.repeat_weeks" class="lf-repeat-hint">Weeks that are already taken or marked as time off are skipped.</span>
+                <span v-if="form.repeat_weeks" class="lf-repeat-hint"
+                    >Weeks that are already taken or marked as time off are
+                    skipped.</span
+                >
             </div>
 
             <p v-if="prefill && !editing" class="lf-from">
                 <PhEnvelopeSimple weight="duotone" />
-                Booking from an enquiry by <strong>{{ prefill.name }}</strong>. Their details are filled in below.
+                Booking from an enquiry by <strong>{{ prefill.name }}</strong
+                >. Their details are filled in below.
             </p>
 
             <!-- Class type -->
@@ -196,7 +251,10 @@ const save = () => {
                     @click="isGroup = false"
                 >
                     <PhUser weight="duotone" />
-                    <span><strong>One Student</strong><small>1-to-1, trial or consultation</small></span>
+                    <span
+                        ><strong>One Student</strong
+                        ><small>1-to-1, trial or consultation</small></span
+                    >
                 </button>
                 <button
                     type="button"
@@ -206,7 +264,10 @@ const save = () => {
                     @click="isGroup = true"
                 >
                     <PhUsersThree weight="duotone" />
-                    <span><strong>Group Class</strong><small>No need to list every student</small></span>
+                    <span
+                        ><strong>Group Class</strong
+                        ><small>No need to list every student</small></span
+                    >
                 </button>
             </div>
 
@@ -214,10 +275,19 @@ const save = () => {
                 <!-- Student -->
                 <section class="lf-section">
                     <header>
-                        <component :is="isGroup ? PhUsersThree : PhUser" weight="duotone" />
+                        <component
+                            :is="isGroup ? PhUsersThree : PhUser"
+                            weight="duotone"
+                        />
                         <div>
                             <h3>{{ isGroup ? 'Group class' : 'Student' }}</h3>
-                            <p>{{ isGroup ? 'Give the class a name and say how many are coming.' : 'Who is this lesson with?' }}</p>
+                            <p>
+                                {{
+                                    isGroup
+                                        ? 'Give the class a name and say how many are coming.'
+                                        : 'Who is this lesson with?'
+                                }}
+                            </p>
                         </div>
                     </header>
                     <div class="lf-field">
@@ -229,16 +299,27 @@ const save = () => {
                             id="lf-name"
                             v-model="form.student_name"
                             class="a-input"
-                            :placeholder="isGroup ? 'Group class (e.g. Tuesday beginners)' : 'e.g. Anna Kowalska'"
+                            :placeholder="
+                                isGroup
+                                    ? 'Group class (e.g. Tuesday beginners)'
+                                    : 'e.g. Anna Kowalska'
+                            "
                             :required="!isGroup"
                             maxlength="100"
                             autocomplete="off"
                         />
-                        <span v-if="isGroup" class="lf-hint">Leave empty and it will be called “Group class”.</span>
-                        <span v-if="form.errors.student_name" class="a-error">{{ form.errors.student_name }}</span>
+                        <span v-if="isGroup" class="lf-hint"
+                            >Leave empty and it will be called “Group
+                            class”.</span
+                        >
+                        <span v-if="form.errors.student_name" class="a-error">{{
+                            form.errors.student_name
+                        }}</span>
                     </div>
                     <div v-if="isGroup" class="lf-field">
-                        <label for="lf-size">How many students? <em>Optional</em></label>
+                        <label for="lf-size"
+                            >How many students? <em>Optional</em></label
+                        >
                         <input
                             id="lf-size"
                             v-model="form.group_size"
@@ -250,15 +331,32 @@ const save = () => {
                         />
                     </div>
                     <div v-if="isGroup && packages?.length" class="lf-field">
-                        <label for="lf-prog">Which program is it for? <em>Optional</em></label>
-                        <select id="lf-prog" v-model="form.package_id" class="a-input">
+                        <label for="lf-prog"
+                            >Which program is it for? <em>Optional</em></label
+                        >
+                        <select
+                            id="lf-prog"
+                            v-model="form.package_id"
+                            class="a-input"
+                        >
                             <option value="">Not for one program</option>
-                            <option v-for="p in packages" :key="p.id" :value="p.id">{{ p.name }}</option>
+                            <option
+                                v-for="p in packages"
+                                :key="p.id"
+                                :value="p.id"
+                            >
+                                {{ p.name }}
+                            </option>
                         </select>
-                        <span class="lf-hint">Students enrolled in this program will see the class in their own calendar.</span>
+                        <span class="lf-hint"
+                            >Students enrolled in this program will see the
+                            class in their own calendar.</span
+                        >
                     </div>
                     <div v-if="!isGroup" class="lf-field">
-                        <label for="lf-email"><PhEnvelopeSimple /> Email <em>Required</em></label>
+                        <label for="lf-email"
+                            ><PhEnvelopeSimple /> Email <em>Required</em></label
+                        >
                         <input
                             id="lf-email"
                             v-model="form.student_email"
@@ -269,10 +367,17 @@ const save = () => {
                             maxlength="150"
                             autocomplete="off"
                         />
-                        <span v-if="form.errors.student_email" class="a-error">{{ form.errors.student_email }}</span>
+                        <span
+                            v-if="form.errors.student_email"
+                            class="a-error"
+                            >{{ form.errors.student_email }}</span
+                        >
                     </div>
                     <div class="lf-field">
-                        <label for="lf-phone"><PhPhone /> Phone / WhatsApp <em>Optional</em></label>
+                        <label for="lf-phone"
+                            ><PhPhone /> Phone / WhatsApp
+                            <em>Optional</em></label
+                        >
                         <input
                             id="lf-phone"
                             v-model="form.student_phone"
@@ -284,14 +389,26 @@ const save = () => {
                     </div>
                     <div v-if="isGroup" class="lf-field">
                         <label for="lf-level">Group level</label>
-                        <select id="lf-level" v-model="form.english_level" class="a-input">
-                            <option v-for="l in LEVELS" :key="l" :value="l">{{ l }}</option>
+                        <select
+                            id="lf-level"
+                            v-model="form.english_level"
+                            class="a-input"
+                        >
+                            <option v-for="l in LEVELS" :key="l" :value="l">
+                                {{ l }}
+                            </option>
                         </select>
                     </div>
                     <div v-if="!isGroup" class="lf-field">
                         <label for="lf-level">English level</label>
-                        <select id="lf-level" v-model="form.english_level" class="a-input">
-                            <option v-for="l in LEVELS" :key="l" :value="l">{{ l }}</option>
+                        <select
+                            id="lf-level"
+                            v-model="form.english_level"
+                            class="a-input"
+                        >
+                            <option v-for="l in LEVELS" :key="l" :value="l">
+                                {{ l }}
+                            </option>
                         </select>
                     </div>
                 </section>
@@ -307,8 +424,18 @@ const save = () => {
                     </header>
                     <div v-if="!isGroup" class="lf-field">
                         <label for="lf-type">Type of lesson</label>
-                        <select id="lf-type" v-model="form.lesson_type" class="a-input">
-                            <option v-for="(label, key) in LESSON_TYPES" :key="key" :value="key">{{ label }}</option>
+                        <select
+                            id="lf-type"
+                            v-model="form.lesson_type"
+                            class="a-input"
+                        >
+                            <option
+                                v-for="(label, key) in LESSON_TYPES"
+                                :key="key"
+                                :value="key"
+                            >
+                                {{ label }}
+                            </option>
                         </select>
                     </div>
                     <div class="lf-field">
@@ -328,7 +455,9 @@ const save = () => {
                         </div>
                     </div>
                     <div v-if="needsLink" class="lf-field">
-                        <label for="lf-link">Meeting link <em>Optional</em></label>
+                        <label for="lf-link"
+                            >Meeting link <em>Optional</em></label
+                        >
                         <input
                             id="lf-link"
                             v-model="form.meeting_link"
@@ -336,10 +465,15 @@ const save = () => {
                             placeholder="https://zoom.us/j/…"
                             maxlength="255"
                         />
-                        <span class="lf-hint">You can add it later. The student gets an email with the link.</span>
+                        <span class="lf-hint"
+                            >You can add it later. The student gets an email
+                            with the link.</span
+                        >
                     </div>
                     <div class="lf-field">
-                        <label for="lf-notes"><PhChatCircleText /> Notes <em>Optional</em></label>
+                        <label for="lf-notes"
+                            ><PhChatCircleText /> Notes <em>Optional</em></label
+                        >
                         <textarea
                             id="lf-notes"
                             v-model="form.notes"
@@ -354,12 +488,30 @@ const save = () => {
         </form>
 
         <template #foot>
-            <button v-if="!editing" type="button" class="a-btn ghost lf-block" @click="emit('block', form.booking_date, form.time_slot)">
+            <button
+                v-if="!editing"
+                type="button"
+                class="a-btn ghost lf-block"
+                @click="emit('block', form.booking_date, form.time_slot)"
+            >
                 <PhProhibit /> Block This Time Instead
             </button>
-            <button type="button" class="a-btn" @click="emit('close')">Cancel</button>
-            <button type="submit" form="lesson-form" class="a-btn primary" :disabled="form.processing">
-                {{ form.processing ? 'Saving…' : editing ? 'Save Changes' : 'Save Lesson' }}
+            <button type="button" class="a-btn" @click="emit('close')">
+                Cancel
+            </button>
+            <button
+                type="submit"
+                form="lesson-form"
+                class="a-btn primary"
+                :disabled="form.processing"
+            >
+                {{
+                    form.processing
+                        ? 'Saving…'
+                        : editing
+                          ? 'Save Changes'
+                          : 'Save Lesson'
+                }}
             </button>
         </template>
     </AdmModal>
@@ -379,7 +531,11 @@ const save = () => {
     padding: 14px 16px;
     border-radius: 16px;
     border: 1px solid var(--a-line);
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
 }
 .lf-when-icon {
     display: grid;
@@ -561,7 +717,9 @@ const save = () => {
     background: var(--a-surface-2);
     color: var(--a-ink);
     cursor: pointer;
-    transition: border-color 0.2s, background-color 0.2s;
+    transition:
+        border-color 0.2s,
+        background-color 0.2s;
 }
 .lf-kind button svg {
     width: 28px;

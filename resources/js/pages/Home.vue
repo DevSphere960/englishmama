@@ -51,7 +51,6 @@ const props = defineProps({
         default: () => ({}),
     },
 });
-
 </script>
 
 <template>
@@ -69,7 +68,6 @@ const props = defineProps({
             <div v-reveal class="section-wrap">
                 <InstagramStoriesBar :stories="stories" />
             </div>
-
 
             <YellowCreativeSection :content="settings" />
 

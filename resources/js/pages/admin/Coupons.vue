@@ -181,8 +181,16 @@ const statusOf = (c: Record<string, any>) => {
                                         : 'no end'
                                 }}
                             </div>
-                            <div v-if="c.once_per_customer">One use per student</div>
-                            <div v-if="c.is_public" class="a-strong" style="color: var(--a-pink-ink)">Shown to students</div>
+                            <div v-if="c.once_per_customer">
+                                One use per student
+                            </div>
+                            <div
+                                v-if="c.is_public"
+                                class="a-strong"
+                                style="color: var(--a-pink-ink)"
+                            >
+                                Shown to students
+                            </div>
                             <div
                                 v-if="
                                     !c.min_total &&
@@ -361,13 +369,40 @@ const statusOf = (c: Record<string, any>) => {
                 </div>
             </div>
             <div class="cp-opts">
-                <label class="a-check"><input v-model="form.once_per_customer" type="checkbox" /> One use per student <span class="cp-sub">A student who already paid with this code cannot use it again.</span></label>
-                <label class="a-check"><input v-model="form.is_public" type="checkbox" /> Show this offer on student dashboards <span class="cp-sub">Logged-in students see it with a Copy button. Leave off for private codes.</span></label>
+                <label class="a-check"
+                    ><input v-model="form.once_per_customer" type="checkbox" />
+                    One use per student
+                    <span class="cp-sub"
+                        >A student who already paid with this code cannot use it
+                        again.</span
+                    ></label
+                >
+                <label class="a-check"
+                    ><input v-model="form.is_public" type="checkbox" /> Show
+                    this offer on student dashboards
+                    <span class="cp-sub"
+                        >Logged-in students see it with a Copy button. Leave off
+                        for private codes.</span
+                    ></label
+                >
                 <div v-if="form.is_public" class="a-field">
-                    <label class="a-label" for="cp-offer">What students read</label>
-                    <input id="cp-offer" v-model="form.offer_text" class="a-input" maxlength="120" placeholder="e.g. 10% off your first package" />
+                    <label class="a-label" for="cp-offer"
+                        >What students read</label
+                    >
+                    <input
+                        id="cp-offer"
+                        v-model="form.offer_text"
+                        class="a-input"
+                        maxlength="120"
+                        placeholder="e.g. 10% off your first package"
+                    />
                 </div>
-                <label class="a-check"><input v-model="form.is_active" type="checkbox" /> Active <span class="cp-sub">Turn off to pause the code without deleting it.</span></label>
+                <label class="a-check"
+                    ><input v-model="form.is_active" type="checkbox" /> Active
+                    <span class="cp-sub"
+                        >Turn off to pause the code without deleting it.</span
+                    ></label
+                >
             </div>
         </form>
         <template #foot>

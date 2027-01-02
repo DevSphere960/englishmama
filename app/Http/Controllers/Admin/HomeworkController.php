@@ -12,6 +12,7 @@ use App\Support\Autoresponder;
 use App\Support\HomeworkFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -50,7 +51,7 @@ class HomeworkController extends Controller
                 : 'Choose at least one student.']);
         }
 
-        $homework = new Homework(collect($data)->only(['title', 'instructions', 'link', 'due_on', 'package_id'])->all());
+        $homework = new Homework(Arr::only($data, ['title', 'instructions', 'link', 'due_on', 'package_id']));
         HomeworkFiles::attach($homework, $request->file('file'));
         $homework->save();
         $homework->students()->createMany($ids->map(fn ($id) => ['user_id' => $id])->all());
@@ -65,7 +66,7 @@ class HomeworkController extends Controller
     public function update(Request $request, Homework $homework): RedirectResponse
     {
         $data = $request->validate($this->rules(), HomeworkFiles::MESSAGES);
-        $homework->fill(collect($data)->only(['title', 'instructions', 'link', 'due_on'])->all());
+        $homework->fill(Arr::only($data, ['title', 'instructions', 'link', 'due_on']));
         HomeworkFiles::attach($homework, $request->file('file'));
         $homework->save();
 

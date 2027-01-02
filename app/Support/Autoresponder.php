@@ -23,7 +23,11 @@ class Autoresponder
         ['email', 'Their email'], ['site_name', 'Website name'], ['site_url', 'Website address'],
     ];
 
-    /** key => [audience, label, when, extra placeholders, button, default subject, default body] */
+    /**
+     * key => [audience, label, when, extra placeholders, button, default subject, default body]
+     *
+     * @return array<string, array{to: string, label: string, when: string, vars: list<array{string, string}>, button: array{string, string}|null, subject: string, body: string}>
+     */
     public static function events(): array
     {
         return [
@@ -155,7 +159,11 @@ class Autoresponder
         return array_merge(self::PERSON, self::events()[$event]['vars'] ?? []);
     }
 
-    /** Saved edits laid over the defaults: ['enabled' => bool, 'subject' => ..., 'body' => ...]. */
+    /**
+     * Saved edits laid over the defaults.
+     *
+     * @return array{enabled: bool, subject: string, body: string}
+     */
     public static function template(string $event): array
     {
         $e = self::events()[$event];
@@ -188,7 +196,11 @@ class Autoresponder
         SiteSetting::set(self::KEY, json_encode($clean), 'mail');
     }
 
-    /** Fill {placeholders}. HTML-safe when $html is true. Unknown placeholders are removed. */
+    /**
+     * Fill {placeholders}. HTML-safe when $html is true. Unknown placeholders are removed.
+     *
+     * @param  array<string, mixed>  $vars
+     */
     public static function fill(string $text, array $vars, bool $html): string
     {
         return preg_replace_callback('/\{([a-z_]+)\}/', function ($m) use ($vars, $html) {
@@ -253,7 +265,11 @@ class Autoresponder
         }
     }
 
-    /** Send to the coach's own address. */
+    /**
+     * Send to the coach's own address.
+     *
+     * @param  array<string, mixed>  $vars
+     */
     public static function toCoach(string $event, array $vars, ?string $replyTo = null): bool
     {
         return self::send($event, MailSettings::coachEmail(), $vars, $replyTo);
@@ -289,6 +305,7 @@ class Autoresponder
         return true;
     }
 
+    /** @return array<string, mixed> */
     public static function bookingVars(Booking $b, ?string $oldWhen = null): array
     {
         return [
@@ -302,7 +319,11 @@ class Autoresponder
         ];
     }
 
-    /** Placeholder values for an order. */
+    /**
+     * Placeholder values for an order.
+     *
+     * @return array<string, mixed>
+     */
     public static function orderVars(Order $o): array
     {
         return [
@@ -312,7 +333,11 @@ class Autoresponder
         ];
     }
 
-    /** Placeholder values for a bank transfer invoice. */
+    /**
+     * Placeholder values for a bank transfer invoice.
+     *
+     * @return array<string, mixed>
+     */
     public static function bankVars(BankPayment $p): array
     {
         return [
@@ -322,7 +347,11 @@ class Autoresponder
         ];
     }
 
-    /** Example values so the coach can preview or test an email. */
+    /**
+     * Example values so the coach can preview or test an email.
+     *
+     * @return array<string, string>
+     */
     public static function sample(): array
     {
         return [

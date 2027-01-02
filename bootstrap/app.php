@@ -37,10 +37,10 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // A faked address must never end up in a password-reset link
-        $middleware->trustHosts(at: fn () => array_values(array_filter([
+        $middleware->trustHosts(at: fn () => array_filter([
             '^(.+\\.)?englishmama\\.network$', '^localhost$', '^127\\.0\\.0\\.1$',
             ($host = parse_url((string) config('app.url'), PHP_URL_HOST)) ? '^'.preg_quote($host).'$' : null,
-        ])), subdomains: false);
+        ]), subdomains: false);
 
         $middleware->web(append: [
             SecurityHeaders::class,

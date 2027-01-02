@@ -142,6 +142,9 @@ class DemoLessonController extends Controller
             return (new CloudflareR2Service)->upload($file, $directory);
         }
 
-        return '/storage/'.ltrim($file->store($directory, 'public'), '/');
+        $path = $file->store($directory, 'public');
+        abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
+
+        return '/storage/'.ltrim($path, '/');
     }
 }

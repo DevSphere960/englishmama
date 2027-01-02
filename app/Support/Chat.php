@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /** The private conversation between one student and the coach. */
 class Chat
 {
-    /** @return Collection<int, array<string, mixed>> the latest 100, oldest first */
+    /** @return Collection<int, array{id: int, mine: bool, body: string, at: string, read: bool}> the latest 100, oldest first */
     public static function thread(User $student, bool $asCoach): Collection
     {
         return ChatMessage::where('user_id', $student->id)->latest('id')->take(100)->get()->reverse()->values()

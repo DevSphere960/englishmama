@@ -255,10 +255,16 @@ const resetBooking = () => {
                         <span class="perk-icon"><PhTimer weight="fill" /></span>
                         <div>
                             <strong>{{
-                                L('20 Minutes. Totally Free.', '20 minut. Całkiem za darmo.')
+                                L(
+                                    '20 Minutes. Totally Free.',
+                                    '20 minut. Całkiem za darmo.',
+                                )
                             }}</strong>
                             <small>{{
-                                L('Short, friendly and no strings attached.', 'Krótko, miło i bez zobowiązań.')
+                                L(
+                                    'Short, friendly and no strings attached.',
+                                    'Krótko, miło i bez zobowiązań.',
+                                )
                             }}</small>
                         </div>
                     </li>
@@ -268,10 +274,16 @@ const resetBooking = () => {
                         /></span>
                         <div>
                             <strong>{{
-                                L('No Card. No Pressure.', 'Bez karty. Bez presji.')
+                                L(
+                                    'No Card. No Pressure.',
+                                    'Bez karty. Bez presji.',
+                                )
                             }}</strong>
                             <small>{{
-                                L('We never ask for payment details.', 'Nie prosimy o dane płatnicze.')
+                                L(
+                                    'We never ask for payment details.',
+                                    'Nie prosimy o dane płatnicze.',
+                                )
                             }}</small>
                         </div>
                     </li>
@@ -281,10 +293,16 @@ const resetBooking = () => {
                         /></span>
                         <div>
                             <strong>{{
-                                L('Leave With 3 Tips', 'Wyjdziesz z 3 wskazówkami')
+                                L(
+                                    'Leave With 3 Tips',
+                                    'Wyjdziesz z 3 wskazówkami',
+                                )
                             }}</strong>
                             <small>{{
-                                L('Use them in your very next conversation.', 'Użyjesz ich już w najbliższej rozmowie.')
+                                L(
+                                    'Use them in your very next conversation.',
+                                    'Użyjesz ich już w najbliższej rozmowie.',
+                                )
                             }}</small>
                         </div>
                     </li>
@@ -354,8 +372,14 @@ const resetBooking = () => {
                                 <dd>
                                     {{
                                         bookingConfirmed.platform === 'whatsapp'
-                                            ? L('We will message you on WhatsApp', 'Napiszemy do Ciebie na WhatsApp')
-                                            : L('We will email it to you before the lesson', 'Wyślemy go e-mailem przed lekcją')
+                                            ? L(
+                                                  'We will message you on WhatsApp',
+                                                  'Napiszemy do Ciebie na WhatsApp',
+                                              )
+                                            : L(
+                                                  'We will email it to you before the lesson',
+                                                  'Wyślemy go e-mailem przed lekcją',
+                                              )
                                     }}
                                 </dd>
                             </div>

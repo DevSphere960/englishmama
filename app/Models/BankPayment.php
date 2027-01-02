@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BankPayment extends Model
 {
@@ -39,8 +40,8 @@ class BankPayment extends Model
         return filled($this->invoice_path);
     }
 
-    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Package, $this> */
-    public function package(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    /** @return BelongsTo<Package, $this> */
+    public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
     }

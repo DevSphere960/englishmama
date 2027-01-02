@@ -55,7 +55,7 @@ class ProfileController extends Controller
         $user = $request->user();
         $old = $user->avatar;
         $path = $request->file('photo')->store('avatars', 'public');
-        abort_unless($path, 500);
+        abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
 
         $user->update(['avatar' => '/storage/'.$path]);
         $this->deleteStoredPhoto($old);

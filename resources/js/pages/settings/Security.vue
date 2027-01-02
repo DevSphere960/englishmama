@@ -37,9 +37,7 @@ defineOptions({
     <section class="sx-card">
         <header class="sx-card-head">
             <h2>Change password</h2>
-            <p>
-                Use a long, hard-to-guess password to keep your account safe.
-            </p>
+            <p>Use a long, hard-to-guess password to keep your account safe.</p>
         </header>
 
         <Form
@@ -61,7 +59,6 @@ defineOptions({
                 <PasswordInput
                     id="current_password"
                     name="current_password"
-                    
                     autocomplete="current-password"
                     placeholder="Current password"
                 />
@@ -73,7 +70,6 @@ defineOptions({
                 <PasswordInput
                     id="password"
                     name="password"
-                    
                     autocomplete="new-password"
                     placeholder="New password"
                     :passwordrules="props.passwordRules"
@@ -86,7 +82,6 @@ defineOptions({
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
-                    
                     autocomplete="new-password"
                     placeholder="Confirm password"
                     :passwordrules="props.passwordRules"

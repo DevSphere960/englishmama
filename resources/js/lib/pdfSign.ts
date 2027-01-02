@@ -24,8 +24,24 @@ export class PdfSignError extends Error {}
 
 /** Standard PDF fonts only know Western letters, so Polish letters are swapped for plain ones. */
 const PLAIN: Record<string, string> = {
-    ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z',
-    Ą: 'A', Ć: 'C', Ę: 'E', Ł: 'L', Ń: 'N', Ó: 'O', Ś: 'S', Ź: 'Z', Ż: 'Z',
+    ą: 'a',
+    ć: 'c',
+    ę: 'e',
+    ł: 'l',
+    ń: 'n',
+    ó: 'o',
+    ś: 's',
+    ź: 'z',
+    ż: 'z',
+    Ą: 'A',
+    Ć: 'C',
+    Ę: 'E',
+    Ł: 'L',
+    Ń: 'N',
+    Ó: 'O',
+    Ś: 'S',
+    Ź: 'Z',
+    Ż: 'Z',
 };
 const clean = (s: string) =>
     s
@@ -35,7 +51,11 @@ const clean = (s: string) =>
 const hexToRgb = (hex: string): [number, number, number] => {
     const h = hex.replace('#', '');
     if (!/^[0-9a-fA-F]{6}$/.test(h)) return [224 / 255, 6 / 255, 122 / 255];
-    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [
+        number,
+        number,
+        number,
+    ];
 };
 
 const loadLogo = async (
@@ -81,7 +101,8 @@ const stampPage = (page: PDFPage, c: Ctx) => {
         const logoH = logo ? size * 1.3 : 0;
         const logoW = logo ? logoH * (logo.width / logo.height) : 0;
         const tileW = Math.max(tw, uw, logoW);
-        const tileH = (logo ? logoH + 6 : 0) + size * 1.15 + (url ? urlFs * 1.4 : 0);
+        const tileH =
+            (logo ? logoH + 6 : 0) + size * 1.15 + (url ? urlFs * 1.4 : 0);
         return { tw, uw, urlFs, logoH, logoW, tileW, tileH };
     };
     let m = measure(fs);
@@ -104,16 +125,39 @@ const stampPage = (page: PDFPage, c: Ctx) => {
         let v = v0;
         if (logo) {
             const p = at(u0 + (m.tileW - m.logoW) / 2, v + m.logoH);
-            page.drawImage(logo, { x: p.x, y: p.y, width: m.logoW, height: m.logoH, rotate: rot, opacity });
+            page.drawImage(logo, {
+                x: p.x,
+                y: p.y,
+                width: m.logoW,
+                height: m.logoH,
+                rotate: rot,
+                opacity,
+            });
             v += m.logoH + 6;
         }
         v += fs; // baseline of the name
         const n = at(u0 + (m.tileW - m.tw) / 2, v);
-        page.drawText(text, { x: n.x, y: n.y, size: fs, font: bold, color: lib.rgb(r, g, b), opacity, rotate: rot });
+        page.drawText(text, {
+            x: n.x,
+            y: n.y,
+            size: fs,
+            font: bold,
+            color: lib.rgb(r, g, b),
+            opacity,
+            rotate: rot,
+        });
         if (url) {
             v += m.urlFs * 1.4;
             const p = at(u0 + (m.tileW - m.uw) / 2, v);
-            page.drawText(url, { x: p.x, y: p.y, size: m.urlFs, font: regular, color: lib.rgb(r, g, b), opacity, rotate: rot });
+            page.drawText(url, {
+                x: p.x,
+                y: p.y,
+                size: m.urlFs,
+                font: regular,
+                color: lib.rgb(r, g, b),
+                opacity,
+                rotate: rot,
+            });
         }
     };
 
@@ -133,13 +177,21 @@ const stampPage = (page: PDFPage, c: Ctx) => {
 
     // Small clickable line at the bottom of the page
     if (s.footer_enabled) {
-        const line = [clean((s.footer_text || '').trim()), url].filter(Boolean).join('  -  ');
+        const line = [clean((s.footer_text || '').trim()), url]
+            .filter(Boolean)
+            .join('  -  ');
         if (line) {
             const size = 8;
             const lw = regular.widthOfTextAtSize(line, size);
             const x = (w - lw) / 2;
             const y = 14;
-            page.drawText(line, { x, y, size, font: regular, color: lib.rgb(0.43, 0.41, 0.46) });
+            page.drawText(line, {
+                x,
+                y,
+                size,
+                font: regular,
+                color: lib.rgb(0.43, 0.41, 0.46),
+            });
             if (url) {
                 const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
                 const ctx = page.doc.context;
@@ -148,7 +200,11 @@ const stampPage = (page: PDFPage, c: Ctx) => {
                     Subtype: 'Link',
                     Rect: [x, y - 2, x + lw, y + 10],
                     Border: [0, 0, 0],
-                    A: { Type: 'Action', S: 'URI', URI: lib.PDFString.of(href) },
+                    A: {
+                        Type: 'Action',
+                        S: 'URI',
+                        URI: lib.PDFString.of(href),
+                    },
                 });
                 page.node.addAnnot(ctx.register(link));
             }
@@ -156,7 +212,10 @@ const stampPage = (page: PDFPage, c: Ctx) => {
     }
 };
 
-const prepare = async (doc: import('pdf-lib').PDFDocument, s: SignatureSettings): Promise<Ctx> => {
+const prepare = async (
+    doc: import('pdf-lib').PDFDocument,
+    s: SignatureSettings,
+): Promise<Ctx> => {
     const lib = await import('pdf-lib');
     return {
         lib,
@@ -173,7 +232,9 @@ export async function signPdf(
     settings: SignatureSettings,
 ): Promise<{ bytes: Uint8Array; pages: number }> {
     const lib = await import('pdf-lib').catch(() => {
-        throw new PdfSignError('The signing tool could not load. Please refresh the page and try again.');
+        throw new PdfSignError(
+            'The signing tool could not load. Please refresh the page and try again.',
+        );
     });
     let doc: import('pdf-lib').PDFDocument;
     try {
@@ -181,9 +242,13 @@ export async function signPdf(
     } catch (e: any) {
         const msg = String(e?.message || e).toLowerCase();
         if (e instanceof lib.EncryptedPDFError || msg.includes('encrypt')) {
-            throw new PdfSignError('This PDF is password-protected. Remove the password first, then try again.');
+            throw new PdfSignError(
+                'This PDF is password-protected. Remove the password first, then try again.',
+            );
         }
-        throw new PdfSignError('We could not read this file. Please check that it is a normal PDF and try again.');
+        throw new PdfSignError(
+            'We could not read this file. Please check that it is a normal PDF and try again.',
+        );
     }
     const ctx = await prepare(doc, settings);
     const pages = doc.getPages();
@@ -194,18 +259,36 @@ export async function signPdf(
 }
 
 /** A one-page sample, so the coach can see the result without choosing a file. */
-export async function samplePdf(settings: SignatureSettings): Promise<Uint8Array> {
+export async function samplePdf(
+    settings: SignatureSettings,
+): Promise<Uint8Array> {
     const lib = await import('pdf-lib');
     const doc = await lib.PDFDocument.create();
     const page = doc.addPage([595.28, 841.89]);
     const bold = await doc.embedFont(lib.StandardFonts.HelveticaBold);
     const reg = await doc.embedFont(lib.StandardFonts.Helvetica);
-    page.drawText('Sample worksheet', { x: 50, y: 770, size: 22, font: bold, color: lib.rgb(0.16, 0.14, 0.18) });
+    page.drawText('Sample worksheet', {
+        x: 50,
+        y: 770,
+        size: 22,
+        font: bold,
+        color: lib.rgb(0.16, 0.14, 0.18),
+    });
     page.drawText('This is what your signature looks like on a page.', {
-        x: 50, y: 745, size: 11, font: reg, color: lib.rgb(0.47, 0.45, 0.5),
+        x: 50,
+        y: 745,
+        size: 11,
+        font: reg,
+        color: lib.rgb(0.47, 0.45, 0.5),
     });
     for (let i = 0, y = 700; y > 120; y -= 26, i++) {
-        page.drawRectangle({ x: 50, y, width: 495 - (i % 3) * 40, height: 8, color: lib.rgb(0.93, 0.91, 0.94) });
+        page.drawRectangle({
+            x: 50,
+            y,
+            width: 495 - (i % 3) * 40,
+            height: 8,
+            color: lib.rgb(0.93, 0.91, 0.94),
+        });
     }
     const ctx = await prepare(doc, settings);
     stampPage(page, ctx);
@@ -213,4 +296,6 @@ export async function samplePdf(settings: SignatureSettings): Promise<Uint8Array
 }
 
 export const pdfBlobUrl = (bytes: Uint8Array) =>
-    URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+    URL.createObjectURL(
+        new Blob([bytes as BlobPart], { type: 'application/pdf' }),
+    );

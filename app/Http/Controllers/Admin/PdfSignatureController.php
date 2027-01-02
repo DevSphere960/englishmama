@@ -126,10 +126,12 @@ class PdfSignatureController extends Controller
             $settings->logo_path = null;
         }
         if ($request->hasFile('logo')) {
+            $path = $request->file('logo')->store('signature', 'public');
+            abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
             if ($settings->logo_path) {
                 Storage::disk('public')->delete($settings->logo_path);
             }
-            $settings->logo_path = $request->file('logo')->store('signature', 'public');
+            $settings->logo_path = $path;
             $data['use_logo'] = true;
         }
 
@@ -139,6 +141,7 @@ class PdfSignatureController extends Controller
         return back()->with('success', 'Signature saved. New PDFs will use it.');
     }
 
+    /** @return array<string, mixed> */
     private function settingsPayload(PdfSignatureSetting $s): array
     {
         return [

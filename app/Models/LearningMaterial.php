@@ -34,6 +34,8 @@ class LearningMaterial extends Model
     /**
      * The material as visitors may see it. A paid file's address is never sent
      * to the browser: it is delivered only after purchase (see ShopController).
+     *
+     * @return array<string, mixed>
      */
     public function toVisitorArray(): array
     {

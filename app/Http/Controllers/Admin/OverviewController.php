@@ -100,9 +100,9 @@ class OverviewController extends Controller
         // A student is "new" in the month we first saw them: sign-up, first booking or first order
         $firstSeen = User::where('role', 'student')->get(['email', 'created_at'])
             ->map(fn ($u) => ['email' => strtolower($u->email), 'at' => $u->created_at])
-            ->concat(Booking::get(['student_email', 'created_at'])->filter(fn ($b) => $b->student_email)
+            ->concat(Booking::get(['student_email', 'created_at'])->filter(fn ($b) => filled($b->student_email))
                 ->map(fn ($b) => ['email' => strtolower($b->student_email), 'at' => $b->created_at]))
-            ->concat(Order::get(['customer_email', 'created_at'])->filter(fn ($o) => $o->customer_email)
+            ->concat(Order::get(['customer_email', 'created_at'])->filter(fn ($o) => filled($o->customer_email))
                 ->map(fn ($o) => ['email' => strtolower($o->customer_email), 'at' => $o->created_at]))
             ->groupBy('email')
             ->map(fn ($g) => $g->min('at'))

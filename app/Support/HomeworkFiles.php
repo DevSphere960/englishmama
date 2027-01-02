@@ -26,7 +26,9 @@ class HomeworkFiles
             return;
         }
         $old = $row->file_path;
-        $row->file_path = $file->storeAs('homework', Str::uuid().'.'.strtolower($file->getClientOriginalExtension()), 'local');
+        $path = $file->storeAs('homework', Str::uuid().'.'.strtolower($file->getClientOriginalExtension()), 'local');
+        abort_if($path === false, 500, 'The file could not be saved on the server. Please try again.');
+        $row->file_path = $path;
         $row->file_name = Str::limit($file->getClientOriginalName(), 190, '');
         self::delete($old);
     }

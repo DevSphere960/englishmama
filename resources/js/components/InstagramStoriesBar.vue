@@ -1,8 +1,6 @@
 <script setup>
 import { ref, defineAsyncComponent } from 'vue';
-import {
-    PhPlay as Play,
-} from '@phosphor-icons/vue';
+import { PhPlay as Play } from '@phosphor-icons/vue';
 import { useTranslations } from '../composables/useTranslations';
 import { sizedImage, plain, imgFallback, PLACEHOLDER_IMAGE } from '../lib/ui';
 
@@ -307,7 +305,6 @@ const closeStory = () => {
     fill: currentColor;
 }
 
-
 .story-label-box {
     margin-top: 8px;
     text-align: center;
@@ -341,10 +338,6 @@ const closeStory = () => {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-
-
-
-
 
 @media (max-width: 600px) {
     .stories-title-wrap {

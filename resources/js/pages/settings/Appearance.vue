@@ -23,7 +23,10 @@ defineOptions({
     <section class="sx-card">
         <header class="sx-card-head">
             <h2>Theme</h2>
-            <p>Choose how the dashboard looks for you. System follows your device.</p>
+            <p>
+                Choose how the dashboard looks for you. System follows your
+                device.
+            </p>
         </header>
         <AppearanceTabs />
     </section>

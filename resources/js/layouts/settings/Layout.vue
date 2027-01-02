@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import {
-    PhPalette,
-    PhShieldCheck,
-    PhUserCircle,
-} from '@phosphor-icons/vue';
+import { PhPalette, PhShieldCheck, PhUserCircle } from '@phosphor-icons/vue';
 import { useTranslations } from '@/composables/useTranslations';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
@@ -17,17 +13,31 @@ const { locale } = useTranslations();
 const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 
 const tabs = computed(() => [
-    { title: L('Profile', 'Profil'), hint: L('Photo & contact details', 'Zdjęcie i dane kontaktowe'), href: editProfile(), icon: PhUserCircle },
-    { title: L('Security', 'Bezpieczeństwo'), hint: L('Password & sign-in', 'Hasło i logowanie'), href: editSecurity(), icon: PhShieldCheck },
-    { title: L('Appearance', 'Wygląd'), hint: L('Light or dark', 'Jasny lub ciemny'), href: editAppearance(), icon: PhPalette },
+    {
+        title: L('Profile', 'Profil'),
+        hint: L('Photo & contact details', 'Zdjęcie i dane kontaktowe'),
+        href: editProfile(),
+        icon: PhUserCircle,
+    },
+    {
+        title: L('Security', 'Bezpieczeństwo'),
+        hint: L('Password & sign-in', 'Hasło i logowanie'),
+        href: editSecurity(),
+        icon: PhShieldCheck,
+    },
+    {
+        title: L('Appearance', 'Wygląd'),
+        hint: L('Light or dark', 'Jasny lub ciemny'),
+        href: editAppearance(),
+        icon: PhPalette,
+    },
 ]);
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
 const page = usePage();
 const user = computed(
-    () =>
-        (page.props.auth as { user?: Record<string, any> })?.user ?? {},
+    () => (page.props.auth as { user?: Record<string, any> })?.user ?? {},
 );
 const initials = computed(() =>
     String(user.value.name || '?')
@@ -39,7 +49,9 @@ const initials = computed(() =>
         .toUpperCase(),
 );
 const roleLabel = computed(() =>
-    ['admin', 'coach'].includes(user.value.role) ? L('Coach', 'Trener') : L('Student', 'Uczeń'),
+    ['admin', 'coach'].includes(user.value.role)
+        ? L('Coach', 'Trener')
+        : L('Student', 'Uczeń'),
 );
 </script>
 
@@ -51,7 +63,9 @@ const roleLabel = computed(() =>
                 <template v-else>{{ initials }}</template>
             </span>
             <div class="sx-hero-text">
-                <span class="a-kicker">{{ L('My account', 'Moje konto') }}</span>
+                <span class="a-kicker">{{
+                    L('My account', 'Moje konto')
+                }}</span>
                 <h1>{{ user.name }}</h1>
                 <p>{{ user.email }}</p>
             </div>
@@ -98,8 +112,16 @@ const roleLabel = computed(() =>
     border-radius: 20px;
     border: 1px solid var(--a-line);
     background:
-        radial-gradient(420px 160px at 0% 0%, var(--a-pink-soft), transparent 70%),
-        radial-gradient(360px 160px at 100% 100%, var(--a-yellow-soft), transparent 70%),
+        radial-gradient(
+            420px 160px at 0% 0%,
+            var(--a-pink-soft),
+            transparent 70%
+        ),
+        radial-gradient(
+            360px 160px at 100% 100%,
+            var(--a-yellow-soft),
+            transparent 70%
+        ),
         var(--a-surface);
     box-shadow: var(--a-shadow);
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\SiteSetting;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -30,11 +31,11 @@ class CloudflareR2Service
             'r2_public_url',
         ])->pluck('value', 'key');
 
-        $this->accountId = trim((string) ($settings['r2_account_id'] ?? env('CLOUDFLARE_R2_ACCOUNT_ID', '')));
-        $this->accessKeyId = trim((string) ($settings['r2_access_key_id'] ?? env('CLOUDFLARE_R2_ACCESS_KEY_ID', '')));
-        $this->secretAccessKey = trim((string) ($settings['r2_secret_access_key'] ?? env('CLOUDFLARE_R2_SECRET_ACCESS_KEY', '')));
-        $this->bucket = trim((string) ($settings['r2_bucket'] ?? env('CLOUDFLARE_R2_BUCKET', '')));
-        $this->publicUrl = rtrim(trim((string) ($settings['r2_public_url'] ?? env('CLOUDFLARE_R2_PUBLIC_URL', ''))), '/');
+        $this->accountId = trim((string) ($settings['r2_account_id'] ?? config('services.r2.account_id')));
+        $this->accessKeyId = trim((string) ($settings['r2_access_key_id'] ?? config('services.r2.access_key_id')));
+        $this->secretAccessKey = trim((string) ($settings['r2_secret_access_key'] ?? config('services.r2.secret_access_key')));
+        $this->bucket = trim((string) ($settings['r2_bucket'] ?? config('services.r2.bucket')));
+        $this->publicUrl = rtrim(trim((string) ($settings['r2_public_url'] ?? config('services.r2.public_url'))), '/');
     }
 
     public function isConfigured(): bool
@@ -98,7 +99,7 @@ class CloudflareR2Service
                     'Authorization' => $authorization,
                     'Content-Type' => $contentType,
                 ])
-                ->withBody($stream, $contentType)
+                ->withBody(Utils::streamFor($stream), $contentType)
                 ->put($endpoint);
         } finally {
             if (is_resource($stream)) {

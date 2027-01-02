@@ -1,5 +1,4 @@
 import inertia from '@inertiajs/vite';
-import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
@@ -18,7 +17,10 @@ const onlyUsedIcons = () => ({
         optimizeDeps: { exclude: ['@phosphor-icons/vue'] },
     }),
     transform(code: string, id: string) {
-        if (id.includes('/node_modules/') || !code.includes('@phosphor-icons/vue')) {
+        if (
+            id.includes('/node_modules/') ||
+            !code.includes('@phosphor-icons/vue')
+        ) {
             return null;
         }
 
@@ -74,12 +76,16 @@ const onlyModernFonts = () => ({
         data.style.file = this.getFileName(ref);
 
         for (const family of Object.keys(data.style.familyStyles)) {
-            data.style.familyStyles[family] = withoutWoff(data.style.familyStyles[family]);
+            data.style.familyStyles[family] = withoutWoff(
+                data.style.familyStyles[family],
+            );
         }
 
         for (const family of Object.values<any>(data.families)) {
             for (const variant of Object.values<any>(family.variants)) {
-                variant.files = variant.files.filter((file: any) => file.format !== 'woff');
+                variant.files = variant.files.filter(
+                    (file: any) => file.format !== 'woff',
+                );
             }
         }
 
@@ -107,7 +113,11 @@ const noMissingPackages = () => {
         configResolved(config: any) {
             ssr = Boolean(config.build.ssr);
         },
-        generateBundle(this: any, _options: unknown, bundle: Record<string, any>) {
+        generateBundle(
+            this: any,
+            _options: unknown,
+            bundle: Record<string, any>,
+        ) {
             if (ssr) {
                 return;
             }
@@ -115,7 +125,10 @@ const noMissingPackages = () => {
             const missing = new Set<string>();
 
             for (const file of Object.values(bundle)) {
-                for (const name of [...(file.imports ?? []), ...(file.dynamicImports ?? [])]) {
+                for (const name of [
+                    ...(file.imports ?? []),
+                    ...(file.dynamicImports ?? []),
+                ]) {
                     if (!bundle[name] && !/^(https?:|data:|\/)/.test(name)) {
                         missing.add(name);
                     }
@@ -123,7 +136,9 @@ const noMissingPackages = () => {
             }
 
             if (missing.size) {
-                this.error(`Missing packages: ${[...missing].join(', ')}. Run "npm install", then build again.`);
+                this.error(
+                    `Missing packages: ${[...missing].join(', ')}. Run "npm install", then build again.`,
+                );
             }
         },
     };
@@ -170,10 +185,6 @@ export default defineConfig({
                 },
             },
         }),
-        // wayfinder({
-        //     formVariants: true,
-        //     command: '',
-        // }),
     ]),
     server: {
         host: '0.0.0.0',
@@ -219,6 +230,10 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            // Made by "php artisan wayfinder:generate"
+            'resources/js/actions/**',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

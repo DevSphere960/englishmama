@@ -35,11 +35,14 @@ const query = ref('');
 const filter = ref<'all' | 'todo' | 'done'>('all');
 const current = ref<string>(props.pages[0]?.key ?? '');
 
-const isDone = (p: Page) => !!p.saved?.meta_title && !!p.saved?.meta_description;
+const isDone = (p: Page) =>
+    !!p.saved?.meta_title && !!p.saved?.meta_description;
 const doneCount = computed(() => props.pages.filter(isDone).length);
 const todoCount = computed(() => props.pages.length - doneCount.value);
 const percent = computed(() =>
-    props.pages.length ? Math.round((doneCount.value / props.pages.length) * 100) : 0,
+    props.pages.length
+        ? Math.round((doneCount.value / props.pages.length) * 100)
+        : 0,
 );
 
 const visible = computed(() => {
@@ -48,7 +51,9 @@ const visible = computed(() => {
         if (filter.value === 'todo' && isDone(p)) return false;
         if (filter.value === 'done' && !isDone(p)) return false;
         if (!q) return true;
-        return `${p.label} ${p.path ?? ''} ${p.group}`.toLowerCase().includes(q);
+        return `${p.label} ${p.path ?? ''} ${p.group}`
+            .toLowerCase()
+            .includes(q);
     });
 });
 const groups = computed(() => {
@@ -59,7 +64,9 @@ const groups = computed(() => {
     }
     return [...map.entries()];
 });
-const page = computed(() => props.pages.find((p) => p.key === current.value) ?? null);
+const page = computed(
+    () => props.pages.find((p) => p.key === current.value) ?? null,
+);
 
 const status = (p: Page) => {
     if (isDone(p)) return { text: 'Written by you', tone: 'good' };
@@ -98,7 +105,13 @@ watch(() => props.pages, load);
 
 const pick = (key: string) => {
     if (key === current.value) return;
-    if (form.isDirty && !window.confirm('You have unsaved changes on this page. Leave without saving?')) return;
+    if (
+        form.isDirty &&
+        !window.confirm(
+            'You have unsaved changes on this page. Leave without saving?',
+        )
+    )
+        return;
     current.value = key;
     lang.value = 'en';
     load();
@@ -106,22 +119,33 @@ const pick = (key: string) => {
 
 const title = computed({
     get: () => (lang.value === 'en' ? form.meta_title : form.meta_title_pl),
-    set: (v: string) => (lang.value === 'en' ? (form.meta_title = v) : (form.meta_title_pl = v)),
+    set: (v: string) =>
+        lang.value === 'en' ? (form.meta_title = v) : (form.meta_title_pl = v),
 });
 const description = computed({
-    get: () => (lang.value === 'en' ? form.meta_description : form.meta_description_pl),
+    get: () =>
+        lang.value === 'en' ? form.meta_description : form.meta_description_pl,
     set: (v: string) =>
-        lang.value === 'en' ? (form.meta_description = v) : (form.meta_description_pl = v),
+        lang.value === 'en'
+            ? (form.meta_description = v)
+            : (form.meta_description_pl = v),
 });
 
 // What Google would show right now (falls back to the automatic text)
 const shownTitle = computed(
-    () => title.value || (lang.value === 'en' ? page.value?.auto?.meta_title : page.value?.auto?.meta_title_pl) || 'Page title',
+    () =>
+        title.value ||
+        (lang.value === 'en'
+            ? page.value?.auto?.meta_title
+            : page.value?.auto?.meta_title_pl) ||
+        'Page title',
 );
 const shownDesc = computed(
     () =>
         description.value ||
-        (lang.value === 'en' ? page.value?.auto?.meta_description : page.value?.auto?.meta_description_pl) ||
+        (lang.value === 'en'
+            ? page.value?.auto?.meta_description
+            : page.value?.auto?.meta_description_pl) ||
         'Write a short description. This is the text under the title on Google.',
 );
 const host = computed(() => props.siteUrl.replace(/^https?:\/\//, ''));
@@ -129,30 +153,65 @@ const crumbs = computed(() => {
     const path = (page.value?.path ?? '').split('/').filter(Boolean);
     return [host.value, ...path].join(' › ');
 });
-const liveHref = computed(() => (page.value?.path ? props.siteUrl + page.value.path : null));
+const liveHref = computed(() =>
+    page.value?.path ? props.siteUrl + page.value.path : null,
+);
 
-type Meter = { pct: number; tone: 'good' | 'warn' | 'bad' | 'idle'; text: string };
+type Meter = {
+    pct: number;
+    tone: 'good' | 'warn' | 'bad' | 'idle';
+    text: string;
+};
 const meter = (len: number, min: number, max: number, noun: string): Meter => {
     if (!len) return { pct: 0, tone: 'idle', text: `Write a ${noun}.` };
     const pct = Math.min(100, (len / max) * 100);
-    if (len < min) return { pct, tone: 'warn', text: `A bit short. Aim for ${min}–${max} characters.` };
-    if (len > max) return { pct: 100, tone: 'bad', text: `Too long, Google will cut it off after ${max}.` };
+    if (len < min)
+        return {
+            pct,
+            tone: 'warn',
+            text: `A bit short. Aim for ${min}–${max} characters.`,
+        };
+    if (len > max)
+        return {
+            pct: 100,
+            tone: 'bad',
+            text: `Too long, Google will cut it off after ${max}.`,
+        };
     return { pct, tone: 'good', text: 'Great length.' };
 };
 const titleMeter = computed(() => meter(title.value.length, 30, 60, 'title'));
-const descMeter = computed(() => meter(description.value.length, 70, 160, 'description'));
+const descMeter = computed(() =>
+    meter(description.value.length, 70, 160, 'description'),
+);
 
 const checks = computed(() => [
-    { ok: form.meta_title.length >= 30 && form.meta_title.length <= 60, text: 'English title has a good length' },
-    { ok: form.meta_description.length >= 70 && form.meta_description.length <= 160, text: 'English description has a good length' },
-    { ok: !!form.meta_title_pl && !!form.meta_description_pl, text: 'Polish text is written' },
-    { ok: !!form.og_image, text: 'A picture is set for WhatsApp / Facebook shares' },
+    {
+        ok: form.meta_title.length >= 30 && form.meta_title.length <= 60,
+        text: 'English title has a good length',
+    },
+    {
+        ok:
+            form.meta_description.length >= 70 &&
+            form.meta_description.length <= 160,
+        text: 'English description has a good length',
+    },
+    {
+        ok: !!form.meta_title_pl && !!form.meta_description_pl,
+        text: 'Polish text is written',
+    },
+    {
+        ok: !!form.og_image,
+        text: 'A picture is set for WhatsApp / Facebook shares',
+    },
 ]);
 
 const useAuto = () => {
     if (!page.value?.auto) return;
     form.meta_title = page.value.auto.meta_title ?? '';
-    form.meta_description = (page.value.auto.meta_description || '').slice(0, 160);
+    form.meta_description = (page.value.auto.meta_description || '').slice(
+        0,
+        160,
+    );
     lang.value = 'en';
 };
 const save = () =>
@@ -170,7 +229,10 @@ const reset = () => {
                 : `Remove your text for "${p.label}"?`,
         )
     )
-        router.delete('/admin/seo', { data: { page_key: p.key }, preserveScroll: true });
+        router.delete('/admin/seo', {
+            data: { page_key: p.key },
+            preserveScroll: true,
+        });
 };
 </script>
 
@@ -184,7 +246,8 @@ const reset = () => {
             <p class="a-sub">
                 Write the title and short description people see in Google
                 results and when your link is shared. New categories, packages
-                and worksheets appear in this list <strong>automatically</strong>.
+                and worksheets appear in this list
+                <strong>automatically</strong>.
             </p>
         </div>
     </div>
@@ -192,12 +255,24 @@ const reset = () => {
     <!-- Progress -->
     <section class="sq-progress a-card">
         <div class="sq-progress-text">
-            <strong>{{ doneCount }} of {{ pages.length }} pages are written</strong>
+            <strong
+                >{{ doneCount }} of {{ pages.length }} pages are written</strong
+            >
             <span>
-                {{ todoCount ? `${todoCount} still use the automatic or default text.` : 'Everything is written. Well done!' }}
+                {{
+                    todoCount
+                        ? `${todoCount} still use the automatic or default text.`
+                        : 'Everything is written. Well done!'
+                }}
             </span>
         </div>
-        <div class="sq-bar" role="progressbar" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100">
+        <div
+            class="sq-bar"
+            role="progressbar"
+            :aria-valuenow="percent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+        >
             <span :style="{ width: percent + '%' }"></span>
         </div>
         <b>{{ percent }}%</b>
@@ -208,22 +283,47 @@ const reset = () => {
         <aside class="sq-list a-card">
             <div class="sq-search">
                 <PhMagnifyingGlass />
-                <input v-model="query" type="search" placeholder="Find a page…" aria-label="Find a page" />
+                <input
+                    v-model="query"
+                    type="search"
+                    placeholder="Find a page…"
+                    aria-label="Find a page"
+                />
             </div>
             <div class="sq-filters" role="group">
-                <button type="button" :class="{ on: filter === 'all' }" @click="filter = 'all'">All</button>
-                <button type="button" :class="{ on: filter === 'todo' }" @click="filter = 'todo'">
+                <button
+                    type="button"
+                    :class="{ on: filter === 'all' }"
+                    @click="filter = 'all'"
+                >
+                    All
+                </button>
+                <button
+                    type="button"
+                    :class="{ on: filter === 'todo' }"
+                    @click="filter = 'todo'"
+                >
                     To Do <span>{{ todoCount }}</span>
                 </button>
-                <button type="button" :class="{ on: filter === 'done' }" @click="filter = 'done'">
+                <button
+                    type="button"
+                    :class="{ on: filter === 'done' }"
+                    @click="filter = 'done'"
+                >
                     Done <span>{{ doneCount }}</span>
                 </button>
             </div>
 
             <div class="sq-scroll">
                 <p v-if="!visible.length" class="sq-none">No pages match.</p>
-                <section v-for="[group, items] in groups" :key="group" class="sq-group">
-                    <h3>{{ group }} <span>{{ items.length }}</span></h3>
+                <section
+                    v-for="[group, items] in groups"
+                    :key="group"
+                    class="sq-group"
+                >
+                    <h3>
+                        {{ group }} <span>{{ items.length }}</span>
+                    </h3>
                     <button
                         v-for="p in items"
                         :key="p.key"
@@ -237,7 +337,9 @@ const reset = () => {
                             <strong>{{ p.label }}</strong>
                             <small>{{ p.path ?? 'Page removed' }}</small>
                         </span>
-                        <span class="a-pill" :class="status(p).tone">{{ status(p).text }}</span>
+                        <span class="a-pill" :class="status(p).tone">{{
+                            status(p).text
+                        }}</span>
                     </button>
                 </section>
             </div>
@@ -250,16 +352,34 @@ const reset = () => {
                     <h2>{{ page.label }}</h2>
                     <p>{{ page.hint }}</p>
                 </div>
-                <a v-if="liveHref" :href="liveHref" target="_blank" rel="noopener" class="a-btn sm">
+                <a
+                    v-if="liveHref"
+                    :href="liveHref"
+                    target="_blank"
+                    rel="noopener"
+                    class="a-btn sm"
+                >
                     <PhArrowSquareOut /> View Page
                 </a>
             </header>
 
             <div class="sq-lang" role="tablist" aria-label="Language">
-                <button type="button" role="tab" :aria-selected="lang === 'en'" :class="{ on: lang === 'en' }" @click="lang = 'en'">
+                <button
+                    type="button"
+                    role="tab"
+                    :aria-selected="lang === 'en'"
+                    :class="{ on: lang === 'en' }"
+                    @click="lang = 'en'"
+                >
                     English
                 </button>
-                <button type="button" role="tab" :aria-selected="lang === 'pl'" :class="{ on: lang === 'pl' }" @click="lang = 'pl'">
+                <button
+                    type="button"
+                    role="tab"
+                    :aria-selected="lang === 'pl'"
+                    :class="{ on: lang === 'pl' }"
+                    @click="lang = 'pl'"
+                >
                     Polski
                 </button>
             </div>
@@ -278,9 +398,15 @@ const reset = () => {
                     <div class="sq-serp-title">{{ shownTitle }}</div>
                     <div class="sq-serp-desc">{{ shownDesc }}</div>
                 </div>
-                <p v-if="page.auto && !form.meta_title && lang === 'en'" class="sq-auto">
-                    <PhMagicWand weight="duotone" /> No text written yet, so Google currently gets the automatic text above.
-                    <button type="button" @click="useAuto">Use it as a starting point</button>
+                <p
+                    v-if="page.auto && !form.meta_title && lang === 'en'"
+                    class="sq-auto"
+                >
+                    <PhMagicWand weight="duotone" /> No text written yet, so
+                    Google currently gets the automatic text above.
+                    <button type="button" @click="useAuto">
+                        Use it as a starting point
+                    </button>
                 </p>
             </div>
 
@@ -295,13 +421,22 @@ const reset = () => {
                         class="a-input"
                         maxlength="150"
                         :required="lang === 'en'"
-                        :placeholder="lang === 'en' ? 'e.g. English Lessons for Polish Speakers in the UK | English Mama' : 'np. Lekcje angielskiego dla Polaków w UK | English Mama'"
+                        :placeholder="
+                            lang === 'en'
+                                ? 'e.g. English Lessons for Polish Speakers in the UK | English Mama'
+                                : 'np. Lekcje angielskiego dla Polaków w UK | English Mama'
+                        "
                     />
                     <div class="sq-meter" :class="titleMeter.tone">
                         <span :style="{ width: titleMeter.pct + '%' }"></span>
                     </div>
-                    <small :class="titleMeter.tone">{{ title.length }} characters · {{ titleMeter.text }}</small>
-                    <span v-if="form.errors.meta_title" class="a-error">{{ form.errors.meta_title }}</span>
+                    <small :class="titleMeter.tone"
+                        >{{ title.length }} characters ·
+                        {{ titleMeter.text }}</small
+                    >
+                    <span v-if="form.errors.meta_title" class="a-error">{{
+                        form.errors.meta_title
+                    }}</span>
                 </div>
 
                 <div class="sq-field">
@@ -315,44 +450,102 @@ const reset = () => {
                         rows="3"
                         maxlength="300"
                         :required="lang === 'en'"
-                        :placeholder="lang === 'en' ? 'One or two sentences about what people will find on this page.' : 'Jedno lub dwa zdania o tym, co znajdą na tej stronie.'"
+                        :placeholder="
+                            lang === 'en'
+                                ? 'One or two sentences about what people will find on this page.'
+                                : 'Jedno lub dwa zdania o tym, co znajdą na tej stronie.'
+                        "
                     ></textarea>
                     <div class="sq-meter" :class="descMeter.tone">
                         <span :style="{ width: descMeter.pct + '%' }"></span>
                     </div>
-                    <small :class="descMeter.tone">{{ description.length }} characters · {{ descMeter.text }}</small>
-                    <span v-if="form.errors.meta_description" class="a-error">{{ form.errors.meta_description }}</span>
+                    <small :class="descMeter.tone"
+                        >{{ description.length }} characters ·
+                        {{ descMeter.text }}</small
+                    >
+                    <span v-if="form.errors.meta_description" class="a-error">{{
+                        form.errors.meta_description
+                    }}</span>
                 </div>
 
                 <div class="sq-two">
                     <div class="sq-field">
-                        <label for="sq-kw">Search words <em>Optional</em></label>
-                        <input id="sq-kw" v-model="form.keywords" class="a-input" :placeholder="page?.auto?.keywords ?? 'angielski online dla Polaków'" />
-                        <small>Leave empty to use the grey words. Separate your own with commas.</small>
+                        <label for="sq-kw"
+                            >Search words <em>Optional</em></label
+                        >
+                        <input
+                            id="sq-kw"
+                            v-model="form.keywords"
+                            class="a-input"
+                            :placeholder="
+                                page?.auto?.keywords ??
+                                'angielski online dla Polaków'
+                            "
+                        />
+                        <small
+                            >Leave empty to use the grey words. Separate your
+                            own with commas.</small
+                        >
                     </div>
                     <div class="sq-field">
-                        <label for="sq-og"><PhImage /> Picture for sharing <em>Optional</em></label>
-                        <input id="sq-og" v-model="form.og_image" class="a-input" placeholder="https://…" />
-                        <small>Shown when the link is sent on WhatsApp, Facebook or Instagram.</small>
+                        <label for="sq-og"
+                            ><PhImage /> Picture for sharing
+                            <em>Optional</em></label
+                        >
+                        <input
+                            id="sq-og"
+                            v-model="form.og_image"
+                            class="a-input"
+                            placeholder="https://…"
+                        />
+                        <small
+                            >Shown when the link is sent on WhatsApp, Facebook
+                            or Instagram.</small
+                        >
                     </div>
                 </div>
-                <img v-if="form.og_image" :src="form.og_image" alt="Share picture preview" class="sq-og" />
+                <img
+                    v-if="form.og_image"
+                    :src="form.og_image"
+                    alt="Share picture preview"
+                    class="sq-og"
+                />
 
                 <ul class="sq-checks">
                     <li v-for="c in checks" :key="c.text" :class="{ ok: c.ok }">
-                        <PhCheckCircle v-if="c.ok" weight="fill" /><PhWarningCircle v-else weight="duotone" />
+                        <PhCheckCircle
+                            v-if="c.ok"
+                            weight="fill"
+                        /><PhWarningCircle v-else weight="duotone" />
                         {{ c.text }}
                     </li>
                 </ul>
 
                 <div class="sq-actions">
-                    <button type="submit" class="a-btn primary" :disabled="form.processing || !form.isDirty">
+                    <button
+                        type="submit"
+                        class="a-btn primary"
+                        :disabled="form.processing || !form.isDirty"
+                    >
                         {{ form.processing ? 'Saving…' : 'Save Changes' }}
                     </button>
-                    <span v-if="form.recentlySuccessful" class="sq-saved">✓ Saved</span>
-                    <span v-else-if="form.isDirty" class="sq-unsaved">You have unsaved changes</span>
-                    <button v-if="page.saved" type="button" class="a-btn ghost danger sq-reset" @click="reset">
-                        {{ page.auto ? 'Go Back to Automatic Text' : 'Delete This Text' }}
+                    <span v-if="form.recentlySuccessful" class="sq-saved"
+                        >✓ Saved</span
+                    >
+                    <span v-else-if="form.isDirty" class="sq-unsaved"
+                        >You have unsaved changes</span
+                    >
+                    <button
+                        v-if="page.saved"
+                        type="button"
+                        class="a-btn ghost danger sq-reset"
+                        @click="reset"
+                    >
+                        {{
+                            page.auto
+                                ? 'Go Back to Automatic Text'
+                                : 'Delete This Text'
+                        }}
                     </button>
                 </div>
             </form>

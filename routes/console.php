@@ -19,7 +19,7 @@ Artisan::command('images:shrink', function () {
 
     foreach ([[Story::class, 'thumbnail_url'], [LearningMaterial::class, 'preview_image'], [DemoLesson::class, 'thumbnail_url']] as [$model, $column]) {
         foreach ($model::where($column, 'like', '/storage/%')->get() as $row) {
-            $path = Str::after($row->{$column}, '/storage/');
+            $path = Str::after((string) $row->getAttribute($column), '/storage/');
             $webp = Images::toWebp($disk->path($path));
 
             if ($webp === null) {

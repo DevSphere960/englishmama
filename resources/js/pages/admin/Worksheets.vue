@@ -87,8 +87,12 @@ const clearCover = () => {
     if (thumbPreview.value) URL.revokeObjectURL(thumbPreview.value);
     thumbPreview.value = '';
 };
-onBeforeUnmount(() => thumbPreview.value && URL.revokeObjectURL(thumbPreview.value));
-const categoryLabel = computed(() => categoryOptions.value[form.category] || form.category);
+onBeforeUnmount(
+    () => thumbPreview.value && URL.revokeObjectURL(thumbPreview.value),
+);
+const categoryLabel = computed(
+    () => categoryOptions.value[form.category] || form.category,
+);
 const priceLabel = computed(() =>
     Number(form.price) === 0 ? 'Free' : money(Number(form.price) || 0),
 );
@@ -96,7 +100,12 @@ const priceLabel = computed(() =>
 const edit = (m?: Record<string, any>) => {
     session.value++;
     clearCover();
-    source.value = m?.file_url && /^https?:\/\//.test(m.file_url) && !m.file_url.includes('/storage/') ? 'link' : 'upload';
+    source.value =
+        m?.file_url &&
+        /^https?:\/\//.test(m.file_url) &&
+        !m.file_url.includes('/storage/')
+            ? 'link'
+            : 'upload';
     form.clearErrors();
     form.defaults(blank());
     form.reset();
@@ -257,37 +266,104 @@ onMounted(async () => {
 
                     <div class="sf-grid">
                         <div class="sf-field">
-                            <label for="mt-t">Title <span class="sf-lang">EN</span> <span class="sf-req">Required</span></label>
-                            <input id="mt-t" v-model="form.title" class="a-input" :class="{ 'sf-invalid': form.errors.title }" placeholder="e.g. 50 Job Interview Phrases" maxlength="150" required />
-                            <span v-if="form.errors.title" class="a-error">{{ form.errors.title }}</span>
+                            <label for="mt-t"
+                                >Title <span class="sf-lang">EN</span>
+                                <span class="sf-req">Required</span></label
+                            >
+                            <input
+                                id="mt-t"
+                                v-model="form.title"
+                                class="a-input"
+                                :class="{ 'sf-invalid': form.errors.title }"
+                                placeholder="e.g. 50 Job Interview Phrases"
+                                maxlength="150"
+                                required
+                            />
+                            <span v-if="form.errors.title" class="a-error">{{
+                                form.errors.title
+                            }}</span>
                         </div>
                         <div class="sf-field">
-                            <label for="mt-tp">Title <span class="sf-lang pl">PL</span></label>
-                            <input id="mt-tp" v-model="form.title_pl" class="a-input" placeholder="np. 50 zwrotów na rozmowę o pracę" maxlength="150" />
+                            <label for="mt-tp"
+                                >Title <span class="sf-lang pl">PL</span></label
+                            >
+                            <input
+                                id="mt-tp"
+                                v-model="form.title_pl"
+                                class="a-input"
+                                placeholder="np. 50 zwrotów na rozmowę o pracę"
+                                maxlength="150"
+                            />
                         </div>
                     </div>
 
                     <div class="sf-grid three">
                         <div class="sf-field">
                             <label for="mt-cat">Category</label>
-                            <select v-if="!customCategoryMode" id="mt-cat" v-model="form.category" class="a-input">
-                                <option v-for="(l, k) in categoryOptions" :key="k" :value="k">{{ l }}</option>
+                            <select
+                                v-if="!customCategoryMode"
+                                id="mt-cat"
+                                v-model="form.category"
+                                class="a-input"
+                            >
+                                <option
+                                    v-for="(l, k) in categoryOptions"
+                                    :key="k"
+                                    :value="k"
+                                >
+                                    {{ l }}
+                                </option>
                             </select>
-                            <input v-else id="mt-cat" v-model="form.category" class="a-input" placeholder="Type the new category name" />
-                            <button type="button" class="sf-linkbtn" @click="customCategoryMode = !customCategoryMode">
-                                {{ customCategoryMode ? '← Choose an Existing Category' : '+ Add a New Category' }}
+                            <input
+                                v-else
+                                id="mt-cat"
+                                v-model="form.category"
+                                class="a-input"
+                                placeholder="Type the new category name"
+                            />
+                            <button
+                                type="button"
+                                class="sf-linkbtn"
+                                @click="
+                                    customCategoryMode = !customCategoryMode
+                                "
+                            >
+                                {{
+                                    customCategoryMode
+                                        ? '← Choose an Existing Category'
+                                        : '+ Add a New Category'
+                                }}
                             </button>
                         </div>
                         <div class="sf-field">
                             <label for="mt-lvl">Level</label>
-                            <select id="mt-lvl" v-model="form.level" class="a-input">
-                                <option v-for="l in LEVELS" :key="l" :value="l">{{ l }}</option>
+                            <select
+                                id="mt-lvl"
+                                v-model="form.level"
+                                class="a-input"
+                            >
+                                <option v-for="l in LEVELS" :key="l" :value="l">
+                                    {{ l }}
+                                </option>
                             </select>
                         </div>
                         <div class="sf-field">
-                            <label for="mt-price">Price (£) <span class="sf-req">Required</span></label>
-                            <input id="mt-price" v-model="form.price" type="number" step="0.01" min="0" class="a-input" required />
-                            <span class="sf-hint">Type 0 to give it away for free.</span>
+                            <label for="mt-price"
+                                >Price (£)
+                                <span class="sf-req">Required</span></label
+                            >
+                            <input
+                                id="mt-price"
+                                v-model="form.price"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                class="a-input"
+                                required
+                            />
+                            <span class="sf-hint"
+                                >Type 0 to give it away for free.</span
+                            >
                         </div>
                     </div>
                 </section>
@@ -298,17 +374,41 @@ onMounted(async () => {
                         <span class="sf-step">2</span>
                         <div>
                             <h3>Description</h3>
-                            <p>A few lines on what is inside and who it is for.</p>
+                            <p>
+                                A few lines on what is inside and who it is for.
+                            </p>
                         </div>
                     </header>
                     <div class="sf-field">
-                        <label for="mt-d"><PhTextAlignLeft /> Description <span class="sf-lang">EN</span> <span class="sf-req">Required</span></label>
-                        <textarea id="mt-d" v-model="form.description" class="a-input" rows="3" placeholder="What students will practise and learn" required></textarea>
-                        <span v-if="form.errors.description" class="a-error">{{ form.errors.description }}</span>
+                        <label for="mt-d"
+                            ><PhTextAlignLeft /> Description
+                            <span class="sf-lang">EN</span>
+                            <span class="sf-req">Required</span></label
+                        >
+                        <textarea
+                            id="mt-d"
+                            v-model="form.description"
+                            class="a-input"
+                            rows="3"
+                            placeholder="What students will practise and learn"
+                            required
+                        ></textarea>
+                        <span v-if="form.errors.description" class="a-error">{{
+                            form.errors.description
+                        }}</span>
                     </div>
                     <div class="sf-field">
-                        <label for="mt-dp">Description <span class="sf-lang pl">PL</span></label>
-                        <textarea id="mt-dp" v-model="form.description_pl" class="a-input" rows="3" placeholder="Opis po polsku"></textarea>
+                        <label for="mt-dp"
+                            >Description
+                            <span class="sf-lang pl">PL</span></label
+                        >
+                        <textarea
+                            id="mt-dp"
+                            v-model="form.description_pl"
+                            class="a-input"
+                            rows="3"
+                            placeholder="Opis po polsku"
+                        ></textarea>
                     </div>
                 </section>
             </div>
@@ -325,25 +425,65 @@ onMounted(async () => {
                     </header>
 
                     <div class="sf-tabs" role="tablist">
-                        <button type="button" role="tab" :aria-selected="source === 'upload'" class="sf-tab" :class="{ on: source === 'upload' }" @click="source = 'upload'">
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="source === 'upload'"
+                            class="sf-tab"
+                            :class="{ on: source === 'upload' }"
+                            @click="source = 'upload'"
+                        >
                             <PhUploadSimple /> Upload a File
                         </button>
-                        <button type="button" role="tab" :aria-selected="source === 'link'" class="sf-tab" :class="{ on: source === 'link' }" @click="source = 'link'">
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="source === 'link'"
+                            class="sf-tab"
+                            :class="{ on: source === 'link' }"
+                            @click="source = 'link'"
+                        >
                             <PhLink /> Paste a Link
                         </button>
                     </div>
 
                     <div v-show="source === 'upload'" class="sf-pane">
-                        <FileUploader :key="session" folder="materials/files" accept=".pdf,.zip,.mp3,.mp4,.webm,.mov" @uploaded="(url) => (form.file_url = url)" @busy="(n) => (busy += n)" />
-                        <span class="sf-hint">PDF, ZIP, audio or video, up to 2 GB. Large files upload in pieces, so keep this window open until it finishes.</span>
-                        <div v-if="form.id && form.file_url && source === 'upload'" class="sf-current">
-                            <PhCheckCircle weight="fill" /> A file is already attached. Upload a new one only to replace it.
+                        <FileUploader
+                            :key="session"
+                            folder="materials/files"
+                            accept=".pdf,.zip,.mp3,.mp4,.webm,.mov"
+                            @uploaded="(url) => (form.file_url = url)"
+                            @busy="(n) => (busy += n)"
+                        />
+                        <span class="sf-hint"
+                            >PDF, ZIP, audio or video, up to 2 GB. Large files
+                            upload in pieces, so keep this window open until it
+                            finishes.</span
+                        >
+                        <div
+                            v-if="
+                                form.id && form.file_url && source === 'upload'
+                            "
+                            class="sf-current"
+                        >
+                            <PhCheckCircle weight="fill" /> A file is already
+                            attached. Upload a new one only to replace it.
                         </div>
                         <div class="sf-field sf-store">
                             <label for="mt-store">Save the file to</label>
-                            <select id="mt-store" v-model="form.storage_provider" class="a-input">
+                            <select
+                                id="mt-store"
+                                v-model="form.storage_provider"
+                                class="a-input"
+                            >
                                 <option value="local">Our server</option>
-                                <option value="cloudflare">Cloudflare storage{{ r2Configured ? ' (ready)' : ' (set up in Settings first)' }}</option>
+                                <option value="cloudflare">
+                                    Cloudflare storage{{
+                                        r2Configured
+                                            ? ' (ready)'
+                                            : ' (set up in Settings first)'
+                                    }}
+                                </option>
                             </select>
                         </div>
                     </div>
@@ -351,11 +491,21 @@ onMounted(async () => {
                     <div v-show="source === 'link'" class="sf-pane">
                         <div class="sf-field">
                             <label for="mt-file">Link to the file</label>
-                            <input id="mt-file" v-model="form.file_url" class="a-input" placeholder="https://…" />
-                            <span class="sf-hint">Use this if the file is already online, for example on Google Drive or Cloudflare.</span>
+                            <input
+                                id="mt-file"
+                                v-model="form.file_url"
+                                class="a-input"
+                                placeholder="https://…"
+                            />
+                            <span class="sf-hint"
+                                >Use this if the file is already online, for
+                                example on Google Drive or Cloudflare.</span
+                            >
                         </div>
                     </div>
-                    <span v-if="form.errors.file_url" class="a-error">{{ form.errors.file_url }}</span>
+                    <span v-if="form.errors.file_url" class="a-error">{{
+                        form.errors.file_url
+                    }}</span>
                 </section>
 
                 <!-- 4. Cover -->
@@ -374,23 +524,54 @@ onMounted(async () => {
                                 <img v-if="coverSrc" :src="coverSrc" alt="" />
                                 <PhFilePdf v-else weight="duotone" />
                             </div>
-                            <strong>{{ form.title || 'Worksheet title' }}</strong>
+                            <strong>{{
+                                form.title || 'Worksheet title'
+                            }}</strong>
                             <span>{{ categoryLabel }} · {{ form.level }}</span>
                             <b>{{ priceLabel }}</b>
                         </div>
 
                         <div class="sf-cover-fields">
                             <div class="sf-field">
-                                <label for="mt-img-file">Upload a picture</label>
-                                <input id="mt-img-file" type="file" accept="image/*" class="sf-file" @change="setCover" />
+                                <label for="mt-img-file"
+                                    >Upload a picture</label
+                                >
+                                <input
+                                    id="mt-img-file"
+                                    type="file"
+                                    accept="image/*"
+                                    class="sf-file"
+                                    @change="setCover"
+                                />
                             </div>
                             <div class="sf-field">
-                                <label for="mt-img">Or paste a picture link <span class="sf-opt">Optional</span></label>
-                                <input id="mt-img" v-model="form.preview_image" class="a-input" placeholder="https://…" />
+                                <label for="mt-img"
+                                    >Or paste a picture link
+                                    <span class="sf-opt">Optional</span></label
+                                >
+                                <input
+                                    id="mt-img"
+                                    v-model="form.preview_image"
+                                    class="a-input"
+                                    placeholder="https://…"
+                                />
                             </div>
                             <div class="sf-cover-btns">
-                                <button type="button" class="a-btn sm" @click="maker = true"><PhPaintBrushBroad /> Make A Cover</button>
-                                <button v-if="coverSrc" type="button" class="sf-linkbtn" @click="clearCover">Remove Picture</button>
+                                <button
+                                    type="button"
+                                    class="a-btn sm"
+                                    @click="maker = true"
+                                >
+                                    <PhPaintBrushBroad /> Make A Cover
+                                </button>
+                                <button
+                                    v-if="coverSrc"
+                                    type="button"
+                                    class="sf-linkbtn"
+                                    @click="clearCover"
+                                >
+                                    Remove Picture
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -403,52 +584,120 @@ onMounted(async () => {
                     <span class="sf-step">5</span>
                     <div>
                         <h3>Free preview</h3>
-                        <p>What students can see before they buy. All optional.</p>
+                        <p>
+                            What students can see before they buy. All optional.
+                        </p>
                     </div>
                 </header>
 
                 <div class="sf-grid">
                     <div class="sf-field">
-                        <label for="mt-free"><PhTextAlignLeft /> Free sample text <span class="sf-opt">Optional</span></label>
-                        <textarea id="mt-free" v-model="form.free_preview_text" class="a-input" rows="3" placeholder="Exercise 1 sample: the first 5 sentences and the vocabulary list…"></textarea>
+                        <label for="mt-free"
+                            ><PhTextAlignLeft /> Free sample text
+                            <span class="sf-opt">Optional</span></label
+                        >
+                        <textarea
+                            id="mt-free"
+                            v-model="form.free_preview_text"
+                            class="a-input"
+                            rows="3"
+                            placeholder="Exercise 1 sample: the first 5 sentences and the vocabulary list…"
+                        ></textarea>
                         <span class="sf-hint">Shown openly to everyone.</span>
                     </div>
                     <div class="sf-field">
-                        <label for="mt-lock"><PhLockSimple /> What is locked <span class="sf-opt">Optional</span></label>
-                        <textarea id="mt-lock" v-model="form.locked_content_summary" class="a-input" rows="3" placeholder="Pages 2–15: 50 exercises, audio and answers…"></textarea>
-                        <span class="sf-hint">Shown over the blurred part of the preview.</span>
+                        <label for="mt-lock"
+                            ><PhLockSimple /> What is locked
+                            <span class="sf-opt">Optional</span></label
+                        >
+                        <textarea
+                            id="mt-lock"
+                            v-model="form.locked_content_summary"
+                            class="a-input"
+                            rows="3"
+                            placeholder="Pages 2–15: 50 exercises, audio and answers…"
+                        ></textarea>
+                        <span class="sf-hint"
+                            >Shown over the blurred part of the preview.</span
+                        >
                     </div>
                 </div>
 
                 <div class="sf-field">
-                    <label><PhVideoCamera /> Short teaser video <span class="sf-opt">Optional</span></label>
-                    <FileUploader :key="session" folder="materials/trials" accept=".mp4,.webm,.mov,.m4v" @uploaded="(url) => (form.trial_video_url = url)" @busy="(n) => (busy += n)" />
-                    <span class="sf-hint">A short clip that shows the worksheet in action.</span>
+                    <label
+                        ><PhVideoCamera /> Short teaser video
+                        <span class="sf-opt">Optional</span></label
+                    >
+                    <FileUploader
+                        :key="session"
+                        folder="materials/trials"
+                        accept=".mp4,.webm,.mov,.m4v"
+                        @uploaded="(url) => (form.trial_video_url = url)"
+                        @busy="(n) => (busy += n)"
+                    />
+                    <span class="sf-hint"
+                        >A short clip that shows the worksheet in action.</span
+                    >
                 </div>
             </section>
 
-            <div v-if="form.processing && form.progress" class="sf-progress sf-full">
+            <div
+                v-if="form.processing && form.progress"
+                class="sf-progress sf-full"
+            >
                 <div class="sf-progress-top">
-                    <span>Saving to {{ form.storage_provider === 'cloudflare' ? 'Cloudflare' : 'our server' }}…</span>
+                    <span
+                        >Saving to
+                        {{
+                            form.storage_provider === 'cloudflare'
+                                ? 'Cloudflare'
+                                : 'our server'
+                        }}…</span
+                    >
                     <span>{{ form.progress.percentage }}%</span>
                 </div>
-                <div class="sf-bar"><span :style="{ width: `${form.progress.percentage}%` }"></span></div>
+                <div class="sf-bar">
+                    <span
+                        :style="{ width: `${form.progress.percentage}%` }"
+                    ></span>
+                </div>
             </div>
 
             <p v-if="busy > 0" class="sf-note sf-full">
-                <PhInfo /> Your file is still uploading. You can save as soon as it finishes.
+                <PhInfo /> Your file is still uploading. You can save as soon as
+                it finishes.
             </p>
         </form>
         <template #foot>
-            <button type="button" class="a-btn" @click="open = false">Cancel</button>
-            <button type="submit" form="mat-form" class="a-btn primary" :disabled="form.processing || busy > 0">
-                {{ form.processing ? 'Saving…' : busy > 0 ? 'Uploading File…' : form.id ? 'Save Changes' : 'Publish Worksheet' }}
+            <button type="button" class="a-btn" @click="open = false">
+                Cancel
+            </button>
+            <button
+                type="submit"
+                form="mat-form"
+                class="a-btn primary"
+                :disabled="form.processing || busy > 0"
+            >
+                {{
+                    form.processing
+                        ? 'Saving…'
+                        : busy > 0
+                          ? 'Uploading File…'
+                          : form.id
+                            ? 'Save Changes'
+                            : 'Publish Worksheet'
+                }}
             </button>
         </template>
     </AdmModal>
 
     <AdmModal :open="maker" title="Cover Maker" wide @close="maker = false">
-        <ThumbnailMaker v-if="maker" mode="picker" :initial-text="form.title" @use="madeCover" />
+        <ThumbnailMaker
+            v-if="maker"
+            mode="picker"
+            :initial-text="form.title"
+            @use="madeCover"
+        />
     </AdmModal>
 </template>
 
@@ -707,7 +956,11 @@ onMounted(async () => {
     gap: 6px;
     padding: 14px 8px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
     text-align: center;
 }
 .sf-bubble {
@@ -715,7 +968,12 @@ onMounted(async () => {
     height: 96px;
     padding: 4px;
     border-radius: 50%;
-    background: linear-gradient(45deg, var(--a-yellow), var(--a-pink) 60%, #9b1fd1);
+    background: linear-gradient(
+        45deg,
+        var(--a-yellow),
+        var(--a-pink) 60%,
+        #9b1fd1
+    );
     box-shadow: 0 6px 16px rgba(224, 6, 122, 0.2);
 }
 .sf-bubble.trending {
@@ -958,5 +1216,10 @@ onMounted(async () => {
     color: var(--a-pink-ink);
 }
 
-.sf-cover-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sf-cover-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
 </style>

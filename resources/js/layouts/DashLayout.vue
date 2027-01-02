@@ -68,7 +68,7 @@ const groups = computed<NavGroup[]>(() =>
                       },
                   ],
               },
-                {
+              {
                   label: 'Content',
                   items: [
                       {
@@ -198,7 +198,7 @@ const groups = computed<NavGroup[]>(() =>
                       },
                   ],
               },
-            
+
               {
                   label: 'Website',
                   items: [
@@ -388,7 +388,10 @@ watch(
                     }}</strong>
                 </div>
                 <div class="adm-top-actions">
-                    <Link v-if="!isAdmin" href="/booking" class="a-btn primary sm"
+                    <Link
+                        v-if="!isAdmin"
+                        href="/booking"
+                        class="a-btn primary sm"
                         >Book a Lesson</Link
                     >
                 </div>

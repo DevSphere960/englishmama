@@ -14,10 +14,13 @@ export const formatDuration = (total: number): string => {
  * length cannot be read (for example a YouTube link), so the caller can leave
  * the field for the coach to fill in.
  */
-export const readVideoDuration = (source: File | string): Promise<string | null> =>
+export const readVideoDuration = (
+    source: File | string,
+): Promise<string | null> =>
     new Promise((resolve) => {
         const video = document.createElement('video');
-        const objectUrl = typeof source === 'string' ? '' : URL.createObjectURL(source);
+        const objectUrl =
+            typeof source === 'string' ? '' : URL.createObjectURL(source);
         const finish = (value: string | null) => {
             if (objectUrl) URL.revokeObjectURL(objectUrl);
             video.removeAttribute('src');
@@ -30,7 +33,11 @@ export const readVideoDuration = (source: File | string): Promise<string | null>
         video.muted = true;
         video.onloadedmetadata = () => {
             window.clearTimeout(timer);
-            finish(Number.isFinite(video.duration) && video.duration > 0 ? formatDuration(video.duration) : null);
+            finish(
+                Number.isFinite(video.duration) && video.duration > 0
+                    ? formatDuration(video.duration)
+                    : null,
+            );
         };
         video.onerror = () => {
             window.clearTimeout(timer);
@@ -48,10 +55,14 @@ export const isDirectVideo = (url: string): boolean =>
  * Works for a chosen File or a direct video address on this website.
  * Returns null when the browser cannot read the video (e.g. a YouTube link).
  */
-export const captureVideoFrame = (source: File | string, at = 1): Promise<File | null> =>
+export const captureVideoFrame = (
+    source: File | string,
+    at = 1,
+): Promise<File | null> =>
     new Promise((resolve) => {
         const video = document.createElement('video');
-        const objectUrl = typeof source === 'string' ? '' : URL.createObjectURL(source);
+        const objectUrl =
+            typeof source === 'string' ? '' : URL.createObjectURL(source);
         let done = false;
         const finish = (file: File | null) => {
             if (done) return;
@@ -78,10 +89,21 @@ export const captureVideoFrame = (source: File | string, at = 1): Promise<File |
             const width = Math.min(960, video.videoWidth);
             const canvas = document.createElement('canvas');
             canvas.width = width;
-            canvas.height = Math.round((width * video.videoHeight) / video.videoWidth);
-            canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.height = Math.round(
+                (width * video.videoHeight) / video.videoWidth,
+            );
+            canvas
+                .getContext('2d')
+                ?.drawImage(video, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(
-                (blob) => finish(blob ? new File([blob], 'cover.jpg', { type: 'image/jpeg' }) : null),
+                (blob) =>
+                    finish(
+                        blob
+                            ? new File([blob], 'cover.jpg', {
+                                  type: 'image/jpeg',
+                              })
+                            : null,
+                    ),
                 'image/jpeg',
                 0.85,
             );

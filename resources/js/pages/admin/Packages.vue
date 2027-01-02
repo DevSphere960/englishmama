@@ -19,14 +19,38 @@ const props = defineProps<{
 
 /** Common package types, plus any the coach has already used. */
 const typeOptions = computed(() =>
-    Array.from(new Set(['1-to-1', 'group', 'conversational', 'business', ...props.types])),
+    Array.from(
+        new Set([
+            '1-to-1',
+            'group',
+            'conversational',
+            'business',
+            ...props.types,
+        ]),
+    ),
 );
-const UNITS = ['per hour', 'per lesson', 'per person / hour', 'pack of 4', 'pack of 10', 'one-off'];
+const UNITS = [
+    'per hour',
+    'per lesson',
+    'per person / hour',
+    'pack of 4',
+    'pack of 10',
+    'one-off',
+];
 const LEVELS = ['All levels', 'A1-A2', 'A2-B2', 'B1-B2', 'B2-C1'];
 const includedList = computed(() =>
-    form.features_text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 6),
+    form.features_text
+        .split(/\r?\n/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .slice(0, 6),
 );
-const CURRENCIES = { GBP: '£ British pound', EUR: '€ Euro', PLN: 'zł Polish zloty', USD: '$ US dollar' };
+const CURRENCIES = {
+    GBP: '£ British pound',
+    EUR: '€ Euro',
+    PLN: 'zł Polish zloty',
+    USD: '$ US dollar',
+};
 
 const blank = () => ({
     id: 0,
@@ -117,7 +141,8 @@ const remove = (p: Record<string, any>) => {
         router.delete(`/admin/packages/${p.id}`, { preserveScroll: true });
 };
 
-const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[c || 'GBP'] ?? '£';
+const symbol = (c?: string) =>
+    ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })[c || 'GBP'] ?? '£';
 </script>
 
 <template>
@@ -148,7 +173,9 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
             :class="{ alt: i % 2, hidden: !p.is_active }"
         >
             <div class="pk-top">
-                <span class="a-pill" :class="i % 2 ? 'yellow' : 'pink'">{{ p.category }}</span>
+                <span class="a-pill" :class="i % 2 ? 'yellow' : 'pink'">{{
+                    p.category
+                }}</span>
                 <span v-if="p.featured" class="a-pill">Featured</span>
                 <span v-if="!p.is_active" class="a-pill">Hidden</span>
             </div>
@@ -157,7 +184,12 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
             </h2>
             <p class="a-dim" style="margin: 4px 0 0">{{ p.level }}</p>
             <div class="pk-price">
-                {{ symbol(p.currency) }}{{ Number(p.price).toLocaleString('en-GB', { maximumFractionDigits: 2 }) }}
+                {{ symbol(p.currency)
+                }}{{
+                    Number(p.price).toLocaleString('en-GB', {
+                        maximumFractionDigits: 2,
+                    })
+                }}
                 <span>{{ p.unit }}</span>
             </div>
             <p class="pk-desc">{{ p.description }}</p>
@@ -205,24 +237,69 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
                 <section class="pf-box">
                     <header>
                         <span class="pf-step">1</span>
-                        <div><h3>What is it called?</h3><p>The title people see on the Services page.</p></div>
+                        <div>
+                            <h3>What is it called?</h3>
+                            <p>The title people see on the Services page.</p>
+                        </div>
                     </header>
                     <div class="pf-row">
                         <div class="pf-field">
-                            <label for="pk-n">Name <span class="pf-tag">EN</span> <em>Required</em></label>
-                            <input id="pk-n" v-model="form.name" class="a-input" required maxlength="150" placeholder="e.g. 1-to-1 Coaching" />
-                            <span v-if="form.errors.name" class="a-error">{{ form.errors.name }}</span>
+                            <label for="pk-n"
+                                >Name <span class="pf-tag">EN</span>
+                                <em>Required</em></label
+                            >
+                            <input
+                                id="pk-n"
+                                v-model="form.name"
+                                class="a-input"
+                                required
+                                maxlength="150"
+                                placeholder="e.g. 1-to-1 Coaching"
+                            />
+                            <span v-if="form.errors.name" class="a-error">{{
+                                form.errors.name
+                            }}</span>
                         </div>
                         <div class="pf-field">
-                            <label for="pk-np">Name <span class="pf-tag pl">PL</span></label>
-                            <input id="pk-np" v-model="form.name_pl" class="a-input" maxlength="150" placeholder="np. Lekcje indywidualne" />
+                            <label for="pk-np"
+                                >Name <span class="pf-tag pl">PL</span></label
+                            >
+                            <input
+                                id="pk-np"
+                                v-model="form.name_pl"
+                                class="a-input"
+                                maxlength="150"
+                                placeholder="np. Lekcje indywidualne"
+                            />
                         </div>
                     </div>
                     <div class="pf-field">
-                        <label>Package type <em>Used for the filter buttons</em></label>
-                        <div class="pf-chips" role="group" aria-label="Package type">
-                            <button v-for="t in typeOptions" :key="t" type="button" :class="{ on: form.category === t }" @click="form.category = t">{{ t }}</button>
-                            <input v-model="form.category" class="a-input pf-chip-input" maxlength="60" required placeholder="or type a new one" aria-label="Package type" />
+                        <label
+                            >Package type
+                            <em>Used for the filter buttons</em></label
+                        >
+                        <div
+                            class="pf-chips"
+                            role="group"
+                            aria-label="Package type"
+                        >
+                            <button
+                                v-for="t in typeOptions"
+                                :key="t"
+                                type="button"
+                                :class="{ on: form.category === t }"
+                                @click="form.category = t"
+                            >
+                                {{ t }}
+                            </button>
+                            <input
+                                v-model="form.category"
+                                class="a-input pf-chip-input"
+                                maxlength="60"
+                                required
+                                placeholder="or type a new one"
+                                aria-label="Package type"
+                            />
                         </div>
                     </div>
                 </section>
@@ -231,64 +308,168 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
                 <section class="pf-box">
                     <header>
                         <span class="pf-step">2</span>
-                        <div><h3>How much is it?</h3><p>Price, and what the price covers.</p></div>
+                        <div>
+                            <h3>How much is it?</h3>
+                            <p>Price, and what the price covers.</p>
+                        </div>
                     </header>
                     <div class="pf-row price">
                         <div class="pf-field">
                             <label for="pk-p">Price <em>Required</em></label>
-                            <input id="pk-p" v-model="form.price" type="number" step="0.01" min="0" class="a-input" required placeholder="35" />
-                            <span v-if="form.errors.price" class="a-error">{{ form.errors.price }}</span>
+                            <input
+                                id="pk-p"
+                                v-model="form.price"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                class="a-input"
+                                required
+                                placeholder="35"
+                            />
+                            <span v-if="form.errors.price" class="a-error">{{
+                                form.errors.price
+                            }}</span>
                         </div>
                         <div class="pf-field">
                             <label for="pk-c">Currency</label>
-                            <select id="pk-c" v-model="form.currency" class="a-input">
-                                <option v-for="(label, code) in CURRENCIES" :key="code" :value="code">{{ label }}</option>
+                            <select
+                                id="pk-c"
+                                v-model="form.currency"
+                                class="a-input"
+                            >
+                                <option
+                                    v-for="(label, code) in CURRENCIES"
+                                    :key="code"
+                                    :value="code"
+                                >
+                                    {{ label }}
+                                </option>
                             </select>
                         </div>
                     </div>
                     <div class="pf-field">
                         <label>The price is <em>Required</em></label>
-                        <div class="pf-chips" role="group" aria-label="What the price covers">
-                            <button v-for="u in UNITS" :key="u" type="button" :class="{ on: form.unit === u }" @click="form.unit = u">{{ u }}</button>
-                            <input v-model="form.unit" class="a-input pf-chip-input" maxlength="60" required placeholder="or write your own" aria-label="What the price covers" />
+                        <div
+                            class="pf-chips"
+                            role="group"
+                            aria-label="What the price covers"
+                        >
+                            <button
+                                v-for="u in UNITS"
+                                :key="u"
+                                type="button"
+                                :class="{ on: form.unit === u }"
+                                @click="form.unit = u"
+                            >
+                                {{ u }}
+                            </button>
+                            <input
+                                v-model="form.unit"
+                                class="a-input pf-chip-input"
+                                maxlength="60"
+                                required
+                                placeholder="or write your own"
+                                aria-label="What the price covers"
+                            />
                         </div>
                     </div>
                     <div class="pf-field">
                         <label>Best for level</label>
                         <div class="pf-chips" role="group" aria-label="Level">
-                            <button v-for="l in LEVELS" :key="l" type="button" :class="{ on: form.level === l }" @click="form.level = l">{{ l }}</button>
-                            <input v-model="form.level" class="a-input pf-chip-input" maxlength="60" required placeholder="or write your own" aria-label="Level" />
+                            <button
+                                v-for="l in LEVELS"
+                                :key="l"
+                                type="button"
+                                :class="{ on: form.level === l }"
+                                @click="form.level = l"
+                            >
+                                {{ l }}
+                            </button>
+                            <input
+                                v-model="form.level"
+                                class="a-input pf-chip-input"
+                                maxlength="60"
+                                required
+                                placeholder="or write your own"
+                                aria-label="Level"
+                            />
                         </div>
                     </div>
                 </section>
-
             </div>
             <div class="pf-col words">
                 <!-- 3. Words -->
                 <section class="pf-box pf-wide">
                     <header>
                         <span class="pf-step">3</span>
-                        <div><h3>Tell people about it</h3><p>A short description and what is included.</p></div>
+                        <div>
+                            <h3>Tell people about it</h3>
+                            <p>A short description and what is included.</p>
+                        </div>
                     </header>
                     <div class="pf-row">
                         <div class="pf-field">
-                            <label for="pk-d">Description <span class="pf-tag">EN</span> <em>Required</em></label>
-                            <textarea id="pk-d" v-model="form.description" class="a-input" rows="2" required maxlength="2000" placeholder="One or two sentences about this package."></textarea>
-                            <span v-if="form.errors.description" class="a-error">{{ form.errors.description }}</span>
+                            <label for="pk-d"
+                                >Description <span class="pf-tag">EN</span>
+                                <em>Required</em></label
+                            >
+                            <textarea
+                                id="pk-d"
+                                v-model="form.description"
+                                class="a-input"
+                                rows="2"
+                                required
+                                maxlength="2000"
+                                placeholder="One or two sentences about this package."
+                            ></textarea>
+                            <span
+                                v-if="form.errors.description"
+                                class="a-error"
+                                >{{ form.errors.description }}</span
+                            >
                         </div>
                         <div class="pf-field">
-                            <label for="pk-dp">Description <span class="pf-tag pl">PL</span></label>
-                            <textarea id="pk-dp" v-model="form.description_pl" class="a-input" rows="2" maxlength="2000" placeholder="Krótki opis pakietu."></textarea>
+                            <label for="pk-dp"
+                                >Description
+                                <span class="pf-tag pl">PL</span></label
+                            >
+                            <textarea
+                                id="pk-dp"
+                                v-model="form.description_pl"
+                                class="a-input"
+                                rows="2"
+                                maxlength="2000"
+                                placeholder="Krótki opis pakietu."
+                            ></textarea>
                         </div>
                     </div>
                     <div class="pf-row">
                         <div class="pf-field">
-                            <label for="pk-f">What is included <span class="pf-tag">EN</span> <em>One per line</em></label>
-                            <textarea id="pk-f" v-model="form.features_text" class="a-input" rows="3" placeholder="Personal study plan&#10;Homework feedback&#10;Lesson recordings"></textarea>
+                            <label for="pk-f"
+                                >What is included <span class="pf-tag">EN</span>
+                                <em>One per line</em></label
+                            >
+                            <textarea
+                                id="pk-f"
+                                v-model="form.features_text"
+                                class="a-input"
+                                rows="3"
+                                placeholder="Personal study plan&#10;Homework feedback&#10;Lesson recordings"
+                            ></textarea>
                         </div>
                         <div class="pf-field">
-                            <label for="pk-fp">What is included <span class="pf-tag pl">PL</span> <em>Jedna w wierszu</em></label>
-                            <textarea id="pk-fp" v-model="form.features_pl_text" class="a-input" rows="3" placeholder="Plan nauki&#10;Informacja zwrotna"></textarea>
+                            <label for="pk-fp"
+                                >What is included
+                                <span class="pf-tag pl">PL</span>
+                                <em>Jedna w wierszu</em></label
+                            >
+                            <textarea
+                                id="pk-fp"
+                                v-model="form.features_pl_text"
+                                class="a-input"
+                                rows="3"
+                                placeholder="Plan nauki&#10;Informacja zwrotna"
+                            ></textarea>
                         </div>
                     </div>
                 </section>
@@ -296,40 +477,80 @@ const symbol = (c?: string) => ({ GBP: '£', EUR: '€', PLN: 'zł', USD: '$' })
 
             <!-- Right: live preview + options -->
             <aside class="pf-side">
-                <div class="pf-preview-label">How it will look on your website</div>
+                <div class="pf-preview-label">
+                    How it will look on your website
+                </div>
                 <article class="pf-card">
                     <div class="pf-card-top">
-                        <span class="a-pill pink">{{ form.category || 'type' }}</span>
-                        <span v-if="form.featured" class="a-pill yellow">Featured</span>
+                        <span class="a-pill pink">{{
+                            form.category || 'type'
+                        }}</span>
+                        <span v-if="form.featured" class="a-pill yellow"
+                            >Featured</span
+                        >
                     </div>
                     <h4>{{ form.name || 'Package name' }}</h4>
                     <p class="pf-card-level">{{ form.level }}</p>
                     <div class="pf-card-price">
-                        {{ symbol(form.currency) }}{{ form.price === '' ? '0' : form.price }}
+                        {{ symbol(form.currency)
+                        }}{{ form.price === '' ? '0' : form.price }}
                         <span>{{ form.unit || 'per hour' }}</span>
                     </div>
-                    <p class="pf-card-desc">{{ form.description || 'Your description appears here.' }}</p>
+                    <p class="pf-card-desc">
+                        {{
+                            form.description || 'Your description appears here.'
+                        }}
+                    </p>
                     <ul v-if="includedList.length" class="pf-card-list">
-                        <li v-for="(f, i) in includedList" :key="i"><PhCheck weight="bold" /> {{ f }}</li>
+                        <li v-for="(f, i) in includedList" :key="i">
+                            <PhCheck weight="bold" /> {{ f }}
+                        </li>
                     </ul>
                 </article>
 
                 <div class="pf-switches">
                     <label class="pf-switch">
-                        <span><strong>Show on the website</strong><small>Turn off to hide it for now.</small></span>
-                        <input v-model="form.is_active" type="checkbox" role="switch" /><i></i>
+                        <span
+                            ><strong>Show on the website</strong
+                            ><small>Turn off to hide it for now.</small></span
+                        >
+                        <input
+                            v-model="form.is_active"
+                            type="checkbox"
+                            role="switch"
+                        /><i></i>
                     </label>
                     <label class="pf-switch">
-                        <span><strong>Mark as popular</strong><small>Adds a "Featured" badge.</small></span>
-                        <input v-model="form.featured" type="checkbox" role="switch" /><i></i>
+                        <span
+                            ><strong>Mark as popular</strong
+                            ><small>Adds a "Featured" badge.</small></span
+                        >
+                        <input
+                            v-model="form.featured"
+                            type="checkbox"
+                            role="switch"
+                        /><i></i>
                     </label>
                 </div>
             </aside>
         </form>
         <template #foot>
-            <button type="button" class="a-btn" @click="open = false">Cancel</button>
-            <button type="submit" form="pkg-form" class="a-btn primary" :disabled="form.processing">
-                {{ form.processing ? 'Saving…' : editing ? 'Save Changes' : 'Add Package' }}
+            <button type="button" class="a-btn" @click="open = false">
+                Cancel
+            </button>
+            <button
+                type="submit"
+                form="pkg-form"
+                class="a-btn primary"
+                :disabled="form.processing"
+            >
+                {{
+                    form.processing
+                        ? 'Saving…'
+                        : editing
+                          ? 'Save Changes'
+                          : 'Add Package'
+                }}
             </button>
         </template>
     </AdmModal>

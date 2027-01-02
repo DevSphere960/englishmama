@@ -30,7 +30,9 @@ const submit = () => {
                 </div>
             </div>
 
-            <span class="lock" aria-hidden="true"><PhLockKey :size="26" weight="fill" /></span>
+            <span class="lock" aria-hidden="true"
+                ><PhLockKey :size="26" weight="fill"
+            /></span>
             <h1 id="coach-title">Coach Sign In</h1>
             <p class="lead">
                 This area is private and only for the English Mama coaches.
@@ -68,7 +70,11 @@ const submit = () => {
                     </button>
                 </div>
 
-                <p v-if="form.errors.email || form.errors.password" class="err" role="alert">
+                <p
+                    v-if="form.errors.email || form.errors.password"
+                    class="err"
+                    role="alert"
+                >
                     {{ form.errors.email || form.errors.password }}
                 </p>
 
@@ -78,7 +84,11 @@ const submit = () => {
                 </label>
 
                 <button class="go" type="submit" :disabled="form.processing">
-                    {{ form.processing ? 'Signing In…' : 'Sign In To Coach Studio' }}
+                    {{
+                        form.processing
+                            ? 'Signing In…'
+                            : 'Sign In To Coach Studio'
+                    }}
                 </button>
             </form>
 

@@ -17,7 +17,12 @@ defineProps({
 <template>
     <section class="page-hero">
         <div class="page-hero-bg" aria-hidden="true">
-            <span v-for="b in bubbles" :key="b" class="bubble" :class="b"></span>
+            <span
+                v-for="b in bubbles"
+                :key="b"
+                class="bubble"
+                :class="b"
+            ></span>
             <span class="dots dots-yellow"></span>
             <span class="dots dots-white"></span>
         </div>

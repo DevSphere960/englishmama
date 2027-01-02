@@ -228,10 +228,7 @@ const handleFreeDownload = () => {
                     <!-- Fallback Image -->
                     <img
                         v-else
-                        :src="
-                            item.image_url ||
-                            '/images/banner-coach-2.png'
-                        "
+                        :src="item.image_url || '/images/banner-coach-2.png'"
                         :alt="item.name || item.title"
                         class="detail-image"
                     />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import 'filepond/dist/filepond.min.css';
+import type { ActualFileObject } from 'filepond';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps<{ folder: string; accept: string; maxMb?: number }>();
@@ -29,7 +30,8 @@ const send = async (url: string, init: RequestInit) => {
         headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrf() },
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.message || `Upload failed (${res.status})`);
+    if (!res.ok)
+        throw new Error(body.message || `Upload failed (${res.status})`);
     return body;
 };
 
@@ -47,7 +49,7 @@ const retry = async (url: string, init: RequestInit) => {
 
 const process = (
     _field: string,
-    file: File,
+    file: ActualFileObject,
     _meta: unknown,
     load: (id: string) => void,
     error: (text: string) => void,
@@ -61,7 +63,7 @@ const process = (
         return { abort: () => abort() };
     }
 
-    emit('picked', file);
+    emit('picked', file as File);
     const controller = new AbortController();
     active = controller;
     const id = crypto.randomUUID();
@@ -75,7 +77,11 @@ const process = (
                 const data = new FormData();
                 data.append('upload_id', id);
                 data.append('index', String(i));
-                data.append('chunk', file.slice(i * CHUNK, (i + 1) * CHUNK), 'chunk');
+                data.append(
+                    'chunk',
+                    file.slice(i * CHUNK, (i + 1) * CHUNK),
+                    'chunk',
+                );
                 await retry('/admin/uploads/chunk', {
                     method: 'POST',
                     body: data,
@@ -114,7 +120,11 @@ const process = (
     };
 };
 
-const revert = (id: string, load: () => void, error: (text: string) => void) => {
+const revert = (
+    id: string,
+    load: () => void,
+    error: (text: string) => void,
+) => {
     send(`/admin/uploads/${id}`, { method: 'DELETE' })
         .then(() => {
             emit('uploaded', '');
@@ -128,7 +138,8 @@ onMounted(async () => {
     if (gone || !input.value) return;
     pond = FilePond.create(input.value, {
         credits: false,
-        labelIdle: 'Drop a file here or <span class="filepond--label-action">browse</span>',
+        labelIdle:
+            'Drop a file here or <span class="filepond--label-action">browse</span>',
         server: { process, revert },
     });
 });

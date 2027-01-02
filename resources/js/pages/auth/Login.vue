@@ -45,8 +45,9 @@ const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
         {{ status }}
     </div>
 
-
-    <GoogleButton :label="L('Continue with Google', 'Kontynuuj przez Google')" />
+    <GoogleButton
+        :label="L('Continue with Google', 'Kontynuuj przez Google')"
+    />
 
     <PasskeyVerify
         :label="L('Sign in with a passkey', 'Zaloguj się kluczem dostępu')"
@@ -61,7 +62,9 @@ const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">{{ L('Email address', 'Adres e-mail') }}</Label>
+                <Label for="email">{{
+                    L('Email address', 'Adres e-mail')
+                }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -120,7 +123,9 @@ const L = (en: string, pl: string) => (locale.value === 'pl' ? pl : en);
 
         <div class="text-center text-sm text-muted-foreground">
             {{ L('New to English Mama?', 'Pierwszy raz w English Mama?') }}
-            <TextLink :href="register()" :tabindex="5">{{ L('Enroll Now', 'Dołącz teraz') }}</TextLink>
+            <TextLink :href="register()" :tabindex="5">{{
+                L('Enroll Now', 'Dołącz teraz')
+            }}</TextLink>
         </div>
     </Form>
 </template>

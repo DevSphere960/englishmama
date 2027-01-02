@@ -36,15 +36,56 @@ const tab = ref<'server' | 'auto'>('server');
 
 /* ---------- Mail server ---------- */
 const PRESETS = [
-    { name: 'Gmail', host: 'smtp.gmail.com', port: 587, encryption: 'tls', tip: 'Use an "App Password" (Google Account > Security > App passwords), not your normal password.' },
-    { name: 'Outlook / Microsoft 365', host: 'smtp.office365.com', port: 587, encryption: 'tls', tip: 'Use your full email address as the username.' },
-    { name: 'Zoho Mail', host: 'smtp.zoho.eu', port: 465, encryption: 'ssl', tip: 'Use smtp.zoho.com instead if your account is not in Europe.' },
-    { name: 'Brevo', host: 'smtp-relay.brevo.com', port: 587, encryption: 'tls', tip: 'Use the SMTP login and key from your Brevo account.' },
-    { name: 'SendGrid', host: 'smtp.sendgrid.net', port: 587, encryption: 'tls', tip: 'The username is the word apikey. The password is your API key.' },
-    { name: 'Other', host: '', port: 587, encryption: 'tls', tip: 'Ask your hosting company for the "SMTP" details of your email.' },
+    {
+        name: 'Gmail',
+        host: 'smtp.gmail.com',
+        port: 587,
+        encryption: 'tls',
+        tip: 'Use an "App Password" (Google Account > Security > App passwords), not your normal password.',
+    },
+    {
+        name: 'Outlook / Microsoft 365',
+        host: 'smtp.office365.com',
+        port: 587,
+        encryption: 'tls',
+        tip: 'Use your full email address as the username.',
+    },
+    {
+        name: 'Zoho Mail',
+        host: 'smtp.zoho.eu',
+        port: 465,
+        encryption: 'ssl',
+        tip: 'Use smtp.zoho.com instead if your account is not in Europe.',
+    },
+    {
+        name: 'Brevo',
+        host: 'smtp-relay.brevo.com',
+        port: 587,
+        encryption: 'tls',
+        tip: 'Use the SMTP login and key from your Brevo account.',
+    },
+    {
+        name: 'SendGrid',
+        host: 'smtp.sendgrid.net',
+        port: 587,
+        encryption: 'tls',
+        tip: 'The username is the word apikey. The password is your API key.',
+    },
+    {
+        name: 'Other',
+        host: '',
+        port: 587,
+        encryption: 'tls',
+        tip: 'Ask your hosting company for the "SMTP" details of your email.',
+    },
 ];
-const preset = ref(PRESETS.find((p) => p.host && p.host === props.smtp.host)?.name ?? (props.smtp.host ? 'Other' : ''));
-const tip = computed(() => PRESETS.find((p) => p.name === preset.value)?.tip ?? '');
+const preset = ref(
+    PRESETS.find((p) => p.host && p.host === props.smtp.host)?.name ??
+        (props.smtp.host ? 'Other' : ''),
+);
+const tip = computed(
+    () => PRESETS.find((p) => p.name === preset.value)?.tip ?? '',
+);
 const pick = (p: (typeof PRESETS)[number]) => {
     preset.value = p.name;
     if (p.host) smtp.host = p.host;
@@ -65,26 +106,53 @@ const smtp = useForm({
     coach_email: props.smtp.coach_email || '',
 });
 const showPw = ref(false);
-const saveSmtp = () => smtp.put('/coach/email/smtp', { preserveScroll: true, onSuccess: () => (smtp.password = '') });
+const saveSmtp = () =>
+    smtp.put('/coach/email/smtp', {
+        preserveScroll: true,
+        onSuccess: () => (smtp.password = ''),
+    });
 
 const connected = computed(() => props.smtp.enabled && props.smtp.host);
 const testTo = ref(props.coachEmail || '');
-const post = (url: string) => router.post(url, { to: testTo.value }, { preserveScroll: true });
+const post = (url: string) =>
+    router.post(url, { to: testTo.value }, { preserveScroll: true });
 
 /* ---------- Automatic emails ---------- */
 const list = reactive(props.events.map((e) => ({ ...e })));
 const openKey = ref<string | null>(null);
-const dirty = computed(() => list.some((e, i) => e.enabled !== props.events[i].enabled || e.subject !== props.events[i].subject || e.body !== props.events[i].body));
+const dirty = computed(() =>
+    list.some(
+        (e, i) =>
+            e.enabled !== props.events[i].enabled ||
+            e.subject !== props.events[i].subject ||
+            e.body !== props.events[i].body,
+    ),
+);
 const groups = computed(() => [
-    { title: 'Emails to Your Students', hint: 'Sent automatically to the person who made the booking, payment or enquiry.', items: list.filter((e) => e.to === 'student') },
-    { title: 'Emails to You', hint: 'A short note in your own inbox, so you never miss anything.', items: list.filter((e) => e.to === 'coach') },
+    {
+        title: 'Emails to Your Students',
+        hint: 'Sent automatically to the person who made the booking, payment or enquiry.',
+        items: list.filter((e) => e.to === 'student'),
+    },
+    {
+        title: 'Emails to You',
+        hint: 'A short note in your own inbox, so you never miss anything.',
+        items: list.filter((e) => e.to === 'coach'),
+    },
 ]);
 const savingT = ref(false);
 const saveTemplates = () => {
     savingT.value = true;
     router.put(
         '/coach/email/templates',
-        { templates: Object.fromEntries(list.map((e) => [e.key, { enabled: e.enabled, subject: e.subject, body: e.body }])) },
+        {
+            templates: Object.fromEntries(
+                list.map((e) => [
+                    e.key,
+                    { enabled: e.enabled, subject: e.subject, body: e.body },
+                ]),
+            ),
+        },
         { preserveScroll: true, onFinish: () => (savingT.value = false) },
     );
 };
@@ -92,7 +160,8 @@ const reset = (e: Ev) => {
     e.subject = e.defaults.subject;
     e.body = e.defaults.body;
 };
-const fill = (t: string) => t.replace(/\{([a-z_]+)\}/g, (_, k) => props.sample[k] ?? '');
+const fill = (t: string) =>
+    t.replace(/\{([a-z_]+)\}/g, (_, k) => props.sample[k] ?? '');
 const bodyRefs: Record<string, HTMLTextAreaElement | null> = {};
 const insert = (e: Ev, key: string) => {
     const el = bodyRefs[e.key];
@@ -116,101 +185,249 @@ const insert = (e: Ev, key: string) => {
             <span class="a-kicker">Tools</span>
             <h1 class="a-title">Email Settings</h1>
             <p class="a-sub">
-                Connect your email so the website can send messages for you, and choose which automatic emails go out.
+                Connect your email so the website can send messages for you, and
+                choose which automatic emails go out.
             </p>
         </div>
     </div>
 
     <div class="em-tabs" role="tablist">
-        <button type="button" role="tab" :aria-selected="tab === 'server'" :class="{ on: tab === 'server' }" @click="tab = 'server'">
+        <button
+            type="button"
+            role="tab"
+            :aria-selected="tab === 'server'"
+            :class="{ on: tab === 'server' }"
+            @click="tab = 'server'"
+        >
             <PhEnvelopeSimple weight="duotone" /> Mail Server
             <i class="dot" :class="connected ? 'ok' : 'warn'"></i>
         </button>
-        <button type="button" role="tab" :aria-selected="tab === 'auto'" :class="{ on: tab === 'auto' }" @click="tab = 'auto'">
+        <button
+            type="button"
+            role="tab"
+            :aria-selected="tab === 'auto'"
+            :class="{ on: tab === 'auto' }"
+            @click="tab = 'auto'"
+        >
             <PhPaperPlaneTilt weight="duotone" /> Automatic Emails
-            <span>{{ list.filter((e) => e.enabled).length }}/{{ list.length }}</span>
+            <span
+                >{{ list.filter((e) => e.enabled).length }}/{{
+                    list.length
+                }}</span
+            >
         </button>
     </div>
 
     <!-- ============ Mail server ============ -->
     <form v-if="tab === 'server'" class="em-grid" @submit.prevent="saveSmtp">
         <div class="em-banner" :class="connected ? 'ok' : 'warn'">
-            <component :is="connected ? PhCheckCircle : PhWarningCircle" weight="fill" />
+            <component
+                :is="connected ? PhCheckCircle : PhWarningCircle"
+                weight="fill"
+            />
             <div>
-                <strong v-if="connected">Your mail server is switched on</strong>
-                <strong v-else>Your website is not sending real emails yet</strong>
-                <span v-if="connected">Emails go out through {{ smtp.host }}.</span>
+                <strong v-if="connected"
+                    >Your mail server is switched on</strong
+                >
+                <strong v-else
+                    >Your website is not sending real emails yet</strong
+                >
+                <span v-if="connected"
+                    >Emails go out through {{ smtp.host }}.</span
+                >
                 <span v-else>
-                    Fill in the steps below and switch it on. Until then, automatic emails and messages to students are not delivered<template v-if="envMailer === 'log'"> (they are only written to a log file)</template>.
+                    Fill in the steps below and switch it on. Until then,
+                    automatic emails and messages to students are not
+                    delivered<template v-if="envMailer === 'log'">
+                        (they are only written to a log file)</template
+                    >.
                 </span>
             </div>
         </div>
 
         <section class="a-card em-card em-wide">
-            <header class="em-head"><span class="em-step">1</span><div><h2>Who provides your email?</h2><p>Pick one and we fill in the technical details for you.</p></div></header>
+            <header class="em-head">
+                <span class="em-step">1</span>
+                <div>
+                    <h2>Who provides your email?</h2>
+                    <p>
+                        Pick one and we fill in the technical details for you.
+                    </p>
+                </div>
+            </header>
             <div class="em-presets">
-                <button v-for="p in PRESETS" :key="p.name" type="button" :class="{ on: preset === p.name }" @click="pick(p)">{{ p.name }}</button>
+                <button
+                    v-for="p in PRESETS"
+                    :key="p.name"
+                    type="button"
+                    :class="{ on: preset === p.name }"
+                    @click="pick(p)"
+                >
+                    {{ p.name }}
+                </button>
             </div>
-            <p v-if="tip" class="em-tip"><PhWarningCircle weight="duotone" /> {{ tip }}</p>
+            <p v-if="tip" class="em-tip">
+                <PhWarningCircle weight="duotone" /> {{ tip }}
+            </p>
         </section>
 
         <section class="a-card em-card">
-            <header class="em-head"><span class="em-step">2</span><div><h2>Mail server details</h2><p>Your email provider gives you these.</p></div></header>
+            <header class="em-head">
+                <span class="em-step">2</span>
+                <div>
+                    <h2>Mail server details</h2>
+                    <p>Your email provider gives you these.</p>
+                </div>
+            </header>
             <div class="em-row">
                 <div class="em-field grow">
                     <label for="sm-host">Mail server address</label>
-                    <input id="sm-host" v-model="smtp.host" class="a-input" placeholder="smtp.gmail.com" autocomplete="off" />
-                    <span v-if="smtp.errors.host" class="a-error">{{ smtp.errors.host }}</span>
+                    <input
+                        id="sm-host"
+                        v-model="smtp.host"
+                        class="a-input"
+                        placeholder="smtp.gmail.com"
+                        autocomplete="off"
+                    />
+                    <span v-if="smtp.errors.host" class="a-error">{{
+                        smtp.errors.host
+                    }}</span>
                 </div>
                 <div class="em-field port">
                     <label for="sm-port">Port</label>
-                    <input id="sm-port" v-model="smtp.port" type="number" class="a-input" />
+                    <input
+                        id="sm-port"
+                        v-model="smtp.port"
+                        type="number"
+                        class="a-input"
+                    />
                 </div>
             </div>
             <div class="em-field">
                 <span class="em-label">Security</span>
                 <div class="a-seg" style="align-self: flex-start">
-                    <button type="button" :class="{ 'is-on': smtp.encryption === 'tls' }" @click="smtp.encryption = 'tls'">TLS (587)</button>
-                    <button type="button" :class="{ 'is-on': smtp.encryption === 'ssl' }" @click="smtp.encryption = 'ssl'">SSL (465)</button>
-                    <button type="button" :class="{ 'is-on': smtp.encryption === 'none' }" @click="smtp.encryption = 'none'">None</button>
+                    <button
+                        type="button"
+                        :class="{ 'is-on': smtp.encryption === 'tls' }"
+                        @click="smtp.encryption = 'tls'"
+                    >
+                        TLS (587)
+                    </button>
+                    <button
+                        type="button"
+                        :class="{ 'is-on': smtp.encryption === 'ssl' }"
+                        @click="smtp.encryption = 'ssl'"
+                    >
+                        SSL (465)
+                    </button>
+                    <button
+                        type="button"
+                        :class="{ 'is-on': smtp.encryption === 'none' }"
+                        @click="smtp.encryption = 'none'"
+                    >
+                        None
+                    </button>
                 </div>
             </div>
             <div class="em-field">
                 <label for="sm-user">Username</label>
-                <input id="sm-user" v-model="smtp.username" class="a-input" placeholder="you@yourdomain.com" autocomplete="off" />
+                <input
+                    id="sm-user"
+                    v-model="smtp.username"
+                    class="a-input"
+                    placeholder="you@yourdomain.com"
+                    autocomplete="off"
+                />
             </div>
             <div class="em-field">
                 <label for="sm-pass">Password</label>
                 <div class="em-pass">
-                    <input id="sm-pass" v-model="smtp.password" :type="showPw ? 'text' : 'password'" class="a-input" :placeholder="props.smtp.has_password ? 'Saved. Leave empty to keep it' : 'Your email password or app password'" autocomplete="new-password" />
-                    <button type="button" class="a-btn ghost sm icon" :aria-label="showPw ? 'Hide password' : 'Show password'" @click="showPw = !showPw">
+                    <input
+                        id="sm-pass"
+                        v-model="smtp.password"
+                        :type="showPw ? 'text' : 'password'"
+                        class="a-input"
+                        :placeholder="
+                            props.smtp.has_password
+                                ? 'Saved. Leave empty to keep it'
+                                : 'Your email password or app password'
+                        "
+                        autocomplete="new-password"
+                    />
+                    <button
+                        type="button"
+                        class="a-btn ghost sm icon"
+                        :aria-label="showPw ? 'Hide password' : 'Show password'"
+                        @click="showPw = !showPw"
+                    >
                         <component :is="showPw ? PhEyeSlash : PhEye" />
                     </button>
                 </div>
-                <span class="em-hint">Stored encrypted. It is never shown again.</span>
+                <span class="em-hint"
+                    >Stored encrypted. It is never shown again.</span
+                >
             </div>
         </section>
 
         <section class="a-card em-card">
-            <header class="em-head"><span class="em-step">3</span><div><h2>Who the emails come from</h2><p>What your students see in their inbox.</p></div></header>
+            <header class="em-head">
+                <span class="em-step">3</span>
+                <div>
+                    <h2>Who the emails come from</h2>
+                    <p>What your students see in their inbox.</p>
+                </div>
+            </header>
             <div class="em-field">
                 <label for="sm-fn">Sender name</label>
-                <input id="sm-fn" v-model="smtp.from_name" class="a-input" placeholder="English Mama" />
+                <input
+                    id="sm-fn"
+                    v-model="smtp.from_name"
+                    class="a-input"
+                    placeholder="English Mama"
+                />
             </div>
             <div class="em-field">
                 <label for="sm-fa">Sender email <em>Required</em></label>
-                <input id="sm-fa" v-model="smtp.from_address" type="email" class="a-input" placeholder="hello@yourdomain.com" />
-                <span v-if="smtp.errors.from_address" class="a-error">{{ smtp.errors.from_address }}</span>
-                <span class="em-hint">Use an address on your own domain, or the same one as your username. Some providers reject others.</span>
+                <input
+                    id="sm-fa"
+                    v-model="smtp.from_address"
+                    type="email"
+                    class="a-input"
+                    placeholder="hello@yourdomain.com"
+                />
+                <span v-if="smtp.errors.from_address" class="a-error">{{
+                    smtp.errors.from_address
+                }}</span>
+                <span class="em-hint"
+                    >Use an address on your own domain, or the same one as your
+                    username. Some providers reject others.</span
+                >
             </div>
             <div class="em-field">
-                <label for="sm-rt">When a student replies, send it to <em>Optional</em></label>
-                <input id="sm-rt" v-model="smtp.reply_to" type="email" class="a-input" placeholder="Same as the sender email" />
+                <label for="sm-rt"
+                    >When a student replies, send it to <em>Optional</em></label
+                >
+                <input
+                    id="sm-rt"
+                    v-model="smtp.reply_to"
+                    type="email"
+                    class="a-input"
+                    placeholder="Same as the sender email"
+                />
             </div>
             <div class="em-field">
                 <label for="sm-co">Send my own notifications to</label>
-                <input id="sm-co" v-model="smtp.coach_email" type="email" class="a-input" :placeholder="coachEmail || 'you@yourdomain.com'" />
-                <span class="em-hint">New enquiries, bookings, sales and invoices arrive here.</span>
+                <input
+                    id="sm-co"
+                    v-model="smtp.coach_email"
+                    type="email"
+                    class="a-input"
+                    :placeholder="coachEmail || 'you@yourdomain.com'"
+                />
+                <span class="em-hint"
+                    >New enquiries, bookings, sales and invoices arrive
+                    here.</span
+                >
             </div>
         </section>
 
@@ -218,20 +435,56 @@ const insert = (e: Ev, key: string) => {
             <label class="em-switch-row">
                 <span>
                     <strong>Use this mail server</strong>
-                    <small>Switch on when the details above are filled in.</small>
+                    <small
+                        >Switch on when the details above are filled in.</small
+                    >
                 </span>
-                <span class="em-switch"><input v-model="smtp.enabled" type="checkbox" role="switch" /><span class="trk"><span class="thb"></span></span></span>
+                <span class="em-switch"
+                    ><input
+                        v-model="smtp.enabled"
+                        type="checkbox"
+                        role="switch" /><span class="trk"
+                        ><span class="thb"></span></span
+                ></span>
             </label>
-            <button type="submit" class="a-btn primary" :disabled="smtp.processing || !smtp.isDirty">{{ smtp.processing ? 'Saving…' : 'Save Mail Server' }}</button>
+            <button
+                type="submit"
+                class="a-btn primary"
+                :disabled="smtp.processing || !smtp.isDirty"
+            >
+                {{ smtp.processing ? 'Saving…' : 'Save Mail Server' }}
+            </button>
         </section>
 
         <section class="a-card em-card em-wide">
-            <header class="em-head"><span class="em-step">4</span><div><h2>Check that it works</h2><p>Save first, then send yourself a test email.</p></div></header>
+            <header class="em-head">
+                <span class="em-step">4</span>
+                <div>
+                    <h2>Check that it works</h2>
+                    <p>Save first, then send yourself a test email.</p>
+                </div>
+            </header>
             <div class="em-test">
-                <input v-model="testTo" type="email" class="a-input" placeholder="your@email.com" aria-label="Send the test to" />
-                <button type="button" class="a-btn" :disabled="!testTo || smtp.isDirty" @click="post('/coach/email/test')"><PhPaperPlaneTilt /> Send Test Email</button>
+                <input
+                    v-model="testTo"
+                    type="email"
+                    class="a-input"
+                    placeholder="your@email.com"
+                    aria-label="Send the test to"
+                />
+                <button
+                    type="button"
+                    class="a-btn"
+                    :disabled="!testTo || smtp.isDirty"
+                    @click="post('/coach/email/test')"
+                >
+                    <PhPaperPlaneTilt /> Send Test Email
+                </button>
             </div>
-            <p v-if="smtp.isDirty" class="em-hint">You have unsaved changes. Save them first so the test uses the new details.</p>
+            <p v-if="smtp.isDirty" class="em-hint">
+                You have unsaved changes. Save them first so the test uses the
+                new details.
+            </p>
         </section>
     </form>
 
@@ -239,45 +492,121 @@ const insert = (e: Ev, key: string) => {
     <div v-else class="em-auto">
         <section v-for="g in groups" :key="g.title" class="a-card flush">
             <div class="a-card-head">
-                <div><h2 class="a-card-title">{{ g.title }}</h2><p class="a-card-sub">{{ g.hint }}</p></div>
+                <div>
+                    <h2 class="a-card-title">{{ g.title }}</h2>
+                    <p class="a-card-sub">{{ g.hint }}</p>
+                </div>
             </div>
             <div class="em-items">
-                <article v-for="e in g.items" :key="e.key" class="em-item" :class="{ off: !e.enabled, open: openKey === e.key }">
+                <article
+                    v-for="e in g.items"
+                    :key="e.key"
+                    class="em-item"
+                    :class="{ off: !e.enabled, open: openKey === e.key }"
+                >
                     <div class="em-item-top">
-                        <span class="em-switch"><input v-model="e.enabled" type="checkbox" role="switch" :aria-label="`Send: ${e.label}`" /><span class="trk"><span class="thb"></span></span></span>
+                        <span class="em-switch"
+                            ><input
+                                v-model="e.enabled"
+                                type="checkbox"
+                                role="switch"
+                                :aria-label="`Send: ${e.label}`" /><span
+                                class="trk"
+                                ><span class="thb"></span></span
+                        ></span>
                         <div class="em-item-text">
                             <strong>{{ e.label }}</strong>
                             <span>{{ e.when }}</span>
                         </div>
-                        <button type="button" class="a-btn sm" @click="openKey = openKey === e.key ? null : e.key">{{ openKey === e.key ? 'Close' : 'Edit' }}</button>
+                        <button
+                            type="button"
+                            class="a-btn sm"
+                            @click="openKey = openKey === e.key ? null : e.key"
+                        >
+                            {{ openKey === e.key ? 'Close' : 'Edit' }}
+                        </button>
                     </div>
 
                     <div v-if="openKey === e.key" class="em-edit">
                         <div class="em-editor">
                             <div class="em-field">
                                 <label :for="`s-${e.key}`">Subject</label>
-                                <input :id="`s-${e.key}`" v-model="e.subject" class="a-input" maxlength="200" />
+                                <input
+                                    :id="`s-${e.key}`"
+                                    v-model="e.subject"
+                                    class="a-input"
+                                    maxlength="200"
+                                />
                             </div>
                             <div class="em-field">
                                 <label :for="`b-${e.key}`">Message</label>
-                                <textarea :id="`b-${e.key}`" :ref="(el) => (bodyRefs[e.key] = el as HTMLTextAreaElement)" v-model="e.body" class="a-input" rows="9"></textarea>
+                                <textarea
+                                    :id="`b-${e.key}`"
+                                    :ref="
+                                        (el) =>
+                                            (bodyRefs[e.key] =
+                                                el as HTMLTextAreaElement)
+                                    "
+                                    v-model="e.body"
+                                    class="a-input"
+                                    rows="9"
+                                ></textarea>
                             </div>
                             <div class="em-chips">
                                 <span>Click to add:</span>
-                                <button v-for="p in e.placeholders" :key="p[0]" type="button" :title="p[1]" @click="insert(e, p[0])">{{ p[1] }}</button>
+                                <button
+                                    v-for="p in e.placeholders"
+                                    :key="p[0]"
+                                    type="button"
+                                    :title="p[1]"
+                                    @click="insert(e, p[0])"
+                                >
+                                    {{ p[1] }}
+                                </button>
                             </div>
                             <div class="em-actions">
-                                <button type="button" class="a-btn ghost sm" @click="reset(e)"><PhArrowCounterClockwise /> Reset to Default</button>
+                                <button
+                                    type="button"
+                                    class="a-btn ghost sm"
+                                    @click="reset(e)"
+                                >
+                                    <PhArrowCounterClockwise /> Reset to Default
+                                </button>
                                 <span class="grow"></span>
-                                <input v-model="testTo" type="email" class="a-input em-mini" placeholder="your@email.com" aria-label="Send an example to" />
-                                <button type="button" class="a-btn sm" :disabled="!testTo || dirty" :title="dirty ? 'Save your changes first' : ''" @click="post(`/coach/email/templates/${e.key}/test`)"><PhPaperPlaneTilt /> Send Example</button>
+                                <input
+                                    v-model="testTo"
+                                    type="email"
+                                    class="a-input em-mini"
+                                    placeholder="your@email.com"
+                                    aria-label="Send an example to"
+                                />
+                                <button
+                                    type="button"
+                                    class="a-btn sm"
+                                    :disabled="!testTo || dirty"
+                                    :title="
+                                        dirty ? 'Save your changes first' : ''
+                                    "
+                                    @click="
+                                        post(
+                                            `/coach/email/templates/${e.key}/test`,
+                                        )
+                                    "
+                                >
+                                    <PhPaperPlaneTilt /> Send Example
+                                </button>
                             </div>
                         </div>
                         <div class="em-preview" aria-label="Preview">
                             <div class="em-pv-bar"></div>
                             <small>{{ siteName }}</small>
                             <h3>{{ fill(e.subject) }}</h3>
-                            <p v-for="(line, i) in fill(e.body).split('\n')" :key="i">{{ line || '\u00a0' }}</p>
+                            <p
+                                v-for="(line, i) in fill(e.body).split('\n')"
+                                :key="i"
+                            >
+                                {{ line || '\u00a0' }}
+                            </p>
                             <span class="em-pv-btn">Open</span>
                             <em>Preview with example details</em>
                         </div>
@@ -288,7 +617,14 @@ const insert = (e: Ev, key: string) => {
 
         <div class="em-savebar" :class="{ show: dirty }">
             <span>You have changes that are not saved yet.</span>
-            <button type="button" class="a-btn primary" :disabled="savingT" @click="saveTemplates">{{ savingT ? 'Saving…' : 'Save Automatic Emails' }}</button>
+            <button
+                type="button"
+                class="a-btn primary"
+                :disabled="savingT"
+                @click="saveTemplates"
+            >
+                {{ savingT ? 'Saving…' : 'Save Automatic Emails' }}
+            </button>
         </div>
     </div>
 </template>

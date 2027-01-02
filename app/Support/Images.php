@@ -49,8 +49,9 @@ class Images
 
         // Phone photos store their rotation separately, and WebP would lose it.
         if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-            $angle = [3 => 180, 6 => -90, 8 => 90][@exif_read_data($path)['Orientation'] ?? 1] ?? 0;
-            $image = $angle ? imagerotate($image, $angle, 0) : $image;
+            $exif = @exif_read_data($path) ?: [];
+            $angle = [3 => 180, 6 => -90, 8 => 90][$exif['Orientation'] ?? 1] ?? 0;
+            $image = $angle ? (imagerotate($image, $angle, 0) ?: $image) : $image;
         }
 
         $scale = min(1, self::MAX_EDGE / max(imagesx($image), imagesy($image)));

@@ -9,8 +9,7 @@ const props = defineProps({
     },
     defaultTitle: {
         type: String,
-        default:
-            'English Mama | Online English Lessons for Polish Speakers',
+        default: 'English Mama | Online English Lessons for Polish Speakers',
     },
 });
 
@@ -36,7 +35,12 @@ const { locale } = useTranslations();
                       'Learn British English with high-energy confidence and joy with English Mama in the UK. 1-to-1 lessons, group classes & free trial.'
             "
         />
-        <meta v-if="seo?.keywords" head-key="keywords" name="keywords" :content="seo.keywords" />
+        <meta
+            v-if="seo?.keywords"
+            head-key="keywords"
+            name="keywords"
+            :content="seo.keywords"
+        />
         <meta
             head-key="og:title"
             property="og:title"

@@ -81,10 +81,12 @@ const save = (data: Record<string, string>) => {
 };
 
 const saveNotes = () => {
-    if (notes.value !== (props.booking?.notes ?? '')) save({ notes: notes.value });
+    if (notes.value !== (props.booking?.notes ?? ''))
+        save({ notes: notes.value });
 };
 const saveLink = () => {
-    if (link.value !== (props.booking?.meeting_link ?? '')) save({ meeting_link: link.value });
+    if (link.value !== (props.booking?.meeting_link ?? ''))
+        save({ meeting_link: link.value });
 };
 const saveName = () => {
     const v = name.value.trim();
@@ -93,7 +95,11 @@ const saveName = () => {
 };
 const setStatus = (s: string) => {
     if (props.booking?.status === s) return;
-    if (s === 'cancelled' && !window.confirm('Cancel this lesson? The time becomes free again.')) return;
+    if (
+        s === 'cancelled' &&
+        !window.confirm('Cancel this lesson? The time becomes free again.')
+    )
+        return;
     save({ status: s });
 };
 
@@ -104,15 +110,26 @@ const copy = async () => {
     setTimeout(() => (copied.value = false), 1500);
 };
 const waLink = computed(
-    () => `https://wa.me/${String(props.booking?.student_phone || '').replace(/\D/g, '')}`,
+    () =>
+        `https://wa.me/${String(props.booking?.student_phone || '').replace(/\D/g, '')}`,
 );
 const joinHref = computed(() =>
-    /^https?:\/\//i.test(link.value) ? link.value : link.value ? `https://${link.value}` : '',
+    /^https?:\/\//i.test(link.value)
+        ? link.value
+        : link.value
+          ? `https://${link.value}`
+          : '',
 );
 </script>
 
 <template>
-    <AdmModal :open="!!booking" title="Lesson details" wide xl @close="emit('close')">
+    <AdmModal
+        :open="!!booking"
+        title="Lesson details"
+        wide
+        xl
+        @close="emit('close')"
+    >
         <template v-if="booking">
             <div class="lv">
                 <!-- Hero -->
@@ -124,20 +141,34 @@ const joinHref = computed(() =>
                             class="lv-name"
                             aria-label="Student name"
                             @blur="saveName"
-                            @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
+                            @keydown.enter.prevent="
+                                ($event.target as HTMLInputElement).blur()
+                            "
                         />
                         <div class="lv-chips">
-                            <span class="a-pill yellow">{{ lessonLabel(booking.lesson_type) }}</span>
-                            <span class="a-pill">{{ platformLabel(booking.platform) }}</span>
-                            <span v-if="booking.english_level" class="a-pill">{{ booking.english_level }}</span>
+                            <span class="a-pill yellow">{{
+                                lessonLabel(booking.lesson_type)
+                            }}</span>
+                            <span class="a-pill">{{
+                                platformLabel(booking.platform)
+                            }}</span>
+                            <span v-if="booking.english_level" class="a-pill">{{
+                                booking.english_level
+                            }}</span>
                         </div>
                     </div>
-                    <button type="button" class="a-btn sm lv-edit" @click="emit('edit', booking)">
+                    <button
+                        type="button"
+                        class="a-btn sm lv-edit"
+                        @click="emit('edit', booking)"
+                    >
                         <PhPencilSimple weight="bold" /> Edit Lesson
                     </button>
                     <span class="lv-state" :class="state" aria-live="polite">
                         <template v-if="state === 'saving'">Saving…</template>
-                        <template v-else-if="state === 'saved'"><PhCheck weight="bold" /> Saved</template>
+                        <template v-else-if="state === 'saved'"
+                            ><PhCheck weight="bold" /> Saved</template
+                        >
                     </span>
                 </header>
 
@@ -148,7 +179,12 @@ const joinHref = computed(() =>
                         <div>
                             <small>Date</small>
                             <strong>{{
-                                fmtDate(booking.booking_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                                fmtDate(booking.booking_date, {
+                                    weekday: 'long',
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                })
                             }}</strong>
                         </div>
                     </div>
@@ -172,12 +208,19 @@ const joinHref = computed(() =>
                     <div class="lv-col">
                         <section class="lv-box">
                             <h3>Status</h3>
-                            <div class="lv-seg" role="group" aria-label="Lesson status">
+                            <div
+                                class="lv-seg"
+                                role="group"
+                                aria-label="Lesson status"
+                            >
                                 <button
                                     v-for="s in STATUSES"
                                     :key="s.value"
                                     type="button"
-                                    :class="['st-' + s.value, { on: booking.status === s.value }]"
+                                    :class="[
+                                        'st-' + s.value,
+                                        { on: booking.status === s.value },
+                                    ]"
                                     :aria-pressed="booking.status === s.value"
                                     @click="setStatus(s.value)"
                                 >
@@ -191,21 +234,46 @@ const joinHref = computed(() =>
                             <ul class="lv-contact">
                                 <li v-if="booking.student_email">
                                     <PhEnvelopeSimple />
-                                    <a :href="`mailto:${booking.student_email}`">{{ booking.student_email }}</a>
+                                    <a
+                                        :href="`mailto:${booking.student_email}`"
+                                        >{{ booking.student_email }}</a
+                                    >
                                 </li>
-                                <li v-if="booking.lesson_type === 'group'" class="lv-none">
-                                    <PhUsersThree /> {{ booking.group_size ? booking.group_size + ' students' : 'Group class' }}
+                                <li
+                                    v-if="booking.lesson_type === 'group'"
+                                    class="lv-none"
+                                >
+                                    <PhUsersThree />
+                                    {{
+                                        booking.group_size
+                                            ? booking.group_size + ' students'
+                                            : 'Group class'
+                                    }}
                                 </li>
                                 <li v-if="booking.student_phone">
                                     <PhPhone />
-                                    <a :href="`tel:${booking.student_phone}`">{{ booking.student_phone }}</a>
-                                    <a :href="waLink" target="_blank" rel="noopener" class="lv-wa" aria-label="Message on WhatsApp">
+                                    <a :href="`tel:${booking.student_phone}`">{{
+                                        booking.student_phone
+                                    }}</a>
+                                    <a
+                                        :href="waLink"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="lv-wa"
+                                        aria-label="Message on WhatsApp"
+                                    >
                                         <PhWhatsappLogo weight="fill" />
                                     </a>
                                 </li>
-                                <li v-else class="lv-none"><PhPhone /> No phone number saved</li>
+                                <li v-else class="lv-none">
+                                    <PhPhone /> No phone number saved
+                                </li>
                             </ul>
-                            <Link v-if="booking.student_email" :href="studentUrl(booking.student_email)" class="lv-profile">
+                            <Link
+                                v-if="booking.student_email"
+                                :href="studentUrl(booking.student_email)"
+                                class="lv-profile"
+                            >
                                 <PhUserCircle /> Open full student profile →
                             </Link>
                         </section>
@@ -221,14 +289,40 @@ const joinHref = computed(() =>
                                     placeholder="https://zoom.us/j/…"
                                     aria-label="Meeting link"
                                     @blur="saveLink"
-                                    @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
+                                    @keydown.enter.prevent="
+                                        (
+                                            $event.target as HTMLInputElement
+                                        ).blur()
+                                    "
                                 />
-                                <button type="button" class="a-btn icon" :disabled="!link" aria-label="Copy link" @click="copy">
-                                    <PhCheck v-if="copied" weight="bold" /><PhCopySimple v-else />
+                                <button
+                                    type="button"
+                                    class="a-btn icon"
+                                    :disabled="!link"
+                                    aria-label="Copy link"
+                                    @click="copy"
+                                >
+                                    <PhCheck
+                                        v-if="copied"
+                                        weight="bold"
+                                    /><PhCopySimple v-else />
                                 </button>
                             </div>
-                            <p class="lv-link-hint">Paste your Zoom or Google Meet link. {{ booking.student_email ? 'The student gets it by email and in their dashboard.' : 'Students see it in their calendar.' }}</p>
-                            <a v-if="joinHref" :href="joinHref" target="_blank" rel="noopener" class="a-btn primary lv-join">
+                            <p class="lv-link-hint">
+                                Paste your Zoom or Google Meet link.
+                                {{
+                                    booking.student_email
+                                        ? 'The student gets it by email and in their dashboard.'
+                                        : 'Students see it in their calendar.'
+                                }}
+                            </p>
+                            <a
+                                v-if="joinHref"
+                                :href="joinHref"
+                                target="_blank"
+                                rel="noopener"
+                                class="a-btn primary lv-join"
+                            >
                                 <PhVideoCamera /> Join the Lesson
                             </a>
                         </section>
@@ -244,12 +338,16 @@ const joinHref = computed(() =>
                                 aria-label="Lesson notes"
                                 @blur="saveNotes"
                             ></textarea>
-                            <span class="lv-hint">Saved automatically when you click away.</span>
+                            <span class="lv-hint"
+                                >Saved automatically when you click away.</span
+                            >
                         </section>
                     </div>
                 </div>
 
-                <p class="lv-foot">Booked {{ fmtDateTime(booking.created_at) }}</p>
+                <p class="lv-foot">
+                    Booked {{ fmtDateTime(booking.created_at) }}
+                </p>
             </div>
         </template>
 
@@ -262,7 +360,9 @@ const joinHref = computed(() =>
             >
                 <PhXCircle /> Cancel This Lesson
             </button>
-            <button type="button" class="a-btn primary" @click="emit('close')">Close</button>
+            <button type="button" class="a-btn primary" @click="emit('close')">
+                Close
+            </button>
         </template>
     </AdmModal>
 </template>
@@ -281,8 +381,16 @@ const joinHref = computed(() =>
     border-radius: 18px;
     border: 1px solid var(--a-line);
     background:
-        radial-gradient(380px 140px at 0% 0%, var(--a-pink-soft), transparent 70%),
-        radial-gradient(320px 140px at 100% 100%, var(--a-yellow-soft), transparent 70%),
+        radial-gradient(
+            380px 140px at 0% 0%,
+            var(--a-pink-soft),
+            transparent 70%
+        ),
+        radial-gradient(
+            320px 140px at 100% 100%,
+            var(--a-yellow-soft),
+            transparent 70%
+        ),
         var(--a-surface);
 }
 .lv-avatar {
@@ -526,5 +634,9 @@ const joinHref = computed(() =>
         padding: 14px;
     }
 }
-.lv-link-hint { margin: 6px 0 0; font-size: 13px; color: #6b6472; }
+.lv-link-hint {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #6b6472;
+}
 </style>

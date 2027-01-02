@@ -80,11 +80,7 @@ const setStatus = (e: Enquiry, status: string) =>
         { preserveScroll: true, preserveState: true },
     );
 const remove = (e: Enquiry) => {
-    if (
-        confirm(
-            `Delete the message from ${e.name}? This cannot be undone.`,
-        )
-    )
+    if (confirm(`Delete the message from ${e.name}? This cannot be undone.`))
         router.delete(`/coach/enquiries/${e.id}`, {
             preserveScroll: true,
             onSuccess: () => (mobileDetail.value = false),
@@ -157,7 +153,9 @@ const markAnsweredIfNew = (e: Enquiry) => {
         <Link
             v-for="t in tabs"
             :key="String(t.key)"
-            :href="t.key ? `/coach/enquiries?status=${t.key}` : '/coach/enquiries'"
+            :href="
+                t.key ? `/coach/enquiries?status=${t.key}` : '/coach/enquiries'
+            "
             class="en-tab"
             :class="{ on: (filters.status || null) === t.key }"
         >
@@ -194,7 +192,15 @@ const markAnsweredIfNew = (e: Enquiry) => {
                         <time>{{ relativeDay(e.created_at) }}</time>
                     </span>
                     <span class="en-item-snippet">{{ snippet(e) }}</span>
-                    <span v-if="e.lesson" class="en-booked"><PhCalendarPlus weight="fill" /> Lesson booked · {{ fmtDate(e.lesson.date, { day: 'numeric', month: 'short' }) }}</span>
+                    <span v-if="e.lesson" class="en-booked"
+                        ><PhCalendarPlus weight="fill" /> Lesson booked ·
+                        {{
+                            fmtDate(e.lesson.date, {
+                                day: 'numeric',
+                                month: 'short',
+                            })
+                        }}</span
+                    >
                     <span class="a-pill" :class="STATUS[e.status]?.tone">{{
                         STATUS[e.status]?.short || e.status
                     }}</span>
@@ -213,8 +219,8 @@ const markAnsweredIfNew = (e: Enquiry) => {
                 <div>
                     <h2>{{ current.name }}</h2>
                     <p>
-                        {{ TOPICS[current.topic] || current.topic }} ·
-                        sent {{ fmtDateTime(current.created_at) }}
+                        {{ TOPICS[current.topic] || current.topic }} · sent
+                        {{ fmtDateTime(current.created_at) }}
                     </p>
                 </div>
                 <span
@@ -271,14 +277,34 @@ const markAnsweredIfNew = (e: Enquiry) => {
                         @click="markAnsweredIfNew(current)"
                         ><PhWhatsappLogo /> Reply on WhatsApp</a
                     >
-                    <a v-if="current.phone" :href="`tel:${current.phone}`" class="a-btn"
+                    <a
+                        v-if="current.phone"
+                        :href="`tel:${current.phone}`"
+                        class="a-btn"
                         ><PhPhone /> Call</a
                     >
-                    <Link v-if="!current.lesson" :href="`/coach/calendar?enquiry=${current.id}`" class="a-btn"
+                    <Link
+                        v-if="!current.lesson"
+                        :href="`/coach/calendar?enquiry=${current.id}`"
+                        class="a-btn"
                         ><PhCalendarPlus /> Book a Lesson</Link
                     >
-                    <Link v-else :href="`/coach/calendar?date=${current.lesson.date}`" class="a-btn en-booked-btn"
-                        ><PhCalendarPlus weight="fill" /> Lesson booked: {{ fmtDate(current.lesson.date, { weekday: 'short', day: 'numeric', month: 'short' }) }}, {{ current.lesson.time_slot.split(' - ')[0] }}<template v-if="current.lesson.count > 1"> (+{{ current.lesson.count - 1 }} more)</template> · Open in Calendar</Link
+                    <Link
+                        v-else
+                        :href="`/coach/calendar?date=${current.lesson.date}`"
+                        class="a-btn en-booked-btn"
+                        ><PhCalendarPlus weight="fill" /> Lesson booked:
+                        {{
+                            fmtDate(current.lesson.date, {
+                                weekday: 'short',
+                                day: 'numeric',
+                                month: 'short',
+                            })
+                        }}, {{ current.lesson.time_slot.split(' - ')[0]
+                        }}<template v-if="current.lesson.count > 1">
+                            (+{{ current.lesson.count - 1 }} more)</template
+                        >
+                        · Open in Calendar</Link
                     >
                 </div>
                 <p class="en-hint">
@@ -327,7 +353,11 @@ const markAnsweredIfNew = (e: Enquiry) => {
     padding: 14px 18px;
     border-radius: 16px;
     border: 1px solid var(--a-pink-soft);
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
 }
 .en-summary.calm {
     border-color: var(--a-good-soft);

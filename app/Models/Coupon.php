@@ -64,7 +64,11 @@ class Coupon extends Model
         };
     }
 
-    /** Offers a student can see on their dashboard: switched on, in date, not used up, not already used by them. */
+    /**
+     * Offers a student can see on their dashboard: switched on, in date, not used up, not already used by them.
+     *
+     * @return Collection<int, self>
+     */
     public static function offersFor(?string $email): Collection
     {
         return static::where('is_public', true)->where('is_active', true)->latest()->get()

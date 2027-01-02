@@ -13,7 +13,12 @@ import {
     PhX,
 } from '@phosphor-icons/vue';
 import { fmtDateTime } from '@/lib/admin';
-import { pdfBlobUrl, PdfSignError, signPdf, type SignatureSettings } from '@/lib/pdfSign';
+import {
+    pdfBlobUrl,
+    PdfSignError,
+    signPdf,
+    type SignatureSettings,
+} from '@/lib/pdfSign';
 
 type Signed = {
     id: number;
@@ -39,10 +44,17 @@ const input = ref<HTMLInputElement | null>(null);
 
 /** Before signing: the file the coach picked. After: the signed copy. */
 const localUrl = ref<string | null>(null);
-const result = ref<{ url: string; name: string; pages: number; size: number } | null>(null);
+const result = ref<{
+    url: string;
+    name: string;
+    pages: number;
+    size: number;
+} | null>(null);
 
 const size = (b: number) =>
-    b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+    b > 1048576
+        ? `${(b / 1048576).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(b / 1024))} KB`;
 
 const revoke = (u: string | null) => u && URL.revokeObjectURL(u);
 onBeforeUnmount(() => {
@@ -54,11 +66,13 @@ const choose = (f?: File | null) => {
     error.value = '';
     if (!f) return;
     if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
-        error.value = 'That file is not a PDF. Please choose a file ending in .pdf.';
+        error.value =
+            'That file is not a PDF. Please choose a file ending in .pdf.';
         return;
     }
     if (f.size > MAX) {
-        error.value = 'That PDF is bigger than 60 MB. Try compressing it first.';
+        error.value =
+            'That PDF is bigger than 60 MB. Try compressing it first.';
         return;
     }
     revoke(localUrl.value);
@@ -79,13 +93,18 @@ const clear = () => {
     if (input.value) input.value.value = '';
 };
 
-const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
+const xsrf = () =>
+    decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
 
 /** Keep a copy on the server so it appears in "Recently signed". Never blocks the download. */
 const keepCopy = async (bytes: Uint8Array, name: string, pages: number) => {
     try {
         const body = new FormData();
-        body.append('pdf', new Blob([bytes as BlobPart], { type: 'application/pdf' }), 'signed.pdf');
+        body.append(
+            'pdf',
+            new Blob([bytes as BlobPart], { type: 'application/pdf' }),
+            'signed.pdf',
+        );
         body.append('original_name', name);
         body.append('pages', String(pages));
         const res = await fetch('/coach/sign-pdf', {
@@ -108,13 +127,23 @@ const submit = async () => {
     error.value = '';
     try {
         const name = file.value.name;
-        const { bytes, pages } = await signPdf(await file.value.arrayBuffer(), props.settings);
+        const { bytes, pages } = await signPdf(
+            await file.value.arrayBuffer(),
+            props.settings,
+        );
         revoke(result.value?.url ?? null);
-        result.value = { url: pdfBlobUrl(bytes), name, pages, size: bytes.length };
+        result.value = {
+            url: pdfBlobUrl(bytes),
+            name,
+            pages,
+            size: bytes.length,
+        };
         clear();
         void keepCopy(bytes, name, pages);
         requestAnimationFrame(() =>
-            document.getElementById('sp-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+            document
+                .getElementById('sp-result')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
         );
     } catch (e) {
         error.value =
@@ -127,7 +156,10 @@ const submit = async () => {
 };
 
 const downloadName = computed(() => {
-    const base = (result.value?.name || 'document').replace(/\.pdf$/i, '').replace(/[^\w\- ]+/g, '').trim();
+    const base = (result.value?.name || 'document')
+        .replace(/\.pdf$/i, '')
+        .replace(/[^\w\- ]+/g, '')
+        .trim();
     return `${base || 'document'}-signed.pdf`;
 });
 const again = () => {
@@ -141,7 +173,9 @@ const remove = (s: Signed) => {
 };
 
 const summary = computed(() =>
-    props.settings.layout === 'center' ? 'One large stamp in the middle' : 'Repeated across the page',
+    props.settings.layout === 'center'
+        ? 'One large stamp in the middle'
+        : 'Repeated across the page',
 );
 </script>
 
@@ -153,13 +187,15 @@ const summary = computed(() =>
             <span class="a-kicker">Tools</span>
             <h1 class="a-title">Sign a PDF</h1>
             <p class="a-sub">
-                Adding your name and website across the pages helps protect
-                your free worksheets and promotes English Mama wherever they are
+                Adding your name and website across the pages helps protect your
+                free worksheets and promotes English Mama wherever they are
                 shared.
             </p>
         </div>
         <div class="a-head-actions">
-            <Link href="/coach/signature" class="a-btn">Signature Settings</Link>
+            <Link href="/coach/signature" class="a-btn"
+                >Signature Settings</Link
+            >
         </div>
     </div>
 
@@ -169,7 +205,11 @@ const summary = computed(() =>
             <span class="sp-done-icon"><PhCheckCircle weight="fill" /></span>
             <div class="sp-done-text">
                 <strong>Your PDF is signed and ready</strong>
-                <span>{{ result.name }} · {{ result.pages }} {{ result.pages === 1 ? 'page' : 'pages' }} · {{ size(result.size) }}</span>
+                <span
+                    >{{ result.name }} · {{ result.pages }}
+                    {{ result.pages === 1 ? 'page' : 'pages' }} ·
+                    {{ size(result.size) }}</span
+                >
             </div>
             <a :href="result.url" :download="downloadName" class="a-btn primary"
                 ><PhDownloadSimple /> Download Signed PDF</a
@@ -178,14 +218,26 @@ const summary = computed(() =>
                 <PhArrowCounterClockwise /> Sign Another
             </button>
         </div>
-        <p v-if="copyFailed" class="sp-error" role="alert" style="margin: 0 18px 14px">
-            A copy could not be saved under "Recently signed". Please download your signed PDF now.
+        <p
+            v-if="copyFailed"
+            class="sp-error"
+            role="alert"
+            style="margin: 0 18px 14px"
+        >
+            A copy could not be saved under "Recently signed". Please download
+            your signed PDF now.
         </p>
         <div class="sp-result-bar">
             <strong><PhEye weight="duotone" /> Preview</strong>
-            <span class="a-dim">Scroll through the pages to check the signature.</span>
+            <span class="a-dim"
+                >Scroll through the pages to check the signature.</span
+            >
         </div>
-        <iframe class="sp-frame" :src="`${result.url}#view=FitH`" title="Signed PDF preview"></iframe>
+        <iframe
+            class="sp-frame"
+            :src="`${result.url}#view=FitH`"
+            title="Signed PDF preview"
+        ></iframe>
     </section>
 
     <div class="sp-grid">
@@ -212,7 +264,11 @@ const summary = computed(() =>
                         type="file"
                         accept="application/pdf,.pdf"
                         class="sp-input"
-                        @change="choose(($event.target as HTMLInputElement).files?.[0])"
+                        @change="
+                            choose(
+                                ($event.target as HTMLInputElement).files?.[0],
+                            )
+                        "
                     />
                     <template v-if="!file">
                         <PhUploadSimple weight="duotone" />
@@ -228,12 +284,21 @@ const summary = computed(() =>
                 <p v-if="error" class="sp-error" role="alert">{{ error }}</p>
 
                 <div v-if="localUrl" class="sp-local">
-                    <span class="sp-local-label"><PhEye weight="duotone" /> Your file (before signing)</span>
-                    <iframe class="sp-frame small" :src="`${localUrl}#view=FitH&toolbar=0`" title="Your PDF"></iframe>
+                    <span class="sp-local-label"
+                        ><PhEye weight="duotone" /> Your file (before
+                        signing)</span
+                    >
+                    <iframe
+                        class="sp-frame small"
+                        :src="`${localUrl}#view=FitH&toolbar=0`"
+                        title="Your PDF"
+                    ></iframe>
                 </div>
 
                 <div v-if="working" class="sp-progress">
-                    <div class="sp-progress-top"><span>Adding your signature…</span></div>
+                    <div class="sp-progress-top">
+                        <span>Adding your signature…</span>
+                    </div>
                     <div class="sp-bar"><span style="width: 100%"></span></div>
                 </div>
 
@@ -243,9 +308,15 @@ const summary = computed(() =>
                         class="a-btn primary"
                         :disabled="!file || working"
                     >
-                        <PhSignature /> {{ working ? 'Working…' : 'Sign This PDF' }}
+                        <PhSignature />
+                        {{ working ? 'Working…' : 'Sign This PDF' }}
                     </button>
-                    <button v-if="file && !working" type="button" class="a-btn ghost" @click="clear">
+                    <button
+                        v-if="file && !working"
+                        type="button"
+                        class="a-btn ghost"
+                        @click="clear"
+                    >
                         <PhX /> Remove File
                     </button>
                 </div>
@@ -272,20 +343,40 @@ const summary = computed(() =>
                             transform: `translate(-50%, -50%) rotate(${-settings.angle}deg)`,
                         }"
                     >
-                        <img v-if="settings.use_logo && settings.logo_url" :src="settings.logo_url" alt="" />
+                        <img
+                            v-if="settings.use_logo && settings.logo_url"
+                            :src="settings.logo_url"
+                            alt=""
+                        />
                         <b>{{ settings.text }}</b>
                         <small v-if="settings.url">{{ settings.url }}</small>
                     </span>
-                    <i v-for="n in 8" :key="n" class="sp-line" :style="{ width: `${60 + ((n * 17) % 35)}%` }"></i>
+                    <i
+                        v-for="n in 8"
+                        :key="n"
+                        class="sp-line"
+                        :style="{ width: `${60 + ((n * 17) % 35)}%` }"
+                    ></i>
                 </div>
             </div>
 
             <dl class="sp-facts">
-                <div><dt>Name</dt><dd>{{ settings.text }}</dd></div>
-                <div><dt>Website</dt><dd>{{ settings.url || '—' }}</dd></div>
-                <div><dt>Style</dt><dd>{{ summary }}</dd></div>
+                <div>
+                    <dt>Name</dt>
+                    <dd>{{ settings.text }}</dd>
+                </div>
+                <div>
+                    <dt>Website</dt>
+                    <dd>{{ settings.url || '—' }}</dd>
+                </div>
+                <div>
+                    <dt>Style</dt>
+                    <dd>{{ summary }}</dd>
+                </div>
             </dl>
-            <Link href="/coach/signature" class="sp-link">Change how it looks →</Link>
+            <Link href="/coach/signature" class="sp-link"
+                >Change how it looks →</Link
+            >
         </aside>
     </div>
 
@@ -294,7 +385,9 @@ const summary = computed(() =>
         <div class="a-card-head">
             <div>
                 <h2 class="a-card-title">Recently signed</h2>
-                <p class="a-card-sub">Download any of them again whenever you need.</p>
+                <p class="a-card-sub">
+                    Download any of them again whenever you need.
+                </p>
             </div>
         </div>
         <div v-if="!history.length" class="a-empty" style="padding: 18px">
@@ -306,13 +399,27 @@ const summary = computed(() =>
                 <div class="grow">
                     <span class="a-strong">{{ s.original_name }}</span>
                     <div class="a-dim">
-                        {{ s.pages }} {{ s.pages === 1 ? 'page' : 'pages' }} · {{ size(s.size) }} ·
+                        {{ s.pages }} {{ s.pages === 1 ? 'page' : 'pages' }} ·
+                        {{ size(s.size) }} ·
                         {{ fmtDateTime(s.created_at) }}
                     </div>
                 </div>
-                <a :href="`/coach/sign-pdf/${s.id}/preview`" target="_blank" rel="noopener" class="a-btn sm"><PhEye /> Preview</a>
-                <a :href="`/coach/sign-pdf/${s.id}/download`" class="a-btn sm"><PhDownloadSimple /> Download</a>
-                <button type="button" class="a-btn ghost sm icon danger" :aria-label="`Delete ${s.original_name}`" @click="remove(s)">
+                <a
+                    :href="`/coach/sign-pdf/${s.id}/preview`"
+                    target="_blank"
+                    rel="noopener"
+                    class="a-btn sm"
+                    ><PhEye /> Preview</a
+                >
+                <a :href="`/coach/sign-pdf/${s.id}/download`" class="a-btn sm"
+                    ><PhDownloadSimple /> Download</a
+                >
+                <button
+                    type="button"
+                    class="a-btn ghost sm icon danger"
+                    :aria-label="`Delete ${s.original_name}`"
+                    @click="remove(s)"
+                >
                     <PhTrash />
                 </button>
             </div>
@@ -464,7 +571,11 @@ const summary = computed(() =>
     place-items: center;
     padding: 18px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
 }
 .sp-page {
     position: relative;

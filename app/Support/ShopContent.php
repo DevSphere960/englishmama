@@ -12,12 +12,17 @@ class ShopContent
 {
     private const KEY = 'shop_page';
 
-    /** A text in two languages. */
+    /**
+     * A text in two languages.
+     *
+     * @return array{en: string, pl: string}
+     */
     private static function t(string $en, string $pl): array
     {
         return ['en' => $en, 'pl' => $pl];
     }
 
+    /** @return array<string, mixed> */
     public static function defaults(): array
     {
         return [
@@ -70,7 +75,11 @@ class ShopContent
         ];
     }
 
-    /** What the page shows: the saved text, with the starter text filling any gaps. */
+    /**
+     * What the page shows: the saved text, with the starter text filling any gaps.
+     *
+     * @return array<string, mixed>
+     */
     public static function get(): array
     {
         $saved = json_decode((string) SiteSetting::get(self::KEY, ''), true);
@@ -112,6 +121,7 @@ class ShopContent
         ];
     }
 
+    /** @param  array<string, mixed>  $data */
     public static function save(array $data): void
     {
         SiteSetting::set(self::KEY, json_encode($data, JSON_UNESCAPED_UNICODE), 'content');

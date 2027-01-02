@@ -91,7 +91,9 @@ const featureTiles = [
     },
 ];
 
-const contactEmail = usePage().props.siteSettings?.contact_email || 'support@englishmama.network';
+const contactEmail =
+    usePage().props.siteSettings?.contact_email ||
+    'support@englishmama.network';
 </script>
 
 <template>
@@ -158,7 +160,7 @@ const contactEmail = usePage().props.siteSettings?.contact_email || 'support@eng
                         <span class="hi-sub">{{
                             variant === 'about'
                                 ? 'We’re English Mama'
-                                : 'I\'m Mama Asia'
+                                : "I'm Mama Asia"
                         }}</span>
                         <svg
                             class="curved-arrow"

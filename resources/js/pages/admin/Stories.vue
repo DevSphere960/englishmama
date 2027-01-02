@@ -65,7 +65,8 @@ const session = ref(0);
 const source = ref<'upload' | 'link'>('upload');
 watch(source, (v) => {
     if (v === 'link') form.storage_provider = 'custom';
-    else if (form.storage_provider === 'custom') form.storage_provider = 'local';
+    else if (form.storage_provider === 'custom')
+        form.storage_provider = 'local';
 });
 
 // Preview of the chosen cover picture
@@ -81,7 +82,8 @@ const coverSrc = computed(() => thumbPreview.value || form.thumbnail_url);
 const maker = ref(false);
 const madeCover = (file: File) => {
     form.thumbnail_file = file;
-    if (thumbPreview.value.startsWith('blob:')) URL.revokeObjectURL(thumbPreview.value);
+    if (thumbPreview.value.startsWith('blob:'))
+        URL.revokeObjectURL(thumbPreview.value);
     thumbPreview.value = URL.createObjectURL(file);
     maker.value = false;
 };
@@ -119,7 +121,8 @@ const edit = (s?: Record<string, any>) => {
             ),
         );
     source.value =
-        form.storage_provider === 'custom' || /^https?:\/\//.test(form.media_url)
+        form.storage_provider === 'custom' ||
+        /^https?:\/\//.test(form.media_url)
             ? 'link'
             : 'upload';
     if (!s) form.storage_provider = 'local';
@@ -169,9 +172,9 @@ onMounted(async () => {
             <span class="a-kicker">Content</span>
             <h1 class="a-title">Stories & Videos</h1>
             <p class="a-sub">
-                Short video reels shown in the round "stories" bar on the
-                Home, Category and Detail pages. Worksheets and PDFs are added
-                in the Worksheets page.
+                Short video reels shown in the round "stories" bar on the Home,
+                Category and Detail pages. Worksheets and PDFs are added in the
+                Worksheets page.
             </p>
         </div>
         <div class="a-head-actions">
@@ -234,8 +237,12 @@ onMounted(async () => {
                         <td>
                             <span
                                 class="a-pill"
-                                :class="s.format === 'video' ? 'yellow' : 'pink'"
-                                >{{ s.format === 'video' ? 'Video' : 'Short' }}</span
+                                :class="
+                                    s.format === 'video' ? 'yellow' : 'pink'
+                                "
+                                >{{
+                                    s.format === 'video' ? 'Video' : 'Short'
+                                }}</span
                             >
                         </td>
                         <td>{{ categoryOptions[s.category] || s.category }}</td>
@@ -283,300 +290,344 @@ onMounted(async () => {
     >
         <form id="story-form" class="sf" @submit.prevent="save">
             <div class="sf-col">
-            <!-- 1. Format -->
-            <section class="sf-section">
-                <header class="sf-head">
-                    <span class="sf-step">1</span>
-                    <div>
-                        <h3>What are you uploading?</h3>
-                        <p>Pick the kind of video.</p>
-                    </div>
-                </header>
-                <div class="sf-types" role="radiogroup" aria-label="Video format">
-                    <button
-                        type="button"
-                        role="radio"
-                        :aria-checked="form.format === 'short'"
-                        class="sf-type"
-                        :class="{ on: form.format === 'short' }"
-                        @click="form.format = 'short'"
+                <!-- 1. Format -->
+                <section class="sf-section">
+                    <header class="sf-head">
+                        <span class="sf-step">1</span>
+                        <div>
+                            <h3>What are you uploading?</h3>
+                            <p>Pick the kind of video.</p>
+                        </div>
+                    </header>
+                    <div
+                        class="sf-types"
+                        role="radiogroup"
+                        aria-label="Video format"
                     >
-                        <PhDeviceMobile weight="duotone" />
-                        <strong>Short</strong>
-                        <span>A tall phone reel. Shows in the round stories bar.</span>
-                    </button>
-                    <button
-                        type="button"
-                        role="radio"
-                        :aria-checked="form.format === 'video'"
-                        class="sf-type"
-                        :class="{ on: form.format === 'video' }"
-                        @click="form.format = 'video'"
-                    >
-                        <PhMonitorPlay weight="duotone" />
-                        <strong>Video</strong>
-                        <span>A normal lesson video. Shows in the video lists.</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- 2. Details -->
-            <section class="sf-section">
-                <header class="sf-head">
-                    <span class="sf-step">2</span>
-                    <div>
-                        <h3>Story details</h3>
-                        <p>The title students will see under the round picture.</p>
-                    </div>
-                </header>
-
-                <div class="sf-grid">
-                    <div class="sf-field">
-                        <label for="st-t">
-                            Title <span class="sf-lang">EN</span>
-                            <span class="sf-req">Required</span>
-                        </label>
-                        <input
-                            id="st-t"
-                            v-model="form.title"
-                            class="a-input"
-                            :class="{ 'sf-invalid': form.errors.title }"
-                            placeholder="e.g. 5 phrases for the office"
-                            maxlength="150"
-                            required
-                        />
-                        <span v-if="form.errors.title" class="a-error">{{
-                            form.errors.title
-                        }}</span>
-                    </div>
-                    <div class="sf-field">
-                        <label for="st-tp">
-                            Title <span class="sf-lang pl">PL</span>
-                        </label>
-                        <input
-                            id="st-tp"
-                            v-model="form.title_pl"
-                            class="a-input"
-                            placeholder="np. 5 zwrotów do biura"
-                            maxlength="150"
-                        />
-                    </div>
-                </div>
-
-                <div class="sf-grid">
-                    <div class="sf-field">
-                        <label for="st-cat">Category</label>
-                        <select
-                            v-if="!customCategoryMode"
-                            id="st-cat"
-                            v-model="form.category"
-                            class="a-input"
-                        >
-                            <option
-                                v-for="(l, k) in categoryOptions"
-                                :key="k"
-                                :value="k"
-                            >
-                                {{ l }}
-                            </option>
-                        </select>
-                        <input
-                            v-else
-                            id="st-cat"
-                            v-model="form.category"
-                            class="a-input"
-                            placeholder="Type the new category name"
-                        />
                         <button
                             type="button"
-                            class="sf-linkbtn"
-                            @click="customCategoryMode = !customCategoryMode"
+                            role="radio"
+                            :aria-checked="form.format === 'short'"
+                            class="sf-type"
+                            :class="{ on: form.format === 'short' }"
+                            @click="form.format = 'short'"
                         >
-                            {{
-                                customCategoryMode
-                                    ? '← Choose an Existing Category'
-                                    : '+ Add a New Category'
-                            }}
+                            <PhDeviceMobile weight="duotone" />
+                            <strong>Short</strong>
+                            <span
+                                >A tall phone reel. Shows in the round stories
+                                bar.</span
+                            >
+                        </button>
+                        <button
+                            type="button"
+                            role="radio"
+                            :aria-checked="form.format === 'video'"
+                            class="sf-type"
+                            :class="{ on: form.format === 'video' }"
+                            @click="form.format = 'video'"
+                        >
+                            <PhMonitorPlay weight="duotone" />
+                            <strong>Video</strong>
+                            <span
+                                >A normal lesson video. Shows in the video
+                                lists.</span
+                            >
                         </button>
                     </div>
-                    <div class="sf-field">
-                        <label for="st-dur">Video length</label>
-                        <input
-                            id="st-dur"
-                            v-model="form.duration"
-                            class="a-input"
-                            placeholder="0:30"
-                        />
-                        <span class="sf-hint">Filled in automatically from your video. For a YouTube link, type it like 1:15.</span>
-                    </div>
-                </div>
+                </section>
 
-                <div class="sf-field">
-                    <label for="st-cap">
-                        <PhTextAlignLeft /> Short note for students
-                        <span class="sf-opt">Optional</span>
-                    </label>
-                    <textarea
-                        id="st-cap"
-                        v-model="form.caption"
-                        class="a-input"
-                        rows="2"
-                        placeholder="A sentence about what they will learn"
-                    ></textarea>
-                </div>
-            </section>
-
-            </div>
-            <div class="sf-col">
-            <!-- 3. Content -->
-            <section class="sf-section">
-                <header class="sf-head">
-                    <span class="sf-step">3</span>
-                    <div>
-                        <h3>The video</h3>
-                        <p>Upload from your computer or paste a link.</p>
-                    </div>
-                </header>
-
-                <div class="sf-tabs" role="tablist">
-                    <button
-                        type="button"
-                        role="tab"
-                        :aria-selected="source === 'upload'"
-                        class="sf-tab"
-                        :class="{ on: source === 'upload' }"
-                        @click="source = 'upload'"
-                    >
-                        <PhUploadSimple /> Upload a File
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        :aria-selected="source === 'link'"
-                        class="sf-tab"
-                        :class="{ on: source === 'link' }"
-                        @click="source = 'link'"
-                    >
-                        <PhLink /> Paste a Link
-                    </button>
-                </div>
-
-                <div v-show="source === 'upload'" class="sf-pane">
-                    <FileUploader
-                        :key="session"
-                        folder="stories/media"
-                        accept=".mp4,.webm,.mov,.m4v"
-                        :max-mb="100"
-                        @picked="autoLength"
-                        @uploaded="(url) => (form.media_url = url)"
-                        @busy="(n) => (busy += n)"
-                    />
-                    <span class="sf-hint">
-                        MP4, WebM or MOV, up to 100 MB. Keep this window open
-                        until it finishes.
-                    </span>
-                    <div v-if="form.id && form.media_url && source === 'upload'" class="sf-current">
-                        <PhCheckCircle weight="fill" />
-                        A file is already attached. Upload a new one only to replace it.
-                    </div>
-                    <div class="sf-field sf-store">
-                        <label for="st-store">Save the file to</label>
-                        <select
-                            id="st-store"
-                            v-model="form.storage_provider"
-                            class="a-input"
-                        >
-                            <option value="local">This website's server</option>
-                            <option value="cloudflare">
-                                Cloudflare storage{{
-                                    r2Configured ? ' (ready)' : ' (set up in Settings first)'
-                                }}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-
-                <div v-show="source === 'link'" class="sf-pane">
-                    <div class="sf-field">
-                        <label for="st-media">Link to the video</label>
-                        <input
-                            id="st-media"
-                            v-model="form.media_url"
-                            class="a-input"
-                            placeholder="https://www.youtube.com/shorts/…"
-                        />
-                        <span class="sf-hint">
-                            Works with YouTube, Instagram, TikTok and Snapchat links.
-                        </span>
-                    </div>
-                </div>
-                <span v-if="form.errors.media_url" class="a-error">{{
-                    form.errors.media_url
-                }}</span>
-            </section>
-
-            <!-- 4. Cover -->
-            <section class="sf-section">
-                <header class="sf-head">
-                    <span class="sf-step">4</span>
-                    <div>
-                        <h3>Cover picture</h3>
-                        <p>Shown inside the round story bubble.</p>
-                    </div>
-                </header>
-
-                <div class="sf-cover">
-                    <div class="sf-bubble-wrap" aria-hidden="true">
-                        <div class="sf-bubble" :class="{ trending: form.is_trending }">
-                            <div class="sf-bubble-inner">
-                                <img v-if="coverSrc" :src="coverSrc" alt="" />
-                                <PhImage v-else weight="duotone" />
-                            </div>
+                <!-- 2. Details -->
+                <section class="sf-section">
+                    <header class="sf-head">
+                        <span class="sf-step">2</span>
+                        <div>
+                            <h3>Story details</h3>
+                            <p>
+                                The title students will see under the round
+                                picture.
+                            </p>
                         </div>
-                        <strong class="sf-bubble-title">{{ form.title || 'Story title' }}</strong>
-                        <span class="sf-bubble-cat">{{ categoryLabel }}</span>
-                    </div>
+                    </header>
 
-                    <div class="sf-cover-fields">
+                    <div class="sf-grid">
                         <div class="sf-field">
-                            <label for="st-thumb-file">Upload a picture</label>
-                            <input
-                                id="st-thumb-file"
-                                type="file"
-                                accept="image/*"
-                                class="sf-file"
-                                @change="setThumbFile"
-                            />
-                        </div>
-                        <div class="sf-field">
-                            <label for="st-thumb">
-                                Or paste a picture link
-                                <span class="sf-opt">Optional</span>
+                            <label for="st-t">
+                                Title <span class="sf-lang">EN</span>
+                                <span class="sf-req">Required</span>
                             </label>
                             <input
-                                id="st-thumb"
-                                v-model="form.thumbnail_url"
+                                id="st-t"
+                                v-model="form.title"
                                 class="a-input"
-                                placeholder="https://…"
+                                :class="{ 'sf-invalid': form.errors.title }"
+                                placeholder="e.g. 5 phrases for the office"
+                                maxlength="150"
+                                required
+                            />
+                            <span v-if="form.errors.title" class="a-error">{{
+                                form.errors.title
+                            }}</span>
+                        </div>
+                        <div class="sf-field">
+                            <label for="st-tp">
+                                Title <span class="sf-lang pl">PL</span>
+                            </label>
+                            <input
+                                id="st-tp"
+                                v-model="form.title_pl"
+                                class="a-input"
+                                placeholder="np. 5 zwrotów do biura"
+                                maxlength="150"
                             />
                         </div>
-                        <div class="sf-cover-btns">
-                            <button type="button" class="a-btn sm" @click="maker = true">
-                                <PhPaintBrushBroad /> Make A Cover
-                            </button>
+                    </div>
+
+                    <div class="sf-grid">
+                        <div class="sf-field">
+                            <label for="st-cat">Category</label>
+                            <select
+                                v-if="!customCategoryMode"
+                                id="st-cat"
+                                v-model="form.category"
+                                class="a-input"
+                            >
+                                <option
+                                    v-for="(l, k) in categoryOptions"
+                                    :key="k"
+                                    :value="k"
+                                >
+                                    {{ l }}
+                                </option>
+                            </select>
+                            <input
+                                v-else
+                                id="st-cat"
+                                v-model="form.category"
+                                class="a-input"
+                                placeholder="Type the new category name"
+                            />
                             <button
-                                v-if="coverSrc"
                                 type="button"
                                 class="sf-linkbtn"
-                                @click="clearCover"
+                                @click="
+                                    customCategoryMode = !customCategoryMode
+                                "
                             >
-                                Remove Picture
+                                {{
+                                    customCategoryMode
+                                        ? '← Choose an Existing Category'
+                                        : '+ Add a New Category'
+                                }}
                             </button>
                         </div>
+                        <div class="sf-field">
+                            <label for="st-dur">Video length</label>
+                            <input
+                                id="st-dur"
+                                v-model="form.duration"
+                                class="a-input"
+                                placeholder="0:30"
+                            />
+                            <span class="sf-hint"
+                                >Filled in automatically from your video. For a
+                                YouTube link, type it like 1:15.</span
+                            >
+                        </div>
                     </div>
-                </div>
-            </section>
 
+                    <div class="sf-field">
+                        <label for="st-cap">
+                            <PhTextAlignLeft /> Short note for students
+                            <span class="sf-opt">Optional</span>
+                        </label>
+                        <textarea
+                            id="st-cap"
+                            v-model="form.caption"
+                            class="a-input"
+                            rows="2"
+                            placeholder="A sentence about what they will learn"
+                        ></textarea>
+                    </div>
+                </section>
+            </div>
+            <div class="sf-col">
+                <!-- 3. Content -->
+                <section class="sf-section">
+                    <header class="sf-head">
+                        <span class="sf-step">3</span>
+                        <div>
+                            <h3>The video</h3>
+                            <p>Upload from your computer or paste a link.</p>
+                        </div>
+                    </header>
+
+                    <div class="sf-tabs" role="tablist">
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="source === 'upload'"
+                            class="sf-tab"
+                            :class="{ on: source === 'upload' }"
+                            @click="source = 'upload'"
+                        >
+                            <PhUploadSimple /> Upload a File
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="source === 'link'"
+                            class="sf-tab"
+                            :class="{ on: source === 'link' }"
+                            @click="source = 'link'"
+                        >
+                            <PhLink /> Paste a Link
+                        </button>
+                    </div>
+
+                    <div v-show="source === 'upload'" class="sf-pane">
+                        <FileUploader
+                            :key="session"
+                            folder="stories/media"
+                            accept=".mp4,.webm,.mov,.m4v"
+                            :max-mb="100"
+                            @picked="autoLength"
+                            @uploaded="(url) => (form.media_url = url)"
+                            @busy="(n) => (busy += n)"
+                        />
+                        <span class="sf-hint">
+                            MP4, WebM or MOV, up to 100 MB. Keep this window
+                            open until it finishes.
+                        </span>
+                        <div
+                            v-if="
+                                form.id && form.media_url && source === 'upload'
+                            "
+                            class="sf-current"
+                        >
+                            <PhCheckCircle weight="fill" />
+                            A file is already attached. Upload a new one only to
+                            replace it.
+                        </div>
+                        <div class="sf-field sf-store">
+                            <label for="st-store">Save the file to</label>
+                            <select
+                                id="st-store"
+                                v-model="form.storage_provider"
+                                class="a-input"
+                            >
+                                <option value="local">
+                                    This website's server
+                                </option>
+                                <option value="cloudflare">
+                                    Cloudflare storage{{
+                                        r2Configured
+                                            ? ' (ready)'
+                                            : ' (set up in Settings first)'
+                                    }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div v-show="source === 'link'" class="sf-pane">
+                        <div class="sf-field">
+                            <label for="st-media">Link to the video</label>
+                            <input
+                                id="st-media"
+                                v-model="form.media_url"
+                                class="a-input"
+                                placeholder="https://www.youtube.com/shorts/…"
+                            />
+                            <span class="sf-hint">
+                                Works with YouTube, Instagram, TikTok and
+                                Snapchat links.
+                            </span>
+                        </div>
+                    </div>
+                    <span v-if="form.errors.media_url" class="a-error">{{
+                        form.errors.media_url
+                    }}</span>
+                </section>
+
+                <!-- 4. Cover -->
+                <section class="sf-section">
+                    <header class="sf-head">
+                        <span class="sf-step">4</span>
+                        <div>
+                            <h3>Cover picture</h3>
+                            <p>Shown inside the round story bubble.</p>
+                        </div>
+                    </header>
+
+                    <div class="sf-cover">
+                        <div class="sf-bubble-wrap" aria-hidden="true">
+                            <div
+                                class="sf-bubble"
+                                :class="{ trending: form.is_trending }"
+                            >
+                                <div class="sf-bubble-inner">
+                                    <img
+                                        v-if="coverSrc"
+                                        :src="coverSrc"
+                                        alt=""
+                                    />
+                                    <PhImage v-else weight="duotone" />
+                                </div>
+                            </div>
+                            <strong class="sf-bubble-title">{{
+                                form.title || 'Story title'
+                            }}</strong>
+                            <span class="sf-bubble-cat">{{
+                                categoryLabel
+                            }}</span>
+                        </div>
+
+                        <div class="sf-cover-fields">
+                            <div class="sf-field">
+                                <label for="st-thumb-file"
+                                    >Upload a picture</label
+                                >
+                                <input
+                                    id="st-thumb-file"
+                                    type="file"
+                                    accept="image/*"
+                                    class="sf-file"
+                                    @change="setThumbFile"
+                                />
+                            </div>
+                            <div class="sf-field">
+                                <label for="st-thumb">
+                                    Or paste a picture link
+                                    <span class="sf-opt">Optional</span>
+                                </label>
+                                <input
+                                    id="st-thumb"
+                                    v-model="form.thumbnail_url"
+                                    class="a-input"
+                                    placeholder="https://…"
+                                />
+                            </div>
+                            <div class="sf-cover-btns">
+                                <button
+                                    type="button"
+                                    class="a-btn sm"
+                                    @click="maker = true"
+                                >
+                                    <PhPaintBrushBroad /> Make A Cover
+                                </button>
+                                <button
+                                    v-if="coverSrc"
+                                    type="button"
+                                    class="sf-linkbtn"
+                                    @click="clearCover"
+                                >
+                                    Remove Picture
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
 
             <!-- 5. Extras -->
@@ -609,32 +660,50 @@ onMounted(async () => {
                         <PhFire weight="duotone" />
                         <span>
                             <strong>Mark as trending</strong>
-                            <small>Adds a glowing pink ring around the bubble.</small>
+                            <small
+                                >Adds a glowing pink ring around the
+                                bubble.</small
+                            >
                         </span>
                     </span>
                     <span class="sf-switch">
-                        <input v-model="form.is_trending" type="checkbox" role="switch" />
-                        <span class="sf-track"><span class="sf-thumb"></span></span>
+                        <input
+                            v-model="form.is_trending"
+                            type="checkbox"
+                            role="switch"
+                        />
+                        <span class="sf-track"
+                            ><span class="sf-thumb"></span
+                        ></span>
                     </span>
                 </label>
             </section>
 
-
-            <div v-if="form.processing && form.progress" class="sf-progress sf-full">
+            <div
+                v-if="form.processing && form.progress"
+                class="sf-progress sf-full"
+            >
                 <div class="sf-progress-top">
                     <span>
                         Saving to
-                        {{ form.storage_provider === 'cloudflare' ? 'Cloudflare' : 'the server' }}…
+                        {{
+                            form.storage_provider === 'cloudflare'
+                                ? 'Cloudflare'
+                                : 'the server'
+                        }}…
                     </span>
                     <span>{{ form.progress.percentage }}%</span>
                 </div>
                 <div class="sf-bar">
-                    <span :style="{ width: `${form.progress.percentage}%` }"></span>
+                    <span
+                        :style="{ width: `${form.progress.percentage}%` }"
+                    ></span>
                 </div>
             </div>
 
             <p v-if="busy > 0" class="sf-note sf-full">
-                <PhInfo /> Your file is still uploading. You can publish as soon as it finishes.
+                <PhInfo /> Your file is still uploading. You can publish as soon
+                as it finishes.
             </p>
         </form>
         <template #foot>
@@ -661,7 +730,12 @@ onMounted(async () => {
     </AdmModal>
 
     <AdmModal :open="maker" title="Cover Maker" wide @close="maker = false">
-        <ThumbnailMaker v-if="maker" mode="picker" :initial-text="form.title" @use="madeCover" />
+        <ThumbnailMaker
+            v-if="maker"
+            mode="picker"
+            :initial-text="form.title"
+            @use="madeCover"
+        />
     </AdmModal>
 </template>
 
@@ -928,7 +1002,11 @@ onMounted(async () => {
     gap: 6px;
     padding: 14px 8px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
     text-align: center;
 }
 .sf-bubble {
@@ -936,7 +1014,12 @@ onMounted(async () => {
     height: 96px;
     padding: 4px;
     border-radius: 50%;
-    background: linear-gradient(45deg, var(--a-yellow), var(--a-pink) 60%, #9b1fd1);
+    background: linear-gradient(
+        45deg,
+        var(--a-yellow),
+        var(--a-pink) 60%,
+        #9b1fd1
+    );
     box-shadow: 0 6px 16px rgba(224, 6, 122, 0.2);
 }
 .sf-bubble.trending {
@@ -1129,5 +1212,10 @@ onMounted(async () => {
     }
 }
 
-.sf-cover-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sf-cover-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
 </style>

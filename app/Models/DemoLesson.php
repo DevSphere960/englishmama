@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** A free sample lesson video shown to visitors on the Free Trial page. */
@@ -20,10 +21,14 @@ class DemoLesson extends Model
         'views_count' => 'integer',
     ];
 
-    /** Lessons visitors can see, best first. */
-    public function scopeVisible($query)
+    /**
+     * Lessons visitors can see, best first.
+     *
+     * @param  Builder<DemoLesson>  $query
+     */
+    public function scopeVisible(Builder $query): void
     {
-        return $query->where('is_active', true)
+        $query->where('is_active', true)
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderByDesc('id');

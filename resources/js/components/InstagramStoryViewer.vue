@@ -39,9 +39,7 @@ let skipTimer = null;
 const currentStory = () => props.stories[currentIndex.value];
 const isVideo = () => currentStory()?.type === 'video';
 const parsedStoryMedia = computed(() =>
-    parseMediaUrl(
-        currentStory()?.media_url || currentStory()?.trial_video_url,
-    ),
+    parseMediaUrl(currentStory()?.media_url || currentStory()?.trial_video_url),
 );
 const isIframeStory = () =>
     isVideo() && parsedStoryMedia.value.kind === 'iframe';
@@ -214,7 +212,11 @@ const handleKeydown = (e) => {
                             <strong>English Mama </strong>
                             <small
                                 >{{ currentStory()?.category?.toUpperCase() }} ·
-                                {{ currentStory()?.format === 'video' ? 'Video' : 'Reel' }}</small
+                                {{
+                                    currentStory()?.format === 'video'
+                                        ? 'Video'
+                                        : 'Reel'
+                                }}</small
                             >
                         </div>
                     </div>
@@ -260,8 +262,13 @@ const handleKeydown = (e) => {
                             :key="`iframe-${currentStory()?.id}`"
                             :src="parsedStoryMedia.src"
                             class="story-video"
-                            style="border:0;width:100%;height:100%;"
-                            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                            style="border: 0; width: 100%; height: 100%"
+                            allow="
+                                autoplay;
+                                encrypted-media;
+                                picture-in-picture;
+                                fullscreen;
+                            "
                             allowfullscreen
                             @click.stop
                         ></iframe>
@@ -489,13 +496,6 @@ const handleKeydown = (e) => {
     height: 100%;
     object-fit: cover;
 }
-
-
-
-
-
-
-
 
 .story-footer {
     position: absolute;

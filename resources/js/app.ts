@@ -29,7 +29,11 @@ const SettingsLayout = defineAsyncComponent(
 void createInertiaApp({
     // Page titles that already name the brand do not need it twice
     title: (title) =>
-        !title ? appName : /english mama/i.test(title) ? title : `${title} - ${appName}`,
+        !title
+            ? appName
+            : /english mama/i.test(title)
+              ? title
+              : `${title} - ${appName}`,
     layout: (name) => {
         const publicPages = [
             'Home',
@@ -88,7 +92,9 @@ router.on('navigate', (event) => {
     // Dashboard pages paint the whole page in the dashboard background
     document.documentElement.classList.toggle(
         'is-dash',
-        /^(admin\/|settings\/|student\/|StudentDashboard$)/.test(page?.component ?? ''),
+        /^(admin\/|settings\/|student\/|StudentDashboard$)/.test(
+            page?.component ?? '',
+        ),
     );
 });
 

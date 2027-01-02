@@ -24,7 +24,11 @@ import FileUploader from '@/components/admin/FileUploader.vue';
 import MediaPlayer from '@/components/MediaPlayer.vue';
 import ThumbnailMaker from '@/components/admin/ThumbnailMaker.vue';
 import { takeCover } from '@/lib/coverHandoff';
-import { captureVideoFrame, isDirectVideo, readVideoDuration } from '@/lib/duration';
+import {
+    captureVideoFrame,
+    isDirectVideo,
+    readVideoDuration,
+} from '@/lib/duration';
 
 const props = defineProps<{
     lessons: Array<Record<string, any>>;
@@ -58,7 +62,8 @@ const session = ref(0);
 const source = ref<'upload' | 'link'>('upload');
 watch(source, (v) => {
     if (v === 'link') form.storage_provider = 'custom';
-    else if (form.storage_provider === 'custom') form.storage_provider = 'local';
+    else if (form.storage_provider === 'custom')
+        form.storage_provider = 'local';
 });
 
 const thumbPreview = ref('');
@@ -67,7 +72,8 @@ const setThumbFile = (e: Event) => {
 };
 const setCover = (file: File | null) => {
     form.thumbnail_file = file;
-    if (thumbPreview.value.startsWith('blob:')) URL.revokeObjectURL(thumbPreview.value);
+    if (thumbPreview.value.startsWith('blob:'))
+        URL.revokeObjectURL(thumbPreview.value);
     // Browsers cannot preview TIFF; it is converted to PNG when you save.
     thumbPreview.value =
         file && !/\.tiff?$/i.test(file.name) ? URL.createObjectURL(file) : '';
@@ -76,15 +82,19 @@ const coverSrc = computed(() => thumbPreview.value || form.thumbnail_url);
 const clearCover = () => {
     form.thumbnail_file = null;
     form.thumbnail_url = '';
-    if (thumbPreview.value.startsWith('blob:')) URL.revokeObjectURL(thumbPreview.value);
+    if (thumbPreview.value.startsWith('blob:'))
+        URL.revokeObjectURL(thumbPreview.value);
     thumbPreview.value = '';
 };
 onBeforeUnmount(() => {
-    if (thumbPreview.value.startsWith('blob:')) URL.revokeObjectURL(thumbPreview.value);
+    if (thumbPreview.value.startsWith('blob:'))
+        URL.revokeObjectURL(thumbPreview.value);
 });
 
 const shown = computed(() => props.lessons.filter((l) => l.is_active).length);
-const plays = computed(() => props.lessons.reduce((n, l) => n + (l.views_count || 0), 0));
+const plays = computed(() =>
+    props.lessons.reduce((n, l) => n + (l.views_count || 0), 0),
+);
 
 // List tools: search + show/hide filter
 const search = ref('');
@@ -96,7 +106,12 @@ const visible = computed(() => {
         if (filter.value === 'live' && !l.is_active) return false;
         if (filter.value === 'hidden' && l.is_active) return false;
 
-        return !q || `${l.title} ${l.title_pl ?? ''} ${l.description ?? ''} ${l.level ?? ''}`.toLowerCase().includes(q);
+        return (
+            !q ||
+            `${l.title} ${l.title_pl ?? ''} ${l.description ?? ''} ${l.level ?? ''}`
+                .toLowerCase()
+                .includes(q)
+        );
     });
 });
 
@@ -108,7 +123,11 @@ const madeCover = (file: File) => {
     maker.value = false;
 };
 const feature = (l: Record<string, any>) =>
-    router.post(`/admin/demo-lessons/${l.id}/feature`, {}, { preserveScroll: true });
+    router.post(
+        `/admin/demo-lessons/${l.id}/feature`,
+        {},
+        { preserveScroll: true },
+    );
 
 const edit = (l?: Record<string, any>) => {
     session.value++;
@@ -122,11 +141,15 @@ const edit = (l?: Record<string, any>) => {
         Object.assign(
             form,
             Object.fromEntries(
-                Object.keys(blank()).map((k) => [k, l[k] ?? (blank() as any)[k]]),
+                Object.keys(blank()).map((k) => [
+                    k,
+                    l[k] ?? (blank() as any)[k],
+                ]),
             ),
         );
     source.value =
-        form.storage_provider === 'custom' || /^https?:\/\//.test(form.media_url)
+        form.storage_provider === 'custom' ||
+        /^https?:\/\//.test(form.media_url)
             ? 'link'
             : 'upload';
     if (!l) form.storage_provider = 'local';
@@ -139,9 +162,13 @@ const coverBusy = ref(false);
 const coverNote = ref('');
 
 const coverFromVideo = async (quiet = false) => {
-    const src = pickedFile.value ?? (isDirectVideo(form.media_url) ? form.media_url : null);
+    const src =
+        pickedFile.value ??
+        (isDirectVideo(form.media_url) ? form.media_url : null);
     if (!src) {
-        if (!quiet) coverNote.value = 'A cover can only be taken from an uploaded video or a direct video file. For YouTube, upload a picture instead.';
+        if (!quiet)
+            coverNote.value =
+                'A cover can only be taken from an uploaded video or a direct video file. For YouTube, upload a picture instead.';
         return;
     }
     coverBusy.value = true;
@@ -150,9 +177,11 @@ const coverFromVideo = async (quiet = false) => {
     coverBusy.value = false;
     if (file) {
         setCover(file);
-        coverNote.value = 'Cover picked from your video. You can change it below.';
+        coverNote.value =
+            'Cover picked from your video. You can change it below.';
     } else if (!quiet) {
-        coverNote.value = 'Could not read a picture from this video. Please upload a cover picture.';
+        coverNote.value =
+            'Could not read a picture from this video. Please upload a cover picture.';
     }
 };
 
@@ -180,7 +209,11 @@ const save = () =>
         onSuccess: () => (open.value = false),
     });
 const toggle = (l: Record<string, any>) =>
-    router.post(`/admin/demo-lessons/${l.id}/toggle`, {}, { preserveScroll: true });
+    router.post(
+        `/admin/demo-lessons/${l.id}/toggle`,
+        {},
+        { preserveScroll: true },
+    );
 const remove = (l: Record<string, any>) => {
     if (window.confirm(`Delete "${l.title}"?`))
         router.delete(`/admin/demo-lessons/${l.id}`, { preserveScroll: true });
@@ -208,66 +241,192 @@ onMounted(async () => {
             </p>
         </div>
         <div class="a-head-actions">
-            <a href="/booking" target="_blank" rel="noopener" class="a-btn">View On Website</a>
-            <button type="button" class="a-btn primary" @click="edit()">+ Add Demo Lesson</button>
+            <a href="/booking" target="_blank" rel="noopener" class="a-btn"
+                >View On Website</a
+            >
+            <button type="button" class="a-btn primary" @click="edit()">
+                + Add Demo Lesson
+            </button>
         </div>
     </div>
 
     <section class="dl-stats" aria-label="Summary">
-        <div class="dl-stat"><span class="ic pink"><PhVideoCamera weight="duotone" /></span><div><strong>{{ lessons.length }}</strong><small>Lessons</small></div></div>
-        <div class="dl-stat"><span class="ic green"><PhEye weight="duotone" /></span><div><strong>{{ shown }}</strong><small>Live on website</small></div></div>
-        <div class="dl-stat"><span class="ic grey"><PhEyeSlash weight="duotone" /></span><div><strong>{{ lessons.length - shown }}</strong><small>Hidden</small></div></div>
-        <div class="dl-stat"><span class="ic yellow"><PhUsers weight="duotone" /></span><div><strong>{{ plays }}</strong><small>Total plays</small></div></div>
+        <div class="dl-stat">
+            <span class="ic pink"><PhVideoCamera weight="duotone" /></span>
+            <div>
+                <strong>{{ lessons.length }}</strong
+                ><small>Lessons</small>
+            </div>
+        </div>
+        <div class="dl-stat">
+            <span class="ic green"><PhEye weight="duotone" /></span>
+            <div>
+                <strong>{{ shown }}</strong
+                ><small>Live on website</small>
+            </div>
+        </div>
+        <div class="dl-stat">
+            <span class="ic grey"><PhEyeSlash weight="duotone" /></span>
+            <div>
+                <strong>{{ lessons.length - shown }}</strong
+                ><small>Hidden</small>
+            </div>
+        </div>
+        <div class="dl-stat">
+            <span class="ic yellow"><PhUsers weight="duotone" /></span>
+            <div>
+                <strong>{{ plays }}</strong
+                ><small>Total plays</small>
+            </div>
+        </div>
     </section>
 
     <section v-if="lessons.length" class="dl-tools-bar">
         <label class="dl-search">
             <PhMagnifyingGlass />
-            <input v-model="search" type="search" placeholder="Search your lessons…" aria-label="Search lessons" />
+            <input
+                v-model="search"
+                type="search"
+                placeholder="Search your lessons…"
+                aria-label="Search lessons"
+            />
         </label>
         <div class="dl-seg" role="tablist">
-            <button v-for="f in [['all', 'All'], ['live', 'Live'], ['hidden', 'Hidden']]" :key="f[0]" type="button" role="tab" :class="{ on: filter === f[0] }" :aria-selected="filter === f[0]" @click="filter = f[0] as any">{{ f[1] }}</button>
+            <button
+                v-for="f in [
+                    ['all', 'All'],
+                    ['live', 'Live'],
+                    ['hidden', 'Hidden'],
+                ]"
+                :key="f[0]"
+                type="button"
+                role="tab"
+                :class="{ on: filter === f[0] }"
+                :aria-selected="filter === f[0]"
+                @click="filter = f[0] as any"
+            >
+                {{ f[1] }}
+            </button>
         </div>
     </section>
 
     <section v-if="!lessons.length" class="dl-empty">
         <span class="dl-empty-ic"><PhVideoCamera weight="duotone" /></span>
         <h2>Add your first demo lesson</h2>
-        <p>A short sample lesson makes visitors far more likely to book. Upload a video (up to 100 MB) or paste a YouTube link. The length and cover picture are filled in for you.</p>
-        <button type="button" class="a-btn primary" @click="edit()">+ Add Demo Lesson</button>
+        <p>
+            A short sample lesson makes visitors far more likely to book. Upload
+            a video (up to 100 MB) or paste a YouTube link. The length and cover
+            picture are filled in for you.
+        </p>
+        <button type="button" class="a-btn primary" @click="edit()">
+            + Add Demo Lesson
+        </button>
     </section>
 
-    <p v-else-if="!visible.length" class="dl-none">No lessons match your search.</p>
+    <p v-else-if="!visible.length" class="dl-none">
+        No lessons match your search.
+    </p>
 
     <div v-else class="dl-grid">
-        <article v-for="l in visible" :key="l.id" class="dl-card" :class="{ off: !l.is_active }">
-            <button type="button" class="dl-thumb" :aria-label="`Preview ${l.title}`" @click="preview = l">
-                <img v-if="l.thumbnail_url" :src="l.thumbnail_url" alt="" loading="lazy" />
-                <video v-else-if="isDirectVideo(l.media_url)" :src="`${l.media_url}#t=1`" preload="metadata" muted playsinline tabindex="-1"></video>
+        <article
+            v-for="l in visible"
+            :key="l.id"
+            class="dl-card"
+            :class="{ off: !l.is_active }"
+        >
+            <button
+                type="button"
+                class="dl-thumb"
+                :aria-label="`Preview ${l.title}`"
+                @click="preview = l"
+            >
+                <img
+                    v-if="l.thumbnail_url"
+                    :src="l.thumbnail_url"
+                    alt=""
+                    loading="lazy"
+                />
+                <video
+                    v-else-if="isDirectVideo(l.media_url)"
+                    :src="`${l.media_url}#t=1`"
+                    preload="metadata"
+                    muted
+                    playsinline
+                    tabindex="-1"
+                ></video>
                 <span class="dl-play"><PhPlay weight="fill" /></span>
-                <span class="dl-status" :class="l.is_active ? 'live' : 'hid'">{{ l.is_active ? 'Live' : 'Hidden' }}</span>
+                <span class="dl-status" :class="l.is_active ? 'live' : 'hid'">{{
+                    l.is_active ? 'Live' : 'Hidden'
+                }}</span>
                 <span v-if="l.duration" class="dl-dur">{{ l.duration }}</span>
             </button>
-            <button type="button" class="dl-star" :class="{ on: l.is_featured }" :title="l.is_featured ? 'Featured. Click to remove.' : 'Click to feature'" :aria-label="l.is_featured ? 'Remove from featured' : 'Make featured'" @click="feature(l)">
+            <button
+                type="button"
+                class="dl-star"
+                :class="{ on: l.is_featured }"
+                :title="
+                    l.is_featured
+                        ? 'Featured. Click to remove.'
+                        : 'Click to feature'
+                "
+                :aria-label="
+                    l.is_featured ? 'Remove from featured' : 'Make featured'
+                "
+                @click="feature(l)"
+            >
                 <PhStar :weight="l.is_featured ? 'fill' : 'regular'" />
             </button>
             <div class="dl-body">
                 <div class="dl-tags">
-                    <span v-if="l.level" class="a-pill pink">{{ l.level }}</span>
-                    <span v-if="l.is_featured" class="a-pill yellow">Featured</span>
+                    <span v-if="l.level" class="a-pill pink">{{
+                        l.level
+                    }}</span>
+                    <span v-if="l.is_featured" class="a-pill yellow"
+                        >Featured</span
+                    >
                 </div>
                 <h3>{{ l.title }}</h3>
                 <p>{{ l.description || 'No description yet.' }}</p>
             </div>
             <div class="dl-foot">
-                <span class="dl-views"><PhEye /> {{ l.views_count }} plays</span>
+                <span class="dl-views"
+                    ><PhEye /> {{ l.views_count }} plays</span
+                >
                 <div class="dl-tools">
-                    <label class="sf-switch" :title="l.is_active ? 'Live on the website. Click to hide.' : 'Hidden. Click to show.'">
-                        <input type="checkbox" role="switch" :checked="l.is_active" @change="toggle(l)" />
-                        <span class="sf-track"><span class="sf-thumb"></span></span>
+                    <label
+                        class="sf-switch"
+                        :title="
+                            l.is_active
+                                ? 'Live on the website. Click to hide.'
+                                : 'Hidden. Click to show.'
+                        "
+                    >
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            :checked="l.is_active"
+                            @change="toggle(l)"
+                        />
+                        <span class="sf-track"
+                            ><span class="sf-thumb"></span
+                        ></span>
                     </label>
-                    <button type="button" class="a-btn ghost sm icon" :aria-label="`Edit ${l.title}`" @click="edit(l)"><PhPencilSimple /></button>
-                    <button type="button" class="a-btn ghost sm icon danger" :aria-label="`Delete ${l.title}`" @click="remove(l)"><PhTrash /></button>
+                    <button
+                        type="button"
+                        class="a-btn ghost sm icon"
+                        :aria-label="`Edit ${l.title}`"
+                        @click="edit(l)"
+                    >
+                        <PhPencilSimple />
+                    </button>
+                    <button
+                        type="button"
+                        class="a-btn ghost sm icon danger"
+                        :aria-label="`Delete ${l.title}`"
+                        @click="remove(l)"
+                    >
+                        <PhTrash />
+                    </button>
                 </div>
             </div>
         </article>
@@ -292,36 +451,96 @@ onMounted(async () => {
                     </header>
                     <div class="sf-grid">
                         <div class="sf-field">
-                            <label for="dl-t">Title <span class="sf-lang">EN</span> <span class="sf-req">Required</span></label>
-                            <input id="dl-t" v-model="form.title" class="a-input" :class="{ 'sf-invalid': form.errors.title }" placeholder="e.g. Ordering Coffee Like A Londoner" />
-                            <span v-if="form.errors.title" class="a-error">{{ form.errors.title }}</span>
+                            <label for="dl-t"
+                                >Title <span class="sf-lang">EN</span>
+                                <span class="sf-req">Required</span></label
+                            >
+                            <input
+                                id="dl-t"
+                                v-model="form.title"
+                                class="a-input"
+                                :class="{ 'sf-invalid': form.errors.title }"
+                                placeholder="e.g. Ordering Coffee Like A Londoner"
+                            />
+                            <span v-if="form.errors.title" class="a-error">{{
+                                form.errors.title
+                            }}</span>
                         </div>
                         <div class="sf-field">
-                            <label for="dl-tp">Title <span class="sf-lang">PL</span> <span class="sf-opt">Optional</span></label>
-                            <input id="dl-tp" v-model="form.title_pl" class="a-input" placeholder="Polski tytuł" />
+                            <label for="dl-tp"
+                                >Title <span class="sf-lang">PL</span>
+                                <span class="sf-opt">Optional</span></label
+                            >
+                            <input
+                                id="dl-tp"
+                                v-model="form.title_pl"
+                                class="a-input"
+                                placeholder="Polski tytuł"
+                            />
                         </div>
                     </div>
                     <div class="sf-grid">
                         <div class="sf-field">
-                            <label for="dl-d">Short description <span class="sf-lang">EN</span> <span class="sf-opt">Optional</span></label>
-                            <textarea id="dl-d" v-model="form.description" class="a-input" rows="2" placeholder="What will they learn in this lesson?"></textarea>
+                            <label for="dl-d"
+                                >Short description
+                                <span class="sf-lang">EN</span>
+                                <span class="sf-opt">Optional</span></label
+                            >
+                            <textarea
+                                id="dl-d"
+                                v-model="form.description"
+                                class="a-input"
+                                rows="2"
+                                placeholder="What will they learn in this lesson?"
+                            ></textarea>
                         </div>
                         <div class="sf-field">
-                            <label for="dl-dp">Short description <span class="sf-lang">PL</span> <span class="sf-opt">Optional</span></label>
-                            <textarea id="dl-dp" v-model="form.description_pl" class="a-input" rows="2" placeholder="Krótki opis po polsku"></textarea>
+                            <label for="dl-dp"
+                                >Short description
+                                <span class="sf-lang">PL</span>
+                                <span class="sf-opt">Optional</span></label
+                            >
+                            <textarea
+                                id="dl-dp"
+                                v-model="form.description_pl"
+                                class="a-input"
+                                rows="2"
+                                placeholder="Krótki opis po polsku"
+                            ></textarea>
                         </div>
                     </div>
                     <div class="sf-grid">
                         <div class="sf-field">
                             <label for="dl-l">Level</label>
-                            <select id="dl-l" v-model="form.level" class="a-input">
-                                <option v-for="lv in levels" :key="lv" :value="lv">{{ lv }}</option>
+                            <select
+                                id="dl-l"
+                                v-model="form.level"
+                                class="a-input"
+                            >
+                                <option
+                                    v-for="lv in levels"
+                                    :key="lv"
+                                    :value="lv"
+                                >
+                                    {{ lv }}
+                                </option>
                             </select>
                         </div>
                         <div class="sf-field">
-                            <label for="dl-du">Video length <span class="sf-opt">Optional</span></label>
-                            <input id="dl-du" v-model="form.duration" class="a-input" placeholder="2:30" />
-                            <span class="sf-hint">Filled in automatically from your video. For a YouTube link, type it like 2:30.</span>
+                            <label for="dl-du"
+                                >Video length
+                                <span class="sf-opt">Optional</span></label
+                            >
+                            <input
+                                id="dl-du"
+                                v-model="form.duration"
+                                class="a-input"
+                                placeholder="2:30"
+                            />
+                            <span class="sf-hint"
+                                >Filled in automatically from your video. For a
+                                YouTube link, type it like 2:30.</span
+                            >
                         </div>
                     </div>
                 </section>
@@ -341,24 +560,65 @@ onMounted(async () => {
                         </div>
                         <div class="sf-cover-fields">
                             <div class="sf-field">
-                                <label for="dl-thumb-file">Upload a picture</label>
-                                <input id="dl-thumb-file" type="file" accept=".png,.jpg,.jpeg,.svg,.tif,.tiff,image/png,image/jpeg,image/svg+xml,image/tiff" class="sf-file" @change="setThumbFile" />
-                                <span class="sf-hint">PNG, JPG, SVG or TIFF, up to 10 MB.</span>
+                                <label for="dl-thumb-file"
+                                    >Upload a picture</label
+                                >
+                                <input
+                                    id="dl-thumb-file"
+                                    type="file"
+                                    accept=".png,.jpg,.jpeg,.svg,.tif,.tiff,image/png,image/jpeg,image/svg+xml,image/tiff"
+                                    class="sf-file"
+                                    @change="setThumbFile"
+                                />
+                                <span class="sf-hint"
+                                    >PNG, JPG, SVG or TIFF, up to 10 MB.</span
+                                >
                             </div>
                             <div class="sf-field">
-                                <label for="dl-thumb">Or paste a picture link <span class="sf-opt">Optional</span></label>
-                                <input id="dl-thumb" v-model="form.thumbnail_url" class="a-input" placeholder="https://…" />
+                                <label for="dl-thumb"
+                                    >Or paste a picture link
+                                    <span class="sf-opt">Optional</span></label
+                                >
+                                <input
+                                    id="dl-thumb"
+                                    v-model="form.thumbnail_url"
+                                    class="a-input"
+                                    placeholder="https://…"
+                                />
                             </div>
                             <div class="dl-cover-btns">
-                                <button type="button" class="a-btn sm" @click="maker = true">
+                                <button
+                                    type="button"
+                                    class="a-btn sm"
+                                    @click="maker = true"
+                                >
                                     <PhPaintBrushBroad /> Make A Cover
                                 </button>
-                                <button type="button" class="a-btn sm" :disabled="coverBusy" @click="coverFromVideo()">
-                                    <PhMagicWand /> {{ coverBusy ? 'Taking picture…' : 'Use A Frame From The Video' }}
+                                <button
+                                    type="button"
+                                    class="a-btn sm"
+                                    :disabled="coverBusy"
+                                    @click="coverFromVideo()"
+                                >
+                                    <PhMagicWand />
+                                    {{
+                                        coverBusy
+                                            ? 'Taking picture…'
+                                            : 'Use A Frame From The Video'
+                                    }}
                                 </button>
-                                <button v-if="coverSrc" type="button" class="sf-linkbtn" @click="clearCover">Remove Picture</button>
+                                <button
+                                    v-if="coverSrc"
+                                    type="button"
+                                    class="sf-linkbtn"
+                                    @click="clearCover"
+                                >
+                                    Remove Picture
+                                </button>
                             </div>
-                            <span v-if="coverNote" class="sf-hint">{{ coverNote }}</span>
+                            <span v-if="coverNote" class="sf-hint">{{
+                                coverNote
+                            }}</span>
                         </div>
                     </div>
                 </section>
@@ -374,10 +634,24 @@ onMounted(async () => {
                         </div>
                     </header>
                     <div class="sf-tabs" role="tablist">
-                        <button type="button" role="tab" :aria-selected="source === 'upload'" class="sf-tab" :class="{ on: source === 'upload' }" @click="source = 'upload'">
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="source === 'upload'"
+                            class="sf-tab"
+                            :class="{ on: source === 'upload' }"
+                            @click="source = 'upload'"
+                        >
                             <PhUploadSimple /> Upload a File
                         </button>
-                        <button type="button" role="tab" :aria-selected="source === 'link'" class="sf-tab" :class="{ on: source === 'link' }" @click="source = 'link'">
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="source === 'link'"
+                            class="sf-tab"
+                            :class="{ on: source === 'link' }"
+                            @click="source = 'link'"
+                        >
                             <PhLink /> Paste a Link
                         </button>
                     </div>
@@ -392,18 +666,35 @@ onMounted(async () => {
                             @busy="(n) => (busy += n)"
                         />
                         <span class="sf-hint">
-                            MP4, WebM or MOV, up to 100 MB. Keep this window open until it finishes.
+                            MP4, WebM or MOV, up to 100 MB. Keep this window
+                            open until it finishes.
                         </span>
-                        <div v-if="form.id && form.media_url && source === 'upload'" class="sf-current">
+                        <div
+                            v-if="
+                                form.id && form.media_url && source === 'upload'
+                            "
+                            class="sf-current"
+                        >
                             <PhCheckCircle weight="fill" />
-                            A video is already attached. Upload a new one only to replace it.
+                            A video is already attached. Upload a new one only
+                            to replace it.
                         </div>
                         <div class="sf-field sf-store">
                             <label for="dl-store">Save the file to</label>
-                            <select id="dl-store" v-model="form.storage_provider" class="a-input">
-                                <option value="local">This website's server</option>
+                            <select
+                                id="dl-store"
+                                v-model="form.storage_provider"
+                                class="a-input"
+                            >
+                                <option value="local">
+                                    This website's server
+                                </option>
                                 <option value="cloudflare">
-                                    Cloudflare storage{{ r2Configured ? ' (ready)' : ' (set up in Settings first)' }}
+                                    Cloudflare storage{{
+                                        r2Configured
+                                            ? ' (ready)'
+                                            : ' (set up in Settings first)'
+                                    }}
                                 </option>
                             </select>
                         </div>
@@ -411,11 +702,21 @@ onMounted(async () => {
                     <div v-show="source === 'link'" class="sf-pane">
                         <div class="sf-field">
                             <label for="dl-media">Link to the video</label>
-                            <input id="dl-media" v-model="form.media_url" class="a-input" placeholder="https://www.youtube.com/watch?v=…" />
-                            <span class="sf-hint">Works with YouTube, Vimeo, Instagram, TikTok and Snapchat links.</span>
+                            <input
+                                id="dl-media"
+                                v-model="form.media_url"
+                                class="a-input"
+                                placeholder="https://www.youtube.com/watch?v=…"
+                            />
+                            <span class="sf-hint"
+                                >Works with YouTube, Vimeo, Instagram, TikTok
+                                and Snapchat links.</span
+                            >
                         </div>
                     </div>
-                    <span v-if="form.errors.media_url" class="a-error">{{ form.errors.media_url }}</span>
+                    <span v-if="form.errors.media_url" class="a-error">{{
+                        form.errors.media_url
+                    }}</span>
                 </section>
 
                 <section class="sf-section">
@@ -431,12 +732,21 @@ onMounted(async () => {
                             <PhStar weight="duotone" />
                             <span>
                                 <strong>Feature this lesson</strong>
-                                <small>Shows it first, as the big lesson at the top.</small>
+                                <small
+                                    >Shows it first, as the big lesson at the
+                                    top.</small
+                                >
                             </span>
                         </span>
                         <span class="sf-switch">
-                            <input v-model="form.is_featured" type="checkbox" role="switch" />
-                            <span class="sf-track"><span class="sf-thumb"></span></span>
+                            <input
+                                v-model="form.is_featured"
+                                type="checkbox"
+                                role="switch"
+                            />
+                            <span class="sf-track"
+                                ><span class="sf-thumb"></span
+                            ></span>
                         </span>
                     </label>
                     <label class="sf-switch-row">
@@ -444,43 +754,89 @@ onMounted(async () => {
                             <PhEye weight="duotone" />
                             <span>
                                 <strong>Show on the website</strong>
-                                <small>Turn off to hide it without deleting.</small>
+                                <small
+                                    >Turn off to hide it without
+                                    deleting.</small
+                                >
                             </span>
                         </span>
                         <span class="sf-switch">
-                            <input v-model="form.is_active" type="checkbox" role="switch" />
-                            <span class="sf-track"><span class="sf-thumb"></span></span>
+                            <input
+                                v-model="form.is_active"
+                                type="checkbox"
+                                role="switch"
+                            />
+                            <span class="sf-track"
+                                ><span class="sf-thumb"></span
+                            ></span>
                         </span>
                     </label>
                 </section>
             </div>
 
-            <div v-if="form.processing && form.progress" class="sf-progress sf-full">
+            <div
+                v-if="form.processing && form.progress"
+                class="sf-progress sf-full"
+            >
                 <div class="sf-progress-top">
                     <span>Saving…</span>
                     <span>{{ form.progress.percentage }}%</span>
                 </div>
-                <div class="sf-bar"><span :style="{ width: `${form.progress.percentage}%` }"></span></div>
+                <div class="sf-bar">
+                    <span
+                        :style="{ width: `${form.progress.percentage}%` }"
+                    ></span>
+                </div>
             </div>
             <p v-if="busy > 0" class="sf-note sf-full">
-                <PhInfo /> Your video is still uploading. You can publish as soon as it finishes.
+                <PhInfo /> Your video is still uploading. You can publish as
+                soon as it finishes.
             </p>
         </form>
         <template #foot>
-            <button type="button" class="a-btn" @click="open = false">Cancel</button>
-            <button type="submit" form="demo-form" class="a-btn primary" :disabled="form.processing || busy > 0">
-                {{ form.processing ? 'Publishing…' : busy > 0 ? 'Uploading Video…' : form.id ? 'Save Changes' : 'Publish Lesson' }}
+            <button type="button" class="a-btn" @click="open = false">
+                Cancel
+            </button>
+            <button
+                type="submit"
+                form="demo-form"
+                class="a-btn primary"
+                :disabled="form.processing || busy > 0"
+            >
+                {{
+                    form.processing
+                        ? 'Publishing…'
+                        : busy > 0
+                          ? 'Uploading Video…'
+                          : form.id
+                            ? 'Save Changes'
+                            : 'Publish Lesson'
+                }}
             </button>
         </template>
     </AdmModal>
 
     <AdmModal :open="maker" title="Cover Maker" wide @close="maker = false">
-        <ThumbnailMaker v-if="maker" mode="picker" :initial-text="form.title" @use="madeCover" />
+        <ThumbnailMaker
+            v-if="maker"
+            mode="picker"
+            :initial-text="form.title"
+            @use="madeCover"
+        />
     </AdmModal>
 
-    <AdmModal :open="!!preview" :title="preview?.title || 'Preview'" wide @close="preview = null">
+    <AdmModal
+        :open="!!preview"
+        :title="preview?.title || 'Preview'"
+        wide
+        @close="preview = null"
+    >
         <div v-if="preview" class="dl-preview">
-            <MediaPlayer :src="preview.media_url" :poster="preview.thumbnail_url || ''" :autoplay="true" />
+            <MediaPlayer
+                :src="preview.media_url"
+                :poster="preview.thumbnail_url || ''"
+                :autoplay="true"
+            />
             <p v-if="preview.description">{{ preview.description }}</p>
         </div>
     </AdmModal>
@@ -749,7 +1105,11 @@ onMounted(async () => {
     gap: 6px;
     padding: 14px 8px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--a-pink-soft), var(--a-yellow-soft));
+    background: linear-gradient(
+        135deg,
+        var(--a-pink-soft),
+        var(--a-yellow-soft)
+    );
     text-align: center;
 }
 .sf-bubble {
@@ -757,7 +1117,12 @@ onMounted(async () => {
     height: 96px;
     padding: 4px;
     border-radius: 50%;
-    background: linear-gradient(45deg, var(--a-yellow), var(--a-pink) 60%, #9b1fd1);
+    background: linear-gradient(
+        45deg,
+        var(--a-yellow),
+        var(--a-pink) 60%,
+        #9b1fd1
+    );
     box-shadow: 0 6px 16px rgba(224, 6, 122, 0.2);
 }
 .sf-bubble.trending {
@@ -966,96 +1331,335 @@ onMounted(async () => {
     border-radius: 18px;
     background: var(--a-surface);
 }
-.dl-stat strong { display: block; font-size: 26px; line-height: 1; font-weight: 800; }
-.dl-stat small { color: var(--a-muted); font-size: 12.5px; font-weight: 600; }
+.dl-stat strong {
+    display: block;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 800;
+}
+.dl-stat small {
+    color: var(--a-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+}
 .dl-stat .ic {
-    display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; font-size: 24px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 24px;
 }
-.ic.pink { background: #ffe3f1; color: var(--a-pink); }
-.ic.green { background: #dcf7e8; color: #0b8a4b; }
-.ic.grey { background: #ececf1; color: #6b6573; }
-.ic.yellow { background: #fff1b8; color: #8a6700; }
+.ic.pink {
+    background: #ffe3f1;
+    color: var(--a-pink);
+}
+.ic.green {
+    background: #dcf7e8;
+    color: #0b8a4b;
+}
+.ic.grey {
+    background: #ececf1;
+    color: #6b6573;
+}
+.ic.yellow {
+    background: #fff1b8;
+    color: #8a6700;
+}
 
-.dl-tools-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.dl-tools-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
 .dl-search {
-    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; max-width: 420px; height: 44px; padding: 0 14px;
-    border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-surface); color: var(--a-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 420px;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--a-line);
+    border-radius: 999px;
+    background: var(--a-surface);
+    color: var(--a-muted);
 }
-.dl-search:focus-within { border-color: var(--a-pink); box-shadow: 0 0 0 3px rgba(224, 6, 122, 0.12); }
-.dl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--a-ink); }
-.dl-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--a-surface); border: 1px solid var(--a-line); }
+.dl-search:focus-within {
+    border-color: var(--a-pink);
+    box-shadow: 0 0 0 3px rgba(224, 6, 122, 0.12);
+}
+.dl-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--a-ink);
+}
+.dl-seg {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--a-surface);
+    border: 1px solid var(--a-line);
+}
 .dl-seg button {
-    padding: 8px 18px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
-    font: inherit; font-size: 13.5px; font-weight: 700; color: var(--a-muted);
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--a-muted);
 }
-.dl-seg button.on { background: var(--a-ink, #17151b); color: #fff; }
+.dl-seg button.on {
+    background: var(--a-ink, #17151b);
+    color: #fff;
+}
 
 .dl-empty {
-    max-width: 560px; margin: 30px auto; padding: 40px 28px; text-align: center;
-    border: 2px dashed var(--a-line); border-radius: 24px; background: var(--a-surface);
+    max-width: 560px;
+    margin: 30px auto;
+    padding: 40px 28px;
+    text-align: center;
+    border: 2px dashed var(--a-line);
+    border-radius: 24px;
+    background: var(--a-surface);
 }
 .dl-empty-ic {
-    display: inline-grid; place-items: center; width: 84px; height: 84px; margin-bottom: 12px; border-radius: 50%;
-    background: #ffe3f1; color: var(--a-pink); font-size: 42px;
+    display: inline-grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: #ffe3f1;
+    color: var(--a-pink);
+    font-size: 42px;
 }
-.dl-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
-.dl-empty p { margin: 0 0 18px; color: var(--a-muted); line-height: 1.55; }
-.dl-none { padding: 30px; text-align: center; color: var(--a-muted); }
+.dl-empty h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+}
+.dl-empty p {
+    margin: 0 0 18px;
+    color: var(--a-muted);
+    line-height: 1.55;
+}
+.dl-none {
+    padding: 30px;
+    text-align: center;
+    color: var(--a-muted);
+}
 
-.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.dl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
 .dl-card {
-    position: relative; display: flex; flex-direction: column; overflow: hidden;
-    border: 1px solid var(--a-line); border-radius: 20px; background: var(--a-surface);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--a-line);
+    border-radius: 20px;
+    background: var(--a-surface);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
-.dl-card:hover { transform: translateY(-3px); box-shadow: 0 20px 36px -20px rgba(23, 21, 27, 0.4); }
-.dl-card.off .dl-thumb { filter: grayscale(0.85); opacity: 0.8; }
+.dl-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 36px -20px rgba(23, 21, 27, 0.4);
+}
+.dl-card.off .dl-thumb {
+    filter: grayscale(0.85);
+    opacity: 0.8;
+}
 .dl-thumb {
-    position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; overflow: hidden;
-    aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--a-pink), #ff7ab8 55%, #ffd21f);
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, var(--a-pink), #ff7ab8 55%, #ffd21f);
 }
-.dl-thumb img, .dl-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.dl-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.45)); }
+.dl-thumb img,
+.dl-thumb video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+.dl-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.45));
+}
 .dl-play {
-    position: absolute; z-index: 2; left: 50%; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; margin: -28px 0 0 -28px;
-    border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: var(--a-pink); font-size: 24px;
-    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5); transition: transform 0.2s ease;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--a-pink);
+    font-size: 24px;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s ease;
 }
-.dl-thumb:hover .dl-play { transform: scale(1.1); }
+.dl-thumb:hover .dl-play {
+    transform: scale(1.1);
+}
 .dl-status {
-    position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-    letter-spacing: 0.04em; text-transform: uppercase;
+    position: absolute;
+    z-index: 2;
+    left: 12px;
+    top: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
-.dl-status.live { background: #0b8a4b; color: #fff; }
-.dl-status.hid { background: #3b3644; color: #fff; }
+.dl-status.live {
+    background: #0b8a4b;
+    color: #fff;
+}
+.dl-status.hid {
+    background: #3b3644;
+    color: #fff;
+}
 .dl-dur {
-    position: absolute; z-index: 2; right: 12px; bottom: 12px; padding: 3px 10px; border-radius: 8px;
-    background: rgba(23, 21, 27, 0.85); color: #fff; font-size: 12.5px; font-weight: 700;
+    position: absolute;
+    z-index: 2;
+    right: 12px;
+    bottom: 12px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: rgba(23, 21, 27, 0.85);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
 }
 .dl-star {
-    position: absolute; z-index: 3; right: 12px; top: 12px; display: grid; place-items: center; width: 36px; height: 36px;
-    border: 0; border-radius: 50%; cursor: pointer; background: rgba(255, 255, 255, 0.92); color: #6b6573; font-size: 19px;
+    position: absolute;
+    z-index: 3;
+    right: 12px;
+    top: 12px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.92);
+    color: #6b6573;
+    font-size: 19px;
     transition: transform 0.15s ease;
 }
-.dl-star:hover { transform: scale(1.12); }
-.dl-star.on { background: #ffd21f; color: #17151b; }
-.dl-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 14px 18px 12px; }
-.dl-tags { display: flex; gap: 6px; flex-wrap: wrap; min-height: 22px; }
-.dl-body h3 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 800; }
+.dl-star:hover {
+    transform: scale(1.12);
+}
+.dl-star.on {
+    background: #ffd21f;
+    color: #17151b;
+}
+.dl-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 18px 12px;
+}
+.dl-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 22px;
+}
+.dl-body h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 800;
+}
 .dl-body p {
-    margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--a-muted);
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--a-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 .dl-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 10px 14px 12px 18px; border-top: 1px solid var(--a-line); font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px 12px 18px;
+    border-top: 1px solid var(--a-line);
+    font-size: 12.5px;
 }
-.dl-views { display: inline-flex; align-items: center; gap: 5px; color: var(--a-muted); font-weight: 600; }
-.dl-tools { display: flex; align-items: center; gap: 6px; }
-.dl-preview { display: flex; flex-direction: column; gap: 12px; }
-.dl-preview p { margin: 0; color: var(--a-muted); line-height: 1.55; }
-.dl-cover-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-@media (max-width: 820px) { .dl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dl-views {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--a-muted);
+    font-weight: 600;
+}
+.dl-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.dl-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.dl-preview p {
+    margin: 0;
+    color: var(--a-muted);
+    line-height: 1.55;
+}
+.dl-cover-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+@media (max-width: 820px) {
+    .dl-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
 .dl-cover-prev {
     position: relative;

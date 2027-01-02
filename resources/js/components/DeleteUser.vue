@@ -29,13 +29,20 @@ const passwordInput = useTemplateRef('passwordInput');
         <header class="sx-card-head">
             <h2>{{ L('Delete account', 'Usuń konto') }}</h2>
             <p>
-                {{ L('Permanently remove your account and sign-in. This cannot be undone.', 'Trwale usuń swoje konto i dostęp. Tej operacji nie można cofnąć.') }}
+                {{
+                    L(
+                        'Permanently remove your account and sign-in. This cannot be undone.',
+                        'Trwale usuń swoje konto i dostęp. Tej operacji nie można cofnąć.',
+                    )
+                }}
             </p>
         </header>
         <div class="sx-actions">
             <Dialog>
                 <DialogTrigger as-child>
-                    <Button variant="destructive" data-test="delete-user-button"
+                    <Button
+                        variant="destructive"
+                        data-test="delete-user-button"
                         >{{ L('Delete Account', 'Usuń konto') }}</Button
                     >
                 </DialogTrigger>
@@ -51,11 +58,19 @@ const passwordInput = useTemplateRef('passwordInput');
                         v-slot="{ errors, processing, reset, clearErrors }"
                     >
                         <DialogHeader class="space-y-3">
-                            <DialogTitle
-                                >{{ L('Are you sure you want to delete your account?', 'Czy na pewno chcesz usunąć konto?') }}</DialogTitle
-                            >
+                            <DialogTitle>{{
+                                L(
+                                    'Are you sure you want to delete your account?',
+                                    'Czy na pewno chcesz usunąć konto?',
+                                )
+                            }}</DialogTitle>
                             <DialogDescription>
-                                {{ L('Your account and sign-in will be removed for good. Enter your password to confirm.', 'Twoje konto i dostęp zostaną trwale usunięte. Wpisz hasło, aby potwierdzić.') }}
+                                {{
+                                    L(
+                                        'Your account and sign-in will be removed for good. Enter your password to confirm.',
+                                        'Twoje konto i dostęp zostaną trwale usunięte. Wpisz hasło, aby potwierdzić.',
+                                    )
+                                }}
                             </DialogDescription>
                         </DialogHeader>
 

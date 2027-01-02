@@ -52,7 +52,7 @@ class StudentDashboardController extends Controller
                 ->map(fn (BankPayment $b) => [
                     'id' => 'bank-'.$b->id,
                     'kind' => 'bank',
-                    'title' => $b->package?->name ?? '',
+                    'title' => $b->package->name ?? '',
                     'amount' => $b->amount,
                     'currency' => $b->currency,
                     'date' => $b->paid_on->toDateString(),

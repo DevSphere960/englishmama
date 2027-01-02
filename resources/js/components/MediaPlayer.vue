@@ -63,7 +63,8 @@ watch(
 );
 
 const shape = computed<'wide' | 'tall' | 'square'>(() => {
-    if (parsed.value.kind === 'iframe') return embedIsTall.value ? 'tall' : 'wide';
+    if (parsed.value.kind === 'iframe')
+        return embedIsTall.value ? 'tall' : 'wide';
     if (ratio.value < 0.85) return 'tall';
     if (ratio.value < 1.15) return 'square';
     return 'wide';
@@ -91,7 +92,9 @@ onMounted(() => {
 });
 
 const stageStyle = computed(() => ({
-    '--mp-ratio': String(shape.value === 'wide' ? stageRatio.value : ratio.value),
+    '--mp-ratio': String(
+        shape.value === 'wide' ? stageRatio.value : ratio.value,
+    ),
 }));
 
 const backdrop = computed(() =>
@@ -103,7 +106,10 @@ const backdrop = computed(() =>
     <div
         v-if="parsed.src"
         class="mp-stage"
-        :class="[`mp-${shape}`, { 'mp-ready': ready, 'mp-embed': parsed.kind === 'iframe' }]"
+        :class="[
+            `mp-${shape}`,
+            { 'mp-ready': ready, 'mp-embed': parsed.kind === 'iframe' },
+        ]"
         :style="stageStyle"
     >
         <!-- soft blurred picture behind the video, so empty space looks designed -->
@@ -145,8 +151,18 @@ const backdrop = computed(() =>
         </div>
 
         <div v-if="failed" class="mp-error" role="alert">
-            <strong>{{ L("This video can't be played right now", 'Ten film nie jest teraz dostępny') }}</strong>
-            <span>{{ L('Please try again in a moment.', 'Spróbuj ponownie za chwilę.') }}</span>
+            <strong>{{
+                L(
+                    "This video can't be played right now",
+                    'Ten film nie jest teraz dostępny',
+                )
+            }}</strong>
+            <span>{{
+                L(
+                    'Please try again in a moment.',
+                    'Spróbuj ponownie za chwilę.',
+                )
+            }}</span>
         </div>
     </div>
 </template>
@@ -188,8 +204,16 @@ const backdrop = computed(() =>
     inset: -24px;
     z-index: -1;
     background:
-        radial-gradient(circle at 25% 20%, rgba(224, 6, 122, 0.35), transparent 55%),
-        radial-gradient(circle at 80% 85%, rgba(255, 196, 0, 0.18), transparent 50%),
+        radial-gradient(
+            circle at 25% 20%,
+            rgba(224, 6, 122, 0.35),
+            transparent 55%
+        ),
+        radial-gradient(
+            circle at 80% 85%,
+            rgba(255, 196, 0, 0.18),
+            transparent 50%
+        ),
         #15111d;
     background-size: cover;
     background-position: center;

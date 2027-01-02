@@ -99,12 +99,67 @@ const save = () =>
     });
 
 /* Live preview: an A4-shaped box scaled from PDF points */
-type Preset = { key: string; name: string; hint: string; values: { layout: 'tiled' | 'center'; opacity: number; font_size: number; angle: number; spacing: number } };
+type Preset = {
+    key: string;
+    name: string;
+    hint: string;
+    values: {
+        layout: 'tiled' | 'center';
+        opacity: number;
+        font_size: number;
+        angle: number;
+        spacing: number;
+    };
+};
 const PRESETS: Preset[] = [
-    { key: 'light', name: 'Light', hint: 'Soft and unobtrusive', values: { layout: 'tiled', opacity: 12, font_size: 30, angle: 45, spacing: 55 } },
-    { key: 'balanced', name: 'Balanced', hint: 'Recommended for most worksheets', values: { layout: 'tiled', opacity: 18, font_size: 34, angle: 45, spacing: 40 } },
-    { key: 'bold', name: 'Bold', hint: 'Hard to miss, harder to remove', values: { layout: 'tiled', opacity: 32, font_size: 40, angle: 45, spacing: 30 } },
-    { key: 'stamp', name: 'One Big Stamp', hint: 'A single large mark in the middle', values: { layout: 'center', opacity: 20, font_size: 40, angle: 35, spacing: 40 } },
+    {
+        key: 'light',
+        name: 'Light',
+        hint: 'Soft and unobtrusive',
+        values: {
+            layout: 'tiled',
+            opacity: 12,
+            font_size: 30,
+            angle: 45,
+            spacing: 55,
+        },
+    },
+    {
+        key: 'balanced',
+        name: 'Balanced',
+        hint: 'Recommended for most worksheets',
+        values: {
+            layout: 'tiled',
+            opacity: 18,
+            font_size: 34,
+            angle: 45,
+            spacing: 40,
+        },
+    },
+    {
+        key: 'bold',
+        name: 'Bold',
+        hint: 'Hard to miss, harder to remove',
+        values: {
+            layout: 'tiled',
+            opacity: 32,
+            font_size: 40,
+            angle: 45,
+            spacing: 30,
+        },
+    },
+    {
+        key: 'stamp',
+        name: 'One Big Stamp',
+        hint: 'A single large mark in the middle',
+        values: {
+            layout: 'center',
+            opacity: 20,
+            font_size: 40,
+            angle: 35,
+            spacing: 40,
+        },
+    },
 ];
 const applyPreset = (pr: Preset) => Object.assign(form, pr.values);
 const activePreset = computed(
@@ -115,7 +170,8 @@ const activePreset = computed(
                 pr.values.opacity === form.opacity &&
                 pr.values.font_size === form.font_size &&
                 pr.values.angle === form.angle &&
-                (form.layout === 'center' || pr.values.spacing === form.spacing),
+                (form.layout === 'center' ||
+                    pr.values.spacing === form.spacing),
         )?.key ?? 'custom',
 );
 const SWATCHES = [
@@ -127,18 +183,28 @@ const SWATCHES = [
     { name: 'Charcoal', value: '#3f3a46' },
 ];
 const isCustomColor = computed(
-    () => !SWATCHES.some((c) => c.value.toLowerCase() === String(form.color).toLowerCase()),
+    () =>
+        !SWATCHES.some(
+            (c) => c.value.toLowerCase() === String(form.color).toLowerCase(),
+        ),
 );
 const showMore = ref(false);
 
 /** Mini preview used on the style cards */
 const thumbStyle = (v: Preset['values']) => {
     const f = v.font_size * 0.2 * (v.layout === 'center' ? 1.8 : 1);
-    return { fontSize: `${f}px`, opacity: Math.min(0.9, v.opacity / 100 + 0.12), transform: `translate(-50%, -50%) rotate(${-v.angle}deg)`, gap: `${3 + v.spacing * 0.05}px` };
+    return {
+        fontSize: `${f}px`,
+        opacity: Math.min(0.9, v.opacity / 100 + 0.12),
+        transform: `translate(-50%, -50%) rotate(${-v.angle}deg)`,
+        gap: `${3 + v.spacing * 0.05}px`,
+    };
 };
 
 const SCALE = 0.62; // preview px per PDF point
-const stampFont = computed(() => form.font_size * SCALE * (form.layout === 'center' ? 1.8 : 1));
+const stampFont = computed(
+    () => form.font_size * SCALE * (form.layout === 'center' ? 1.8 : 1),
+);
 const tileCount = computed(() => (form.layout === 'center' ? 1 : 60));
 const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
 </script>
@@ -157,7 +223,9 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
             </p>
         </div>
         <div class="a-head-actions">
-            <Link href="/coach/sign-pdf" class="a-btn yellow"><PhSignature /> Sign a PDF</Link>
+            <Link href="/coach/sign-pdf" class="a-btn yellow"
+                ><PhSignature /> Sign a PDF</Link
+            >
         </div>
     </div>
 
@@ -175,14 +243,33 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                 <div class="sg-two">
                     <div class="sg-field">
                         <label for="sg-text">Your name or brand</label>
-                        <input id="sg-text" v-model="form.text" class="a-input" maxlength="60" required placeholder="EnglishMama" />
-                        <span v-if="form.errors.text" class="a-error">{{ form.errors.text }}</span>
+                        <input
+                            id="sg-text"
+                            v-model="form.text"
+                            class="a-input"
+                            maxlength="60"
+                            required
+                            placeholder="EnglishMama"
+                        />
+                        <span v-if="form.errors.text" class="a-error">{{
+                            form.errors.text
+                        }}</span>
                     </div>
                     <div class="sg-field">
                         <label for="sg-url">Your website</label>
-                        <input id="sg-url" v-model="form.url" class="a-input" placeholder="https://englishmama.network" />
-                        <span class="sg-hint">Printed under your name. Readers can click it.</span>
-                        <span v-if="form.errors.url" class="a-error">{{ form.errors.url }}</span>
+                        <input
+                            id="sg-url"
+                            v-model="form.url"
+                            class="a-input"
+                            placeholder="https://englishmama.network"
+                        />
+                        <span class="sg-hint"
+                            >Printed under your name. Readers can click
+                            it.</span
+                        >
+                        <span v-if="form.errors.url" class="a-error">{{
+                            form.errors.url
+                        }}</span>
                     </div>
                 </div>
 
@@ -190,26 +277,50 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                     <label>Your logo <small>optional</small></label>
                     <div class="sg-logo">
                         <span class="sg-logo-box">
-                            <img v-if="logoSrc" :src="logoSrc" alt="Logo preview" />
+                            <img
+                                v-if="logoSrc"
+                                :src="logoSrc"
+                                alt="Logo preview"
+                            />
                             <PhImage v-else weight="duotone" />
                         </span>
                         <div class="sg-logo-actions">
                             <label class="a-btn sm">
-                                <PhUploadSimple /> {{ logoSrc ? 'Change Logo' : 'Upload Logo' }}
-                                <input type="file" accept="image/png,image/jpeg" class="sg-hidden" @change="onLogo" />
+                                <PhUploadSimple />
+                                {{ logoSrc ? 'Change Logo' : 'Upload Logo' }}
+                                <input
+                                    type="file"
+                                    accept="image/png,image/jpeg"
+                                    class="sg-hidden"
+                                    @change="onLogo"
+                                />
                             </label>
-                            <button v-if="logoSrc" type="button" class="a-btn ghost sm danger" @click="removeLogo">
+                            <button
+                                v-if="logoSrc"
+                                type="button"
+                                class="a-btn ghost sm danger"
+                                @click="removeLogo"
+                            >
                                 <PhTrash /> Remove
                             </button>
-                            <span class="sg-hint">PNG or JPG, up to 2 MB. It appears above your name.</span>
+                            <span class="sg-hint"
+                                >PNG or JPG, up to 2 MB. It appears above your
+                                name.</span
+                            >
                         </div>
                     </div>
                     <label v-if="logoSrc" class="sg-switch">
                         <span>Show the logo on my PDFs</span>
-                        <input v-model="form.use_logo" type="checkbox" role="switch" />
+                        <input
+                            v-model="form.use_logo"
+                            type="checkbox"
+                            role="switch"
+                        />
                         <i></i>
                     </label>
-                    <span v-if="form.errors.logo" class="a-error">{{ form.errors.logo }}</span>
+                    <span v-if="form.errors.logo" class="a-error">{{
+                        form.errors.logo
+                    }}</span>
                 </div>
             </section>
 
@@ -219,7 +330,10 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                     <span class="sg-step">2</span>
                     <div>
                         <h2>Pick a style</h2>
-                        <p>Not sure? Keep <strong>Balanced</strong>. You can change it any time.</p>
+                        <p>
+                            Not sure? Keep <strong>Balanced</strong>. You can
+                            change it any time.
+                        </p>
                     </div>
                 </header>
                 <div class="sg-presets" role="radiogroup" aria-label="Style">
@@ -233,10 +347,28 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                         :class="{ on: activePreset === pr.key }"
                         @click="applyPreset(pr)"
                     >
-                        <span class="sg-thumb" :style="{ color: form.color }" aria-hidden="true">
-                            <i v-for="n in 5" :key="n" class="sg-thumb-line" :style="{ width: `${50 + ((n * 19) % 40)}%` }"></i>
-                            <span class="sg-thumb-stamps" :style="thumbStyle(pr.values)">
-                                <b v-for="n in (pr.values.layout === 'center' ? 1 : 12)" :key="n">{{ form.text || 'Name' }}</b>
+                        <span
+                            class="sg-thumb"
+                            :style="{ color: form.color }"
+                            aria-hidden="true"
+                        >
+                            <i
+                                v-for="n in 5"
+                                :key="n"
+                                class="sg-thumb-line"
+                                :style="{ width: `${50 + ((n * 19) % 40)}%` }"
+                            ></i>
+                            <span
+                                class="sg-thumb-stamps"
+                                :style="thumbStyle(pr.values)"
+                            >
+                                <b
+                                    v-for="n in pr.values.layout === 'center'
+                                        ? 1
+                                        : 12"
+                                    :key="n"
+                                    >{{ form.text || 'Name' }}</b
+                                >
                             </span>
                         </span>
                         <strong>{{ pr.name }}</strong>
@@ -244,7 +376,8 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                     </button>
                 </div>
                 <p v-if="activePreset === 'custom'" class="sg-note">
-                    You are using your own custom settings. Pick a style above to go back to a ready-made one.
+                    You are using your own custom settings. Pick a style above
+                    to go back to a ready-made one.
                 </p>
             </section>
 
@@ -263,18 +396,33 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                         :key="c.value"
                         type="button"
                         role="radio"
-                        :aria-checked="String(form.color).toLowerCase() === c.value"
+                        :aria-checked="
+                            String(form.color).toLowerCase() === c.value
+                        "
                         class="sg-swatch"
-                        :class="{ on: String(form.color).toLowerCase() === c.value }"
+                        :class="{
+                            on: String(form.color).toLowerCase() === c.value,
+                        }"
                         :style="{ background: c.value }"
                         :title="c.name"
                         :aria-label="c.name"
                         @click="form.color = c.value"
                     >
-                        <PhCheck v-if="String(form.color).toLowerCase() === c.value" weight="bold" />
+                        <PhCheck
+                            v-if="String(form.color).toLowerCase() === c.value"
+                            weight="bold"
+                        />
                     </button>
-                    <label class="sg-swatch custom" :class="{ on: isCustomColor }" title="Pick any colour">
-                        <input v-model="form.color" type="color" aria-label="Pick any colour" />
+                    <label
+                        class="sg-swatch custom"
+                        :class="{ on: isCustomColor }"
+                        title="Pick any colour"
+                    >
+                        <input
+                            v-model="form.color"
+                            type="color"
+                            aria-label="Pick any colour"
+                        />
                         <span v-if="!isCustomColor">+</span>
                         <PhCheck v-else weight="bold" />
                     </label>
@@ -287,24 +435,44 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                     <span class="sg-step">4</span>
                     <div>
                         <h2>Add a line at the bottom?</h2>
-                        <p>A small line on every page. Readers can click it to visit your website.</p>
+                        <p>
+                            A small line on every page. Readers can click it to
+                            visit your website.
+                        </p>
                     </div>
                 </header>
                 <label class="sg-switch">
                     <span>Yes, add the bottom line</span>
-                    <input v-model="form.footer_enabled" type="checkbox" role="switch" />
+                    <input
+                        v-model="form.footer_enabled"
+                        type="checkbox"
+                        role="switch"
+                    />
                     <i></i>
                 </label>
                 <div v-if="form.footer_enabled" class="sg-field">
                     <label for="sg-foot">What should it say?</label>
-                    <input id="sg-foot" v-model="form.footer_text" class="a-input" maxlength="120" placeholder="Free resource by EnglishMama" />
-                    <span class="sg-hint">Your website address is added after these words.</span>
+                    <input
+                        id="sg-foot"
+                        v-model="form.footer_text"
+                        class="a-input"
+                        maxlength="120"
+                        placeholder="Free resource by EnglishMama"
+                    />
+                    <span class="sg-hint"
+                        >Your website address is added after these words.</span
+                    >
                 </div>
             </section>
 
             <!-- More -->
             <section class="a-card sg-card sg-more">
-                <button type="button" class="sg-more-toggle" :aria-expanded="showMore" @click="showMore = !showMore">
+                <button
+                    type="button"
+                    class="sg-more-toggle"
+                    :aria-expanded="showMore"
+                    @click="showMore = !showMore"
+                >
                     <PhSliders weight="duotone" />
                     <span>
                         <strong>Fine-tune it yourself</strong>
@@ -314,24 +482,58 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                 </button>
                 <div v-if="showMore" class="sg-sliders">
                     <div class="sg-field">
-                        <label for="sg-op">How strong <b>{{ form.opacity }}%</b></label>
-                        <input id="sg-op" v-model.number="form.opacity" type="range" min="3" max="60" />
+                        <label for="sg-op"
+                            >How strong <b>{{ form.opacity }}%</b></label
+                        >
+                        <input
+                            id="sg-op"
+                            v-model.number="form.opacity"
+                            type="range"
+                            min="3"
+                            max="60"
+                        />
                         <span class="sg-scale"><i>Faint</i><i>Strong</i></span>
                     </div>
                     <div class="sg-field">
-                        <label for="sg-size">Size <b>{{ form.font_size }}</b></label>
-                        <input id="sg-size" v-model.number="form.font_size" type="range" min="14" max="90" />
+                        <label for="sg-size"
+                            >Size <b>{{ form.font_size }}</b></label
+                        >
+                        <input
+                            id="sg-size"
+                            v-model.number="form.font_size"
+                            type="range"
+                            min="14"
+                            max="90"
+                        />
                         <span class="sg-scale"><i>Small</i><i>Large</i></span>
                     </div>
                     <div class="sg-field">
-                        <label for="sg-angle">Tilt <b>{{ form.angle }}°</b></label>
-                        <input id="sg-angle" v-model.number="form.angle" type="range" min="-80" max="80" />
+                        <label for="sg-angle"
+                            >Tilt <b>{{ form.angle }}°</b></label
+                        >
+                        <input
+                            id="sg-angle"
+                            v-model.number="form.angle"
+                            type="range"
+                            min="-80"
+                            max="80"
+                        />
                         <span class="sg-scale"><i>Down</i><i>Up</i></span>
                     </div>
                     <div v-if="form.layout === 'tiled'" class="sg-field">
-                        <label for="sg-gap">Space between <b>{{ form.spacing }}%</b></label>
-                        <input id="sg-gap" v-model.number="form.spacing" type="range" min="0" max="100" />
-                        <span class="sg-scale"><i>Close</i><i>Far apart</i></span>
+                        <label for="sg-gap"
+                            >Space between <b>{{ form.spacing }}%</b></label
+                        >
+                        <input
+                            id="sg-gap"
+                            v-model.number="form.spacing"
+                            type="range"
+                            min="0"
+                            max="100"
+                        />
+                        <span class="sg-scale"
+                            ><i>Close</i><i>Far apart</i></span
+                        >
                     </div>
                 </div>
             </section>
@@ -347,32 +549,87 @@ const gap = computed(() => 12 + (form.spacing / 100) * stampFont.value * 1.4);
                     </div>
                 </header>
                 <div class="sg-sheet">
-                    <i v-for="n in 14" :key="n" class="sg-line" :style="{ width: `${52 + ((n * 23) % 40)}%` }"></i>
+                    <i
+                        v-for="n in 14"
+                        :key="n"
+                        class="sg-line"
+                        :style="{ width: `${52 + ((n * 23) % 40)}%` }"
+                    ></i>
 
-                    <div class="sg-stamps" :style="{ transform: `translate(-50%, -50%) rotate(${-form.angle}deg)`, color: form.color, opacity: Math.min(0.9, form.opacity / 100 + 0.1), gap: `${gap}px` }">
-                        <span v-for="n in tileCount" :key="n" class="sg-stamp" :style="{ fontSize: `${stampFont}px`, marginLeft: form.layout === 'tiled' && Math.floor((n - 1) / 5) % 2 ? `${stampFont * 2.2}px` : '0' }">
-                            <img v-if="logoSrc && form.use_logo" :src="logoSrc" alt="" :style="{ height: `${stampFont * 1.3}px` }" />
+                    <div
+                        class="sg-stamps"
+                        :style="{
+                            transform: `translate(-50%, -50%) rotate(${-form.angle}deg)`,
+                            color: form.color,
+                            opacity: Math.min(0.9, form.opacity / 100 + 0.1),
+                            gap: `${gap}px`,
+                        }"
+                    >
+                        <span
+                            v-for="n in tileCount"
+                            :key="n"
+                            class="sg-stamp"
+                            :style="{
+                                fontSize: `${stampFont}px`,
+                                marginLeft:
+                                    form.layout === 'tiled' &&
+                                    Math.floor((n - 1) / 5) % 2
+                                        ? `${stampFont * 2.2}px`
+                                        : '0',
+                            }"
+                        >
+                            <img
+                                v-if="logoSrc && form.use_logo"
+                                :src="logoSrc"
+                                alt=""
+                                :style="{ height: `${stampFont * 1.3}px` }"
+                            />
                             <b>{{ form.text || 'Your name' }}</b>
-                            <small v-if="form.url" :style="{ fontSize: `${Math.max(6, stampFont * 0.4)}px` }">{{ form.url }}</small>
+                            <small
+                                v-if="form.url"
+                                :style="{
+                                    fontSize: `${Math.max(6, stampFont * 0.4)}px`,
+                                }"
+                                >{{ form.url }}</small
+                            >
                         </span>
                     </div>
 
                     <span v-if="form.footer_enabled" class="sg-foot">
-                        {{ [form.footer_text, form.url].filter(Boolean).join('  ·  ') }}
+                        {{
+                            [form.footer_text, form.url]
+                                .filter(Boolean)
+                                .join('  ·  ')
+                        }}
                     </span>
                 </div>
-                <button type="button" class="a-btn" :disabled="sampling" @click="openSample">
-                    <PhArrowSquareOut /> {{ sampling ? 'Preparing…' : 'See It on a Real PDF Page' }}
+                <button
+                    type="button"
+                    class="a-btn"
+                    :disabled="sampling"
+                    @click="openSample"
+                >
+                    <PhArrowSquareOut />
+                    {{ sampling ? 'Preparing…' : 'See It on a Real PDF Page' }}
                 </button>
             </div>
         </aside>
 
         <!-- Save bar -->
         <div class="sg-savebar">
-            <span v-if="form.isDirty" class="sg-unsaved"><i></i> You have changes that are not saved yet.</span>
-            <span v-else-if="form.recentlySuccessful" class="sg-saved"><PhCheckCircle weight="fill" /> Saved. New PDFs will use this.</span>
+            <span v-if="form.isDirty" class="sg-unsaved"
+                ><i></i> You have changes that are not saved yet.</span
+            >
+            <span v-else-if="form.recentlySuccessful" class="sg-saved"
+                ><PhCheckCircle weight="fill" /> Saved. New PDFs will use
+                this.</span
+            >
             <span v-else class="a-dim">Everything is saved.</span>
-            <button type="submit" class="a-btn primary" :disabled="form.processing || !form.isDirty">
+            <button
+                type="submit"
+                class="a-btn primary"
+                :disabled="form.processing || !form.isDirty"
+            >
                 {{ form.processing ? 'Saving…' : 'Save Signature' }}
             </button>
         </div>
@@ -730,7 +987,10 @@ input[type='range'] {
     background: var(--a-surface-2);
     color: var(--a-ink);
     cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        transform 0.2s;
 }
 .sg-preset:hover {
     transform: translateY(-2px);
@@ -797,7 +1057,9 @@ input[type='range'] {
     color: #fff;
     cursor: pointer;
     box-shadow: 0 0 0 1.5px var(--a-line-strong);
-    transition: transform 0.15s, box-shadow 0.15s;
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
 }
 .sg-swatch:hover {
     transform: scale(1.08);
@@ -806,7 +1068,14 @@ input[type='range'] {
     box-shadow: 0 0 0 3px var(--a-pink);
 }
 .sg-swatch.custom {
-    background: conic-gradient(#e0067a, #ffc928, #15b87a, #1d6fd8, #6d28d9, #e0067a);
+    background: conic-gradient(
+        #e0067a,
+        #ffc928,
+        #15b87a,
+        #1d6fd8,
+        #6d28d9,
+        #e0067a
+    );
     overflow: hidden;
     font-weight: 900;
     font-size: 20px;

@@ -65,8 +65,10 @@ class ChunkUploadController extends Controller
         Storage::disk('public')->makeDirectory($data['folder']);
 
         $out = fopen(Storage::disk('public')->path($path), 'wb');
+        abort_if($out === false, 500, 'The file could not be saved on the server. Please try again.');
         for ($i = 0; $i < $data['total']; $i++) {
             $in = fopen("{$dir}/{$i}", 'rb');
+            abort_if($in === false, 500, 'The file could not be saved on the server. Please try again.');
             stream_copy_to_stream($in, $out);
             fclose($in);
         }
